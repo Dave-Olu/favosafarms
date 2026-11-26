@@ -5903,6 +5903,260 @@ body:has(.cms-root) {
 }
 
 /* ═══════════════════════════════════════════
+   ADMIN CMS LOGIN & AUTH PAGES
+═══════════════════════════════════════════ */
+.cms-login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(24px, 5vw, 48px) 16px;
+  background:
+    radial-gradient(circle at 50% 12%, rgba(22, 131, 75, 0.12), transparent 48%),
+    radial-gradient(circle at 80% 88%, rgba(11, 61, 40, 0.08), transparent 48%),
+    #f2f6f3;
+}
+
+.cms-login-card {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid #d6e4da;
+  border-radius: 20px;
+  padding: clamp(28px, 6vw, 40px) clamp(22px, 5vw, 36px);
+  box-shadow:
+    0 16px 40px -8px rgba(11, 61, 40, 0.1),
+    0 4px 12px rgba(11, 61, 40, 0.03);
+  text-align: center;
+}
+
+.cms-login-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.cms-login-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #e8f5ec, #d1ebd8);
+  border: 1px solid #b7dfc3;
+  box-shadow: 0 4px 12px rgba(22, 131, 75, 0.14);
+}
+
+.cms-brand-leaf {
+  font-size: 1.6rem;
+  line-height: 1;
+}
+
+.cms-login-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #eef6f0;
+  border: 1px solid #cfe2d5;
+  color: #16834b;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.cms-login-title {
+  margin: 0 0 8px;
+  color: #0b3d28;
+  font-size: clamp(1.5rem, 3.5vw, 1.85rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.cms-login-subtitle {
+  margin: 0;
+  color: #556c5e;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.cms-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 24px;
+  text-align: left;
+}
+
+.cms-login-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cms-login-field label {
+  color: #223c2c;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.cms-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.cms-login-field input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1.5px solid #d2ded5;
+  border-radius: 9px;
+  background: #fbfdfb;
+  color: #17281e;
+  font-size: 0.92rem;
+  outline: none;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+}
+
+.cms-login-field input:focus {
+  border-color: #16834b;
+  background: #ffffff;
+  box-shadow: 0 0 0 3px rgba(22, 131, 75, 0.16);
+}
+
+.cms-password-wrapper input {
+  padding-right: 58px;
+}
+
+.cms-password-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 5px 8px;
+  border: none;
+  background: transparent;
+  color: #556c5e;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.cms-password-toggle:hover {
+  color: #16834b;
+  background: #f0f6f2;
+}
+
+.cms-login-submit {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 6px;
+  border-radius: 9px;
+  background: #16834b;
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(22, 131, 75, 0.28);
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.cms-login-submit:hover:not(:disabled) {
+  background: #0d6c3c;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(22, 131, 75, 0.35);
+}
+
+.cms-login-submit:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.cms-login-card .cms-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 4px;
+  padding: 11px 13px;
+  border-radius: 9px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.cms-login-card .cms-alert-error {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.cms-login-card .cms-alert-warning {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+}
+
+.cms-alert-icon {
+  font-size: 1rem;
+  line-height: 1.2;
+  flex-shrink: 0;
+}
+
+.cms-login-footer {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid #eef3ef;
+}
+
+.cms-back-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #556c5e;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.16s ease;
+}
+
+.cms-back-link:hover {
+  color: #16834b;
+  text-decoration: underline;
+}
+
+/* Setup Card */
+.cms-setup {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background: #f3f6f2;
+}
+
+.cms-setup-card {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid #d6e4da;
+  border-radius: 16px;
+  padding: 36px 32px;
+  box-shadow: 0 12px 32px rgba(11, 61, 40, 0.08);
+  text-align: center;
+}
+
+/* ═══════════════════════════════════════════
    MODERN SECTIONED ADMIN CMS DASHBOARD
 ═══════════════════════════════════════════ */
 .cms-dashboard-app {
