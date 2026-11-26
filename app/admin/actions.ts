@@ -45,6 +45,7 @@ export async function saveBusinessSettings(
   const addressLocality = readText(formData, "address_locality", 100);
   const postalCode = readText(formData, "postal_code", 20);
   const addressRegion = readText(formData, "address_region", 100);
+  const addressCountry = readText(formData, "address_country", 100) || "NG";
   const weekdayHours = readText(formData, "weekday_hours", 100);
   const saturdayHours = readText(formData, "saturday_hours", 100);
   const sundayHours = readText(formData, "sunday_hours", 100);
@@ -67,7 +68,8 @@ export async function saveBusinessSettings(
   const supabase = await getAdminClient();
   const { error } = await supabase
     .from("business_settings")
-    .update({
+    .upsert({
+      id: true,
       phone_primary: phonePrimary,
       phone_secondary: phoneSecondary,
       whatsapp_phone: whatsappPhone,
@@ -76,6 +78,7 @@ export async function saveBusinessSettings(
       address_locality: addressLocality,
       postal_code: postalCode,
       address_region: addressRegion,
+      address_country: addressCountry,
       weekday_hours: weekdayHours,
       saturday_hours: saturdayHours,
       sunday_hours: sundayHours,
@@ -209,11 +212,14 @@ export async function deleteMetric(
   return { message: "Metric removed.", success: true };
 }
 
-export async function updateInquiryStatus(formData: FormData) {
+export async function updateInquiryStatus(
+  _previousState: CmsActionState,
+  formData: FormData,
+): Promise<CmsActionState> {
   const id = readText(formData, "id", 64);
   const status = readText(formData, "status", 20);
   if (!id || !["new", "contacted", "closed"].includes(status)) {
-    throw new Error("Invalid enquiry status.");
+    return { message: "Invalid enquiry status.", success: false };
   }
 
   const supabase = await getAdminClient();
@@ -221,8 +227,10 @@ export async function updateInquiryStatus(formData: FormData) {
     .from("inquiries")
     .update({ status: status as "new" | "contacted" | "closed" })
     .eq("id", id);
-  if (error) throw new Error(`Could not update enquiry: ${error.message}`);
+
+  if (error) return { message: `Could not update enquiry: ${error.message}`, success: false };
   revalidatePath("/admin");
+  return { message: "Status updated.", success: true };
 }
 
 export async function signOutCms() {

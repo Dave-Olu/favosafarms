@@ -48,26 +48,27 @@ export default function GalleryManager({ items }: { items: GalleryItem[] }) {
     setIsError(false);
     const supabase = createSupabaseBrowserClient();
 
+    // Delete storage file first so we never have a live URL with no DB record
+    const { error: storageError } = await supabase.storage
+      .from("gallery")
+      .remove([item.storage_path]);
+
+    if (storageError) {
+      setDeletingId(null);
+      setIsError(true);
+      setMessage(`Could not delete the media file: ${storageError.message}`);
+      return;
+    }
+
     const { error: recordError } = await supabase
       .from("gallery_items")
       .delete()
       .eq("id", item.id);
 
-    if (recordError) {
-      setDeletingId(null);
-      setIsError(true);
-      setMessage(`Could not remove gallery item: ${recordError.message}`);
-      return;
-    }
-
-    const { error: storageError } = await supabase.storage
-      .from("gallery")
-      .remove([item.storage_path]);
-
     setDeletingId(null);
-    if (storageError) {
+    if (recordError) {
       setIsError(true);
-      setMessage(`The gallery entry was removed, but the media file could not be deleted: ${storageError.message}`);
+      setMessage(`Media file deleted but the gallery record could not be removed: ${recordError.message}`);
     } else {
       setMessage("Gallery item removed.");
     }

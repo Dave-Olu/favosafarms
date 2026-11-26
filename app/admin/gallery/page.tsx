@@ -49,7 +49,7 @@ export default async function AdminGalleryPage() {
           </div>
           <div className="cms-header-actions">
             <span className="cms-user-email">{user.email}</span>
-            <Link className="cms-public-link" href="/gallery" target="_blank">View gallery</Link>
+            <Link className="cms-public-link" href="/products" target="_blank">View public gallery</Link>
           </div>
         </header>
         <nav aria-label="CMS navigation" className="cms-section-nav">
