@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import PageBanner from "../../components/PageBanner";
-import { articles } from "../../lib/content";
+import { getKnowledgeArticles } from "../../lib/cms";
 
 export const metadata: Metadata = {
   title: "Knowledge hub",
@@ -9,7 +10,11 @@ export const metadata: Metadata = {
     "Practical reading on poultry, fish farming and food safety from Favosa Farms.",
 };
 
-export default function KnowledgeHubPage() {
+export const dynamic = "force-dynamic";
+
+export default async function KnowledgeHubPage() {
+  const articles = await getKnowledgeArticles();
+
   return (
     <main id="top">
       <PageBanner
@@ -32,6 +37,15 @@ export default function KnowledgeHubPage() {
           <div className="article-grid">
             {articles.map((article) => (
               <article className="article-card" key={article.slug}>
+                <div className="article-card-image">
+                  <Image
+                    alt=""
+                    fill
+                    sizes="(max-width: 760px) 100vw, 33vw"
+                    src={article.image}
+                    unoptimized={article.image.startsWith("http")}
+                  />
+                </div>
                 <div className="article-card-copy">
                   <p className="eyebrow">{article.category}</p>
                   <h2>{article.title}</h2>

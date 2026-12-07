@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireCmsAdmin } from "./auth";
 import { createSupabaseActionClient } from "../../lib/supabase/server";
+import type { Json } from "../../lib/supabase/database.types";
+import { defaultSitePageContent, type SitePageSlug } from "../../lib/sitePageContent";
 
 export type CmsActionState = {
   message: string;
@@ -21,11 +23,42 @@ function readText(formData: FormData, key: string, maximum: number) {
   return value.trim().slice(0, maximum);
 }
 
-function revalidatePublicPages() {
+function readBoolean(formData: FormData, key: string) {
+  const value = formData.get(key);
+  return value === "true" || value === "on" || value === "1";
+}
+
+function readJsonField<T>(formData: FormData, key: string, fallback: T): T {
+  const raw = formData.get(key);
+  if (typeof raw !== "string" || !raw.trim()) return fallback;
+  try {
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function slugify(input: string) {
+  return input
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 80);
+}
+
+function revalidatePublicPages(productSlug?: string) {
   revalidatePath("/", "layout");
   revalidatePath("/faq");
   revalidatePath("/contact");
   revalidatePath("/about");
+  revalidatePath("/products");
+  revalidatePath("/gallery");
+  revalidatePath("/admin");
+  revalidatePath("/admin/gallery");
+  if (productSlug) {
+    revalidatePath(`/products/${productSlug}`);
+  }
 }
 
 async function getAdminClient() {
@@ -212,6 +245,343 @@ export async function deleteMetric(
   return { message: "Metric removed.", success: true };
 }
 
+function buildProductPayload(formData: FormData) {
+  const name = readText(formData, "name", 120);
+  const rawSlug = readText(formData, "slug", 80);
+  const slug = slugify(rawSlug || name);
+  const tagline = readText(formData, "tagline", 240);
+  const summary = readText(formData, "summary", 400);
+  const description = readText(formData, "description", 3000);
+  const image = readText(formData, "image", 600);
+  const availability = readText(formData, "availability", 240);
+  const isComingSoon = readBoolean(formData, "is_coming_soon");
+  const showOnHome = readBoolean(formData, "show_on_home");
+  const rawIcon = readText(formData, "icon", 20);
+  const icon = ["chicken", "fish", "dog", "turkey", "egg", "farm"].includes(rawIcon)
+    ? rawIcon
+    : "farm";
+
+  const benefits = readJsonField<string[]>(formData, "benefits_json", [])
+    .map((s) => String(s).trim())
+    .filter(Boolean);
+  const trustHighlights = readJsonField<string[]>(formData, "trust_highlights_json", [])
+    .map((s) => String(s).trim())
+    .filter(Boolean);
+  const whyChoose = readJsonField<{ title: string; description: string }[]>(formData, "why_choose_json", [])
+    .map((item) => ({
+      title: String(item.title ?? "").trim(),
+      description: String(item.description ?? "").trim(),
+    }))
+    .filter((item) => item.title && item.description);
+  const raisingProcess = readJsonField<{ step: number; title: string; description: string; image?: string }[]>(
+    formData,
+    "raising_process_json",
+    [],
+  )
+    .map((item, idx) => ({
+      step: idx + 1,
+      title: String(item.title ?? "").trim(),
+      description: String(item.description ?? "").trim(),
+      ...(item.image ? { image: String(item.image).trim() } : {}),
+    }))
+    .filter((item) => item.title);
+  const galleryImages = readJsonField<{ src: string; alt: string; crop?: "left" | "right" }[]>(
+    formData,
+    "gallery_images_json",
+    [],
+  )
+    .map((item) => ({
+      src: String(item.src ?? "").trim(),
+      alt: String(item.alt ?? "").trim() || name,
+      ...(item.crop === "left" || item.crop === "right" ? { crop: item.crop } : {}),
+    }))
+    .filter((item) => item.src);
+  const orderOptions = readJsonField<string[]>(formData, "order_options_json", [])
+    .map((s) => String(s).trim())
+    .filter(Boolean);
+  const faqs = readJsonField<{ question: string; answer: string }[]>(formData, "faqs_json", [])
+    .map((item) => ({
+      question: String(item.question ?? "").trim(),
+      answer: String(item.answer ?? "").trim(),
+    }))
+    .filter((item) => item.question && item.answer);
+  const rawReview = readJsonField<{ quote?: string; name?: string; context?: string } | null>(
+    formData,
+    "customer_review_json",
+    null,
+  );
+  const customerReview =
+    rawReview && rawReview.quote?.trim() && rawReview.name?.trim()
+      ? {
+          quote: rawReview.quote.trim(),
+          name: rawReview.name.trim(),
+          context: (rawReview.context ?? "").trim(),
+        }
+      : null;
+
+  return {
+    name,
+    slug,
+    tagline,
+    summary,
+    description,
+    image,
+    availability:
+      availability ||
+      (isComingSoon
+        ? "Coming soon; not currently available to order."
+        : "Available to order; confirm current size and quantities with us."),
+    is_coming_soon: isComingSoon,
+    show_on_home: showOnHome,
+    icon,
+    benefits: benefits as unknown as Json,
+    trust_highlights: trustHighlights as unknown as Json,
+    why_choose: whyChoose as unknown as Json,
+    raising_process: raisingProcess as unknown as Json,
+    gallery_images: galleryImages as unknown as Json,
+    order_options: orderOptions as unknown as Json,
+    faqs: faqs as unknown as Json,
+    customer_review: customerReview as unknown as Json,
+  };
+}
+
+export async function createProduct(
+  _previousState: CmsActionState,
+  formData: FormData,
+): Promise<CmsActionState> {
+  const payload = buildProductPayload(formData);
+  if (payload.name.length < 2 || payload.slug.length < 2) {
+    return { ...initialError, message: "Enter a valid product name and URL slug (at least 2 characters)." };
+  }
+
+  const supabase = await getAdminClient();
+  const { data: lastProduct } = await supabase
+    .from("products")
+    .select("display_order")
+    .order("display_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  const { error } = await supabase.from("products").insert({
+    ...payload,
+    display_order: (lastProduct?.display_order ?? -1) + 1,
+  });
+
+  if (error) {
+    if (error.code === "23505") {
+      return { ...initialError, message: `A product with slug "${payload.slug}" already exists.` };
+    }
+    return { ...initialError, message: `Could not add product: ${error.message}` };
+  }
+
+  revalidatePublicPages(payload.slug);
+  return { message: `Product "${payload.name}" added and published.`, success: true };
+}
+
+export async function updateProduct(
+  _previousState: CmsActionState,
+  formData: FormData,
+): Promise<CmsActionState> {
+  const id = readText(formData, "id", 64);
+  const payload = buildProductPayload(formData);
+  if (!id || payload.name.length < 2 || payload.slug.length < 2) {
+    return { ...initialError, message: "Enter a valid product name and slug before saving." };
+  }
+
+  const supabase = await getAdminClient();
+  const { error } = await supabase.from("products").update(payload).eq("id", id);
+
+  if (error) {
+    if (error.code === "23505") {
+      return { ...initialError, message: `Another product already uses slug "${payload.slug}".` };
+    }
+    return { ...initialError, message: `Could not update product: ${error.message}` };
+  }
+
+  revalidatePublicPages(payload.slug);
+  return { message: `Product "${payload.name}" updated.`, success: true };
+}
+
+export async function deleteProduct(
+  _previousState: CmsActionState,
+  formData: FormData,
+): Promise<CmsActionState> {
+  const id = readText(formData, "id", 64);
+  const slug = readText(formData, "slug", 80);
+  if (!id) return initialError;
+
+  const supabase = await getAdminClient();
+  const { error } = await supabase.from("products").delete().eq("id", id);
+  if (error) return { ...initialError, message: `Could not remove product: ${error.message}` };
+
+  revalidatePublicPages(slug);
+  return { message: "Product removed from the website.", success: true };
+}
+
+export async function saveAboutContent(
+  _previousState: CmsActionState,
+  formData: FormData,
+): Promise<CmsActionState> {
+  const heroTitle = readText(formData, "hero_title", 180);
+  const heroSubtitle = readText(formData, "hero_subtitle", 300);
+  const heroDescription = readText(formData, "hero_description", 1000);
+  const heroCtaLabel = readText(formData, "hero_cta_label", 80) || "Our story";
+  const heroImage = readText(formData, "hero_image", 600);
+
+  const storyLabel = readText(formData, "story_label", 80) || "Our story";
+  const storyTitle = readText(formData, "story_title", 200);
+  const storyParagraphs = readJsonField<string[]>(formData, "story_paragraphs_json", [])
+    .map((s) => String(s).trim())
+    .filter(Boolean);
+  const storyImages = readJsonField<{ src: string; alt: string }[]>(formData, "story_images_json", [])
+    .map((img) => ({
+      src: String(img.src ?? "").trim(),
+      alt: String(img.alt ?? "").trim() || "Favosa Farms story photo",
+    }))
+    .filter((img) => img.src);
+
+  const missionLabel = readText(formData, "mission_label", 80) || "Our mission";
+  const missionTitle = readText(formData, "mission_title", 300);
+  const missionPoints = readJsonField<string[]>(formData, "mission_points_json", [])
+    .map((s) => String(s).trim())
+    .filter(Boolean);
+
+  const valuesLabel = readText(formData, "values_label", 80) || "Our values";
+  const valuesItems = readJsonField<{ icon: string; title: string; description: string }[]>(
+    formData,
+    "values_items_json",
+    [],
+  )
+    .map((v) => ({
+      icon: String(v.icon ?? "shield").trim() || "shield",
+      title: String(v.title ?? "").trim(),
+      description: String(v.description ?? "").trim(),
+    }))
+    .filter((v) => v.title && v.description);
+
+  const visionLabel = readText(formData, "vision_label", 80) || "Our vision";
+  const visionTitle = readText(formData, "vision_title", 300);
+  const visionImage = readText(formData, "vision_image", 600);
+  const visionImageAlt = readText(formData, "vision_image_alt", 240);
+
+  const founderLabel = readText(formData, "founder_label", 80) || "Meet the founder";
+  const founderName = readText(formData, "founder_name", 140);
+  const founderParagraphs = readJsonField<string[]>(formData, "founder_paragraphs_json", [])
+    .map((s) => String(s).trim())
+    .filter(Boolean);
+  const founderImage = readText(formData, "founder_image", 600);
+  const founderImageAlt = readText(formData, "founder_image_alt", 240);
+
+  const impactLabel = readText(formData, "impact_label", 120) || "Our impact so far";
+  const farmTitle = readText(formData, "farm_title", 120) || "Our Farm";
+  const farmCtaLabel = readText(formData, "farm_cta_label", 120) || "View more photos & videos";
+  const farmCtaHref = readText(formData, "farm_cta_href", 240) || "/gallery";
+  const farmPhotos = readJsonField<{ src: string; alt: string }[]>(formData, "farm_photos_json", [])
+    .map((img) => ({
+      src: String(img.src ?? "").trim(),
+      alt: String(img.alt ?? "").trim() || "Favosa Farms photo",
+    }))
+    .filter((img) => img.src);
+
+  if (!heroTitle || !storyTitle || !missionTitle || !visionTitle || !founderName) {
+    return {
+      ...initialError,
+      message: "Hero title, story title, mission, vision, and founder name are required.",
+    };
+  }
+
+  const supabase = await getAdminClient();
+  const { error } = await supabase.from("about_content").upsert({
+    id: true,
+    hero_image: heroImage,
+    hero_title: heroTitle,
+    hero_subtitle: heroSubtitle,
+    hero_description: heroDescription,
+    hero_cta_label: heroCtaLabel,
+    story_label: storyLabel,
+    story_title: storyTitle,
+    story_paragraphs: storyParagraphs as unknown as Json,
+    story_images: storyImages as unknown as Json,
+    mission_label: missionLabel,
+    mission_title: missionTitle,
+    mission_points: missionPoints as unknown as Json,
+    values_label: valuesLabel,
+    values_items: valuesItems as unknown as Json,
+    vision_label: visionLabel,
+    vision_title: visionTitle,
+    vision_image: visionImage,
+    vision_image_alt: visionImageAlt,
+    founder_label: founderLabel,
+    founder_name: founderName,
+    founder_paragraphs: founderParagraphs as unknown as Json,
+    founder_image: founderImage,
+    founder_image_alt: founderImageAlt,
+    impact_label: impactLabel,
+    farm_title: farmTitle,
+    farm_cta_label: farmCtaLabel,
+    farm_cta_href: farmCtaHref,
+    farm_photos: farmPhotos as unknown as Json,
+  });
+
+  if (error) {
+    return { ...initialError, message: `Could not save About page content: ${error.message}` };
+  }
+
+  revalidatePublicPages();
+  return { message: "About page content & images saved.", success: true };
+}
+
+export async function saveSitePageContent(
+  _previousState: CmsActionState,
+  formData: FormData,
+): Promise<CmsActionState> {
+  const slug = readText(formData, "slug", 40) as SitePageSlug;
+  if (!(slug in defaultSitePageContent)) {
+    return { ...initialError, message: "Choose a valid website page before saving." };
+  }
+
+  const rawFields = formData.get("fields_json");
+  if (typeof rawFields !== "string") {
+    return { ...initialError, message: "Page content is missing. Please review the form and try again." };
+  }
+
+  let submittedFields: Record<string, unknown>;
+  try {
+    const parsed: unknown = JSON.parse(rawFields);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return { ...initialError, message: "Page content must be a valid set of text fields." };
+    }
+    submittedFields = parsed as Record<string, unknown>;
+  } catch {
+    return { ...initialError, message: "Page content could not be read. Please review the form and try again." };
+  }
+
+  const fields: Record<string, string> = {};
+  for (const key of Object.keys(defaultSitePageContent[slug])) {
+    const value = submittedFields[key];
+    if (typeof value !== "string") {
+      return { ...initialError, message: `The "${key}" field is invalid. Refresh the page and try again.` };
+    }
+    const maximum = key.endsWith("_image") ? 600 : 5000;
+    if (value.length > maximum) {
+      return { ...initialError, message: `The "${key}" field exceeds ${maximum} characters.` };
+    }
+    fields[key] = value.trim();
+  }
+
+  const supabase = await getAdminClient();
+  const { error } = await supabase
+    .from("site_page_content")
+    .upsert({ slug, fields: fields as unknown as Json });
+
+  if (error) {
+    return { ...initialError, message: `Could not save page content: ${error.message}` };
+  }
+
+  revalidatePublicPages();
+  return { message: "Page content saved and published.", success: true };
+}
+
 export async function updateInquiryStatus(
   _previousState: CmsActionState,
   formData: FormData,
@@ -231,6 +601,205 @@ export async function updateInquiryStatus(
   if (error) return { message: `Could not update enquiry: ${error.message}`, success: false };
   revalidatePath("/admin");
   return { message: "Status updated.", success: true };
+}
+
+function buildKnowledgeArticlePayload(
+  formData: FormData,
+):
+  | {
+      error: string;
+    }
+  | {
+      payload: {
+        title: string;
+        slug: string;
+        category: string;
+        excerpt: string;
+        body: string;
+        image: string;
+      };
+    } {
+  const title = readText(formData, "title", 180);
+  const slug = slugify(readText(formData, "slug", 80) || title);
+  const category = readText(formData, "category", 80);
+  const excerpt = readText(formData, "excerpt", 500);
+  const body = readText(formData, "body", 20000);
+  const image = readText(formData, "image", 600) || "/Images/eggs-optimized.jpg";
+
+  if (
+    title.length < 3 ||
+    slug.length < 3 ||
+    !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ||
+    category.length < 2 ||
+    excerpt.length < 3 ||
+    body.length < 5
+  ) {
+    return {
+      error: "Enter a valid title, URL slug, category, excerpt, and article body.",
+    };
+  }
+  if (!image.startsWith("/") && !/^https:\/\//i.test(image)) {
+    return { error: "Use a site image path or a secure HTTPS image URL." };
+  }
+
+  return {
+    payload: { title, slug, category, excerpt, body, image },
+  };
+}
+
+export async function createKnowledgeArticle(
+  _previousState: CmsActionState,
+  formData: FormData,
+): Promise<CmsActionState> {
+  const result = buildKnowledgeArticlePayload(formData);
+  if ("error" in result) return { ...initialError, message: result.error };
+
+  const supabase = await getAdminClient();
+  const { data: lastArticle, error: orderError } = await supabase
+    .from("knowledge_articles")
+    .select("display_order")
+    .order("display_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (orderError) {
+    return { ...initialError, message: `Could not prepare article order: ${orderError.message}` };
+  }
+
+  const { error } = await supabase.from("knowledge_articles").insert({
+    ...result.payload,
+    display_order: (lastArticle?.display_order ?? -1) + 1,
+  });
+  if (error) {
+    if (error.code === "23505") {
+      return { ...initialError, message: `An article with slug "${result.payload.slug}" already exists.` };
+    }
+    return { ...initialError, message: `Could not create article: ${error.message}` };
+  }
+
+  revalidatePath("/knowledge-hub");
+  revalidatePath(`/knowledge-hub/${result.payload.slug}`);
+  revalidatePath("/admin");
+  return { message: "Article saved as a draft.", success: true };
+}
+
+export async function updateKnowledgeArticle(
+  _previousState: CmsActionState,
+  formData: FormData,
+): Promise<CmsActionState> {
+  const originalSlug = readText(formData, "original_slug", 80);
+  const result = buildKnowledgeArticlePayload(formData);
+  if ("error" in result) return { ...initialError, message: result.error };
+  if (!originalSlug) return { ...initialError, message: "Article could not be identified." };
+
+  const supabase = await getAdminClient();
+  const { data, error } = await supabase
+    .from("knowledge_articles")
+    .update(result.payload)
+    .eq("slug", originalSlug)
+    .select("slug")
+    .maybeSingle();
+  if (error) {
+    if (error.code === "23505") {
+      return { ...initialError, message: `An article with slug "${result.payload.slug}" already exists.` };
+    }
+    return { ...initialError, message: `Could not update article: ${error.message}` };
+  }
+  if (!data) return { ...initialError, message: "Article not found." };
+
+  revalidatePath("/knowledge-hub");
+  revalidatePath(`/knowledge-hub/${originalSlug}`);
+  revalidatePath(`/knowledge-hub/${result.payload.slug}`);
+  revalidatePath("/admin");
+  return { message: "Article updated.", success: true };
+}
+
+export async function setKnowledgeArticlePublication(
+  _previousState: CmsActionState,
+  formData: FormData,
+): Promise<CmsActionState> {
+  const slug = readText(formData, "slug", 80);
+  const isPublished = formData.get("is_published");
+  if (!slug || (isPublished !== "true" && isPublished !== "false")) {
+    return { ...initialError, message: "Article publication details are invalid." };
+  }
+
+  const supabase = await getAdminClient();
+  const { data, error } = await supabase
+    .from("knowledge_articles")
+    .update({ is_published: isPublished === "true" })
+    .eq("slug", slug)
+    .select("slug")
+    .maybeSingle();
+  if (error) return { ...initialError, message: `Could not update publication status: ${error.message}` };
+  if (!data) return { ...initialError, message: "Article not found." };
+
+  revalidatePath("/knowledge-hub");
+  revalidatePath(`/knowledge-hub/${slug}`);
+  revalidatePath("/admin");
+  return {
+    message: isPublished === "true" ? "Article published." : "Article unpublished.",
+    success: true,
+  };
+}
+
+export async function deleteKnowledgeArticle(
+  _previousState: CmsActionState,
+  formData: FormData,
+): Promise<CmsActionState> {
+  const slug = readText(formData, "slug", 80);
+  if (!slug) return { ...initialError, message: "Article could not be identified." };
+
+  const supabase = await getAdminClient();
+  const { data, error } = await supabase
+    .from("knowledge_articles")
+    .delete()
+    .eq("slug", slug)
+    .select("slug")
+    .maybeSingle();
+  if (error) return { ...initialError, message: `Could not delete article: ${error.message}` };
+  if (!data) return { ...initialError, message: "Article not found." };
+
+  revalidatePath("/knowledge-hub");
+  revalidatePath(`/knowledge-hub/${slug}`);
+  revalidatePath("/admin");
+  return { message: "Article deleted.", success: true };
+}
+
+export async function setFeedbackPublication(
+  _previousState: CmsActionState,
+  formData: FormData,
+): Promise<CmsActionState> {
+  const id = readText(formData, "id", 64);
+  const isPublished = formData.get("is_published");
+  if (!id || (isPublished !== "true" && isPublished !== "false")) {
+    return { ...initialError, message: "Feedback publication details are invalid." };
+  }
+
+  const supabase = await getAdminClient();
+  let updateQuery = supabase
+    .from("inquiries")
+    .update({ is_published: isPublished === "true" })
+    .eq("id", id)
+    .eq("submission_type", "feedback");
+  if (isPublished === "true") {
+    updateQuery = updateQuery.eq("publication_consent", true);
+  }
+
+  const { data, error } = await updateQuery.select("id").maybeSingle();
+  if (error) return { ...initialError, message: `Could not update feedback: ${error.message}` };
+  if (!data) {
+    return {
+      ...initialError,
+      message: "Feedback not found or customer permission is missing.",
+    };
+  }
+
+  revalidatePath("/success-stories");
+  revalidatePath("/admin");
+  return {
+    message: isPublished === "true" ? "Feedback published." : "Feedback unpublished.",
+    success: true,
+  };
 }
 
 export async function signOutCms() {

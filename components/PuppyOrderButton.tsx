@@ -103,7 +103,7 @@ export default function PuppyOrderButton() {
             </div>
             <form className="order-dialog-form" onSubmit={handleSubmit}>
               <label>
-                Preferred breed <span aria-hidden="true">*</span>
+                <span className="order-field-label">Preferred breed <span aria-hidden="true">*</span></span>
                 <select autoComplete="off" id="puppy-breed" name="breed" required defaultValue="">
                   <option disabled value="">Select a breed</option>
                   {puppyBreeds.map((breed) => (
@@ -112,16 +112,16 @@ export default function PuppyOrderButton() {
                 </select>
               </label>
               <label>
-                Your name <span aria-hidden="true">*</span>
+                <span className="order-field-label">Your name <span aria-hidden="true">*</span></span>
                 <input autoComplete="name" name="name" required />
               </label>
               <div className="order-dialog-row">
                 <label>
-                  Phone / WhatsApp <span aria-hidden="true">*</span>
+                  <span className="order-field-label">Phone / WhatsApp <span aria-hidden="true">*</span></span>
                   <input autoComplete="tel" name="phone" required type="tel" />
                 </label>
                 <label>
-                  Number of puppies <span aria-hidden="true">*</span>
+                  <span className="order-field-label">Number of puppies <span aria-hidden="true">*</span></span>
                   <input min="1" name="quantity" required type="number" />
                 </label>
               </div>

@@ -292,6 +292,7 @@ export type Article = {
   title: string;
   excerpt: string;
   paragraphs: string[];
+  image?: string;
 };
 
 export const articles: Article[] = [
@@ -300,6 +301,7 @@ export const articles: Article[] = [
     category: "Poultry",
     title: "Why Feed Quality Determines Your Profit",
     excerpt: "Good feed = healthy birds + better returns",
+    image: "/Images/White-birds-optimized.jpg",
     paragraphs: [
       "Feed is a central part of poultry management, but it works alongside housing, clean water, hygiene and careful observation. A consistent routine helps farmers notice changes early and make informed decisions.",
       "Choose feed appropriate for the birds' stage of growth, store it in a cool, dry place and protect it from pests and moisture. Changes in feed should be managed thoughtfully rather than made abruptly.",
@@ -311,6 +313,7 @@ export const articles: Article[] = [
     category: "Fish farming",
     title: "5 Steps to a Successful Catfish Farm",
     excerpt: "A clear plan can help new fish farmers think through water, site, stocking, feed and the market before investing.",
+    image: "/Images/catfish.png",
     paragraphs: [
       "Start with the purpose and scale of the farm. Consider your site, reliable water access, pond design, operating costs and how you intend to sell the fish before buying stock.",
       "Learn about appropriate stocking and feeding practices from a qualified local adviser. Keep records of inputs, water conditions, fish health and growth so you can make decisions based on what is happening on your farm.",
@@ -322,6 +325,7 @@ export const articles: Article[] = [
     category: "Food safety",
     title: "Antibiotics Withdrawal: Why It Matters",
     excerpt: "Thoughtful handling, clean equipment and prompt storage all contribute to safer food at home and in food businesses.",
+    image: "/Images/eggs-optimized.jpg",
     paragraphs: [
       "Keep raw poultry, fish and eggs separate from ready-to-eat foods. Wash hands, utensils and work surfaces after handling raw ingredients to reduce the chance of cross-contamination.",
       "Store perishable products promptly and follow recognised local food-safety guidance for safe temperatures, preparation and cooking. When buying, ask how products have been handled and transported.",

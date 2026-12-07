@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { getAboutMetrics } from "../../lib/cms";
+import { getAboutContent, getAboutMetrics } from "../../lib/cms";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -9,58 +9,7 @@ export const metadata: Metadata = {
     "Learn about Favosa Farms, our commitment to healthy food, ethical farming practices, farmer education and our founder King Enienimfon Etuk.",
 };
 
-const missionPoints = [
-  "We are committed to ethical farming practices.",
-  "We prioritize animal health and welfare.",
-  "We promote education, training and innovation.",
-  "We build long-term relationships based on trust.",
-];
-
-const values = [
-  {
-    icon: "shield",
-    title: "Integrity",
-    description: "We do what is right, always.",
-  },
-  {
-    icon: "rosette",
-    title: "Quality",
-    description: "We never compromise on quality.",
-  },
-  {
-    icon: "graduation",
-    title: "Education",
-    description: "We teach, learn and empower.",
-  },
-  {
-    icon: "leaf",
-    title: "Sustainability",
-    description: "We care for our land, animals and future.",
-  },
-];
-
-const farmPhotos = [
-  {
-    src: "/Images/gallery-broiler-house.png",
-    alt: "Modern ventilated broiler poultry house with clean automated feeding line",
-  },
-  {
-    src: "/Images/gallery-ponds-aerial.png",
-    alt: "Aerial layout of freshwater catfish production ponds",
-  },
-  {
-    src: "/Images/09-gallery-dogs-kennel.png",
-    alt: "Healthy Rottweilers in well-ventilated farm kennel section",
-  },
-  {
-    src: "/Images/chicks.png",
-    alt: "Vibrant day-old broiler chicks under brooding warmth",
-  },
-  {
-    src: "/Images/hero-farm-aerial-no-text.png",
-    alt: "Panoramic aerial perspective of Favosa Farms facilities and vegetation",
-  },
-];
+export const dynamic = "force-dynamic";
 
 function AboutIcon({ name }: { name: string }) {
   if (name === "shield") {
@@ -132,20 +81,28 @@ function AboutIcon({ name }: { name: string }) {
 }
 
 export default async function AboutPage() {
-  const impactStats = await getAboutMetrics();
+  const [{ content: about }, impactStats] = await Promise.all([
+    getAboutContent(),
+    getAboutMetrics(),
+  ]);
+
+  const heroSubtitleLines = about.hero_subtitle.split("\n").filter(Boolean);
 
   return (
     <main id="top">
       {/* 1. HERO SECTION */}
       <section aria-labelledby="about-hero-title" className="about-hero">
-        <Image
-          alt=""
-          className="about-hero-image"
-          fill
-          priority
-          sizes="100vw"
-          src="/Images/hero-farm-aerial-no-text.png"
-        />
+        {about.hero_image && (
+          <Image
+            alt=""
+            className="about-hero-image"
+            fill
+            priority
+            sizes="100vw"
+            src={about.hero_image}
+            unoptimized={about.hero_image.startsWith("http")}
+          />
+        )}
         <div aria-hidden="true" className="about-hero-shade" />
         <div className="wrap about-hero-inner">
           <nav aria-label="Breadcrumb" className="about-breadcrumb">
@@ -154,19 +111,18 @@ export default async function AboutPage() {
             <span aria-current="page">About Us</span>
           </nav>
           <div className="about-hero-copy">
-            <h1 id="about-hero-title">About Favosa Farms</h1>
-            <span aria-hidden="true" className="about-leaf-divider">◆</span>
+            <h1 id="about-hero-title">{about.hero_title}</h1>
             <h2>
-              Our story. Our mission.<br />
-              Our commitment to healthy living.
+              {heroSubtitleLines.map((line, idx) => (
+                <span key={`${line}-${idx}`}>
+                  {line}
+                  {idx < heroSubtitleLines.length - 1 && <br />}
+                </span>
+              ))}
             </h2>
-            <p>
-              Favosa Farms was born out of a passion for producing healthy
-              protein, building knowledge and raising a new generation of
-              responsible farmers.
-            </p>
+            <p>{about.hero_description}</p>
             <Link className="about-hero-cta" href="#our-story">
-              Our story <span aria-hidden="true">↓</span>
+              {about.hero_cta_label} <span aria-hidden="true">↓</span>
             </Link>
           </div>
         </div>
@@ -177,65 +133,42 @@ export default async function AboutPage() {
         <div className="wrap about-story">
           <div className="about-story-copy">
             <p className="about-section-label">
-              <span aria-hidden="true">◆</span> Our story
+              <span aria-hidden="true">◆</span> {about.story_label}
             </p>
-            <h2 id="our-story-title">From a passion to a purpose</h2>
-            <p>
-              Our journey started with a simple belief - families deserve
-              access to healthy, safe and responsibly produced protein.
-            </p>
-            <p>
-              After years of experience in agriculture, and seeing the gaps in
-              our food system, we made a decision to raise the standard.
-            </p>
-            <p>
-              Today, Favosa Farms is more than a farm. It is a movement for
-              healthier food, empowered farmers and a stronger future.
-            </p>
+            <h2 id="our-story-title">{about.story_title}</h2>
+            {about.story_paragraphs.map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
           </div>
-          <div aria-label="Life and work at Favosa Farms" className="about-story-gallery">
-            <figure className="about-story-photo">
-              <Image
-                alt="Favosa Farms team member holding a healthy broiler in the poultry house"
-                fill
-                sizes="(max-width: 760px) 100vw, 24vw"
-                src="/Images/story-broiler-man.png"
-              />
-            </figure>
-            <figure className="about-story-photo">
-              <Image
-                alt="Catfish production ponds at the farm"
-                fill
-                sizes="(max-width: 760px) 100vw, 24vw"
-                src="/Images/story-fish-ponds.png"
-              />
-            </figure>
-            <figure className="about-story-photo">
-              <Image
-                alt="Favosa Farms team member caring for a trained dog"
-                fill
-                sizes="(max-width: 760px) 100vw, 24vw"
-                src="/Images/story-man-with-dog.png"
-              />
-            </figure>
-          </div>
+          {about.story_images.length > 0 && (
+            <div aria-label="Life and work at Favosa Farms" className="about-story-gallery">
+              {about.story_images.map((photo, index) => (
+                <figure className="about-story-photo" key={`${photo.src}-${index}`}>
+                  <Image
+                    alt={photo.alt}
+                    fill
+                    sizes="(max-width: 760px) 100vw, 24vw"
+                    src={photo.src}
+                    unoptimized={photo.src.startsWith("http")}
+                  />
+                </figure>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
-      {/* 3. OUR MISSION & OUR VALUES SECTION */}
-      <section aria-label="Our Mission and Values" className="about-mv-section">
+      {/* 3. OUR MISSION, VALUES & VISION SECTION */}
+      <section aria-label="Our Mission, Values and Vision" className="about-mv-section">
         <div className="wrap about-mv-grid">
-          {/* Left: Our Mission */}
           <div className="about-mission-card">
             <p className="about-section-label">
-              <span aria-hidden="true">◆</span> Our mission
+              <span aria-hidden="true">◆</span> {about.mission_label}
             </p>
-            <h2 className="about-block-title">
-              To produce healthy protein and empower people through agriculture.
-            </h2>
+            <h2 className="about-block-title">{about.mission_title}</h2>
             <ul className="about-mission-list">
-              {missionPoints.map((point) => (
-                <li key={point}>
+              {about.mission_points.map((point, index) => (
+                <li key={`${point}-${index}`}>
                   <span aria-hidden="true" className="about-check-icon">
                     <svg viewBox="0 0 20 20" fill="currentColor">
                       <path
@@ -251,14 +184,13 @@ export default async function AboutPage() {
             </ul>
           </div>
 
-          {/* Right: Our Values */}
           <div className="about-values-card">
             <p className="about-section-label">
-              <span aria-hidden="true">◆</span> Our values
+              <span aria-hidden="true">◆</span> {about.values_label}
             </p>
             <div className="about-values-grid">
-              {values.map((v) => (
-                <article className="about-value-item" key={v.title}>
+              {about.values_items.map((v, idx) => (
+                <article className="about-value-item" key={`${v.title}-${idx}`}>
                   <div className="about-value-icon-circle">
                     <AboutIcon name={v.icon} />
                   </div>
@@ -268,59 +200,41 @@ export default async function AboutPage() {
               ))}
             </div>
           </div>
+
+          <div className="about-vision-card">
+            <p className="about-section-label">
+              <span aria-hidden="true">◆</span> {about.vision_label}
+            </p>
+            <h2 className="about-block-title">{about.vision_title}</h2>
+          </div>
         </div>
       </section>
 
-      {/* 4. OUR VISION & MEET THE FOUNDER SECTION */}
-      <section aria-label="Our Vision and Leadership" className="about-vf-section">
+      {/* 4. MEET THE FOUNDER SECTION */}
+      <section aria-label="Meet the Founder" className="about-vf-section">
         <div className="wrap about-vf-grid">
-          {/* Left: Our Vision */}
-          <div className="about-vision-card">
-            <p className="about-section-label">
-              <span aria-hidden="true">◆</span> Our vision
-            </p>
-            <h2 className="about-block-title">
-              A future where every family has access to healthy protein and every farmer thrives.
-            </h2>
-            <div className="about-vision-photo">
-              <Image
-                alt="Favosa Farms entrance signboard set amidst lush green trees"
-                fill
-                sizes="(max-width: 900px) 100vw, 45vw"
-                src="/Images/vision-farm-sign.png"
-              />
-            </div>
-          </div>
-
-          {/* Right: Meet The Founder */}
           <div className="about-founder-card">
             <p className="about-section-label">
-              <span aria-hidden="true">◆</span> Meet the founder
+              <span aria-hidden="true">◆</span> {about.founder_label}
             </p>
-            <h2 className="about-block-title">King Enienimfon Etuk</h2>
+            <h3 className="about-block-title">{about.founder_name}</h3>
             <div className="about-founder-inner">
               <div className="about-founder-copy">
-                <p>
-                  A farmer, educator and animal lover with a deep passion for
-                  agriculture and rural development.
-                </p>
-                <p>
-                  He believes that the transformation of our food system begins
-                  with healthy practices, continuous learning and a heart for impact.
-                </p>
-                <p>
-                  Through Favosa Farms, he is committed to raising healthy
-                  animals, empowering farmers and building a legacy of excellence.
-                </p>
+                {about.founder_paragraphs.map((p, index) => (
+                  <p key={index}>{p}</p>
+                ))}
               </div>
-              <div className="about-founder-photo">
-                <Image
-                  alt="King Enienimfon Etuk, Founder of Favosa Farms"
-                  fill
-                  sizes="(max-width: 760px) 100vw, 240px"
-                  src="/Images/founder-portrait.png"
-                />
-              </div>
+              {about.founder_image && (
+                <div className="about-founder-photo">
+                  <Image
+                    alt={about.founder_image_alt || about.founder_name}
+                    fill
+                    sizes="(max-width: 760px) 100vw, 320px"
+                    src={about.founder_image}
+                    unoptimized={about.founder_image.startsWith("http")}
+                  />
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -331,12 +245,12 @@ export default async function AboutPage() {
         <div className="wrap">
           <div className="about-impact-header">
             <p className="about-impact-label">
-              <span aria-hidden="true">◆</span> Our impact so far <span aria-hidden="true">◆</span>
+              <span aria-hidden="true">◆</span> {about.impact_label} <span aria-hidden="true">◆</span>
             </p>
           </div>
           <div className="about-impact-grid">
             {impactStats.map((item) => (
-              <div className="about-impact-item" key={item.label}>
+              <div className="about-impact-item" key={item.id}>
                 <div className="about-impact-icon-circle">
                   <AboutIcon name={item.icon} />
                 </div>
@@ -349,33 +263,36 @@ export default async function AboutPage() {
       </section>
 
       {/* 6. OUR FARM GALLERY SECTION */}
-      <section aria-labelledby="our-farm-title" className="about-farm-section">
-        <div className="wrap">
-          <div className="about-farm-header">
-            <h2 id="our-farm-title">Our Farm</h2>
-            <span aria-hidden="true" className="about-farm-leaf">🍃</span>
-          </div>
+      {about.farm_photos.length > 0 && (
+        <section aria-labelledby="our-farm-title" className="about-farm-section">
+          <div className="wrap">
+            <div className="about-farm-header">
+              <h2 id="our-farm-title">{about.farm_title}</h2>
+              <span aria-hidden="true" className="about-farm-leaf">🍃</span>
+            </div>
 
-          <div aria-label="Farm photo gallery" className="about-farm-grid">
-            {farmPhotos.map((photo, index) => (
-              <figure className="about-farm-tile" key={index}>
-                <Image
-                  alt={photo.alt}
-                  fill
-                  sizes="(max-width: 760px) 100vw, (max-width: 1080px) 50vw, 20vw"
-                  src={photo.src}
-                />
-              </figure>
-            ))}
-          </div>
+            <div aria-label="Farm photo gallery" className="about-farm-grid">
+              {about.farm_photos.map((photo, index) => (
+                <figure className="about-farm-tile" key={`${photo.src}-${index}`}>
+                  <Image
+                    alt={photo.alt}
+                    fill
+                    sizes="(max-width: 760px) 100vw, (max-width: 1080px) 50vw, 20vw"
+                    src={photo.src}
+                    unoptimized={photo.src.startsWith("http")}
+                  />
+                </figure>
+              ))}
+            </div>
 
-          <div className="about-farm-cta-wrap">
-            <Link className="about-farm-cta" href="/products">
-              View more photos &amp; videos
-            </Link>
+            <div className="about-farm-cta-wrap">
+              <Link className="about-farm-cta" href={about.farm_cta_href || "/gallery"}>
+                {about.farm_cta_label}
+              </Link>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
     </main>
   );
 }

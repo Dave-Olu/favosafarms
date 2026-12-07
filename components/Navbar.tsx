@@ -22,18 +22,7 @@ const links: NavLink[] = [
       { label: "Dogs", href: "/products/dogs" },
     ],
   },
-  {
-    label: "Services",
-    href: "/services",
-    items: [
-      { label: "All Services", href: "/services" },
-      { label: "Farm Setup", href: "/services" },
-      { label: "Consultancy", href: "/services" },
-      { label: "Training", href: "/services" },
-      { label: "Farm Audit", href: "/services" },
-      { label: "Book a Consultation", href: "/book-consultation" },
-    ],
-  },
+  { label: "Services", href: "/services" },
   {
     label: "Learn",
     href: "/knowledge-hub",

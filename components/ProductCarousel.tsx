@@ -2,14 +2,22 @@
 
 import { useRef } from "react";
 import Link from "next/link";
+import type { ProductIcon } from "../lib/cms";
 
-const productCards = [
+export type CarouselProductItem = {
+  slug: string;
+  name: string;
+  description: string;
+  image: string;
+  icon: ProductIcon;
+};
+
+const defaultCarouselCards: CarouselProductItem[] = [
   {
     slug: "broilers",
     name: "Broilers",
     description: "Raised with wholesome feed, proper management and zero compromise on bird health.",
     image: "/Images/broilers.png",
-    label: "VIEW BROILERS",
     icon: "chicken",
   },
   {
@@ -17,7 +25,6 @@ const productCards = [
     name: "Catfish",
     description: "Fresh, clean and farmed with the right nutrition and water quality.",
     image: "/Images/catfish.png",
-    label: "VIEW CATFISH",
     icon: "fish",
   },
   {
@@ -25,15 +32,12 @@ const productCards = [
     name: "Dogs",
     description: "Healthy, well-bred and socialized dogs from trusted bloodlines.",
     image: "/Images/dog-rottweiler.png",
-    label: "VIEW DOGS",
     icon: "dog",
   },
-] as const;
+];
 
-type ProductIconName = (typeof productCards)[number]["icon"];
-
-function ProductIcon({ name }: { name: ProductIconName }) {
-  const paths = {
+function ProductIconBadge({ name }: { name: ProductIcon }) {
+  const paths: Record<ProductIcon, React.ReactNode> = {
     chicken: (
       <>
         <path d="M7.2 13.2a5.1 5.1 0 0 1 9.6 2.4c0 2.1-1.7 3.8-3.8 3.8H9.4a3.4 3.4 0 0 1-2.2-6.2Z" />
@@ -61,19 +65,33 @@ function ProductIcon({ name }: { name: ProductIconName }) {
         <path d="M15.9 16.5h.1" />
       </>
     ),
+    egg: (
+      <path d="M12 3c-3.5 0-6.5 5.2-6.5 9.8A6.5 6.5 0 0 0 12 19.5a6.5 6.5 0 0 0 6.5-6.7C18.5 8.2 15.5 3 12 3Z" />
+    ),
+    farm: (
+      <>
+        <path d="M3 20 12 4l9 16v2H3v-2Z" />
+        <path d="M8 22v-9h8v9" />
+      </>
+    ),
   };
 
   return (
     <span aria-hidden="true" className="product-icon">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-        {paths[name]}
+        {paths[name] || paths.farm}
       </svg>
     </span>
   );
 }
 
-export default function ProductCarousel() {
+export default function ProductCarousel({
+  items,
+}: {
+  items?: CarouselProductItem[];
+}) {
   const productGridRef = useRef<HTMLDivElement>(null);
+  const cards = items && items.length > 0 ? items : defaultCarouselCards;
 
   function scrollProducts(direction: -1 | 1) {
     const grid = productGridRef.current;
@@ -102,21 +120,21 @@ export default function ProductCarousel() {
       </button>
 
       <div aria-label="Featured products" className="product-grid" ref={productGridRef}>
-        {productCards.map((product) => (
+        {cards.map((product) => (
           <article className="product-card" key={product.slug}>
             <div className={`product-image${product.image ? "" : " product-image-placeholder"}`}>
               {product.image ? (
                 <img alt={product.name} src={product.image} />
               ) : (
-                <span className="product-placeholder-label">Turkey</span>
+                <span className="product-placeholder-label">{product.name}</span>
               )}
-              <ProductIcon name={product.icon} />
+              <ProductIconBadge name={product.icon} />
             </div>
             <div className="product-body">
               <h3>{product.name}</h3>
               <p>{product.description}</p>
               <Link className="product-link" href={`/products/${product.slug}`}>
-                {product.label}
+                VIEW {product.name.toUpperCase()}
               </Link>
             </div>
           </article>

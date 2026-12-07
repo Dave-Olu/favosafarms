@@ -9,6 +9,7 @@ type ContactFormProps = {
 export default function ContactForm({
   consultation = false,
 }: ContactFormProps) {
+  const [submissionType, setSubmissionType] = useState<"inquiry" | "feedback">("inquiry");
   const [notice, setNotice] = useState("");
   const [noticeType, setNoticeType] = useState<"error" | "success" | "">("");
   const [fallbackUrl, setFallbackUrl] = useState("");
@@ -21,9 +22,9 @@ export default function ContactForm({
     const name = String(formData.get("name") ?? "").trim();
     const phone = String(formData.get("phone") ?? "").trim();
     const email = String(formData.get("email") ?? "").trim();
-    const subject = String(formData.get("subject") ?? "").trim();
     const service = String(formData.get("service") ?? "").trim();
     const message = String(formData.get("message") ?? "").trim();
+    const allowPublication = formData.get("allow_publication") === "on";
 
     if (!name || !phone || !message || (consultation && !service)) {
       setNotice(
@@ -41,7 +42,7 @@ export default function ContactForm({
       `Name: ${name}`,
       `Phone: ${phone}`,
       email ? `Email: ${email}` : "",
-      `Enquiry: ${consultation ? service : subject || "General enquiry"}`,
+      `${consultation ? "Consultation" : submissionType === "feedback" ? "Feedback" : "Enquiry"}: ${consultation ? service : ""}`,
       "",
       message,
     ]
@@ -59,9 +60,11 @@ export default function ContactForm({
           name,
           phone,
           email,
-          subject: consultation ? service : subject,
-          service: consultation ? service : subject,
+          subject: consultation ? service : submissionType === "feedback" ? "Customer feedback" : "General inquiry",
+          service: consultation ? service : undefined,
           message,
+          submissionType: consultation ? "inquiry" : submissionType,
+          allowPublication: !consultation && submissionType === "feedback" && allowPublication,
         }),
       });
       const result: unknown = await response.json();
@@ -88,6 +91,7 @@ export default function ContactForm({
       );
       setNoticeType("success");
       form.reset();
+      setSubmissionType("inquiry");
     } catch {
       setNotice("Could not send your enquiry. Please try again or contact us on WhatsApp.");
       setNoticeType("error");
@@ -152,20 +156,27 @@ export default function ContactForm({
           </>
         ) : (
           <>
-            <label htmlFor="contact-subject">What can we help with?</label>
-            <select id="contact-subject" name="subject">
-              <option value="">Select a topic</option>
-              <option>Order - Poultry</option>
-              <option>Order - Fish</option>
-              <option>Order - Eggs</option>
-              <option>Pet care</option>
-              <option>Farm consultation</option>
-              <option>Delivery enquiry</option>
-              <option>Other</option>
+            <label htmlFor="contact-subject">Message type</label>
+            <select
+              id="contact-subject"
+              name="submission_type"
+              onChange={(event) => setSubmissionType(event.target.value as "inquiry" | "feedback")}
+              value={submissionType}
+            >
+              <option value="inquiry">Inquiry</option>
+              <option value="feedback">Feedback</option>
             </select>
           </>
         )}
       </div>
+      {!consultation && submissionType === "feedback" && (
+        <div className="form-group">
+          <label className="contact-feedback-consent">
+            <input name="allow_publication" type="checkbox" />
+            I agree that Favosa Farms may publish my name and feedback on its website.
+          </label>
+        </div>
+      )}
       <div className="form-group">
         <label htmlFor="contact-message">
           Message <span aria-hidden="true">*</span>

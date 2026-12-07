@@ -40,6 +40,72 @@ export type Database = {
           updated_at?: string;
         }
       >;
+      about_content: Table<
+        {
+          id: boolean;
+          hero_image: string;
+          hero_title: string;
+          hero_subtitle: string;
+          hero_description: string;
+          hero_cta_label: string;
+          story_label: string;
+          story_title: string;
+          story_paragraphs: Json;
+          story_images: Json;
+          mission_label: string;
+          mission_title: string;
+          mission_points: Json;
+          values_label: string;
+          values_items: Json;
+          vision_label: string;
+          vision_title: string;
+          vision_image: string;
+          vision_image_alt: string;
+          founder_label: string;
+          founder_name: string;
+          founder_paragraphs: Json;
+          founder_image: string;
+          founder_image_alt: string;
+          impact_label: string;
+          farm_title: string;
+          farm_cta_label: string;
+          farm_cta_href: string;
+          farm_photos: Json;
+          updated_at: string;
+        },
+        {
+          id?: boolean;
+          hero_image: string;
+          hero_title: string;
+          hero_subtitle: string;
+          hero_description: string;
+          hero_cta_label: string;
+          story_label: string;
+          story_title: string;
+          story_paragraphs: Json;
+          story_images: Json;
+          mission_label: string;
+          mission_title: string;
+          mission_points: Json;
+          values_label: string;
+          values_items: Json;
+          vision_label: string;
+          vision_title: string;
+          vision_image: string;
+          vision_image_alt: string;
+          founder_label: string;
+          founder_name: string;
+          founder_paragraphs: Json;
+          founder_image: string;
+          founder_image_alt: string;
+          impact_label: string;
+          farm_title: string;
+          farm_cta_label: string;
+          farm_cta_href: string;
+          farm_photos: Json;
+          updated_at?: string;
+        }
+      >;
       business_settings: Table<
         {
           id: boolean;
@@ -99,6 +165,7 @@ export type Database = {
           media_type: "image" | "video";
           alt_text: string;
           caption: string;
+          section: string;
           display_order: number;
           created_at: string;
         },
@@ -108,6 +175,7 @@ export type Database = {
           media_type: "image" | "video";
           alt_text: string;
           caption?: string;
+          section?: string;
           display_order?: number;
           created_at?: string;
         }
@@ -121,6 +189,9 @@ export type Database = {
           subject: string;
           message: string;
           source: "contact" | "consultation";
+          submission_type: "inquiry" | "feedback";
+          publication_consent: boolean;
+          is_published: boolean;
           status: "new" | "contacted" | "closed";
           created_at: string;
           updated_at: string;
@@ -133,8 +204,99 @@ export type Database = {
           subject: string;
           message: string;
           source: "contact" | "consultation";
+          submission_type?: "inquiry" | "feedback";
+          publication_consent?: boolean;
+          is_published?: boolean;
           status?: "new" | "contacted" | "closed";
           created_at?: string;
+          updated_at?: string;
+        }
+      >;
+      knowledge_articles: Table<
+        {
+          slug: string;
+          category: string;
+          title: string;
+          excerpt: string;
+          body: string;
+          image: string;
+          is_published: boolean;
+          display_order: number;
+          created_at: string;
+          updated_at: string;
+        },
+        {
+          slug: string;
+          category: string;
+          title: string;
+          excerpt: string;
+          body: string;
+          image?: string;
+          is_published?: boolean;
+          display_order?: number;
+          created_at?: string;
+          updated_at?: string;
+        }
+      >;
+      products: Table<
+        {
+          id: string;
+          slug: string;
+          name: string;
+          tagline: string;
+          summary: string;
+          description: string;
+          image: string;
+          availability: string;
+          is_coming_soon: boolean;
+          show_on_home: boolean;
+          icon: string;
+          benefits: Json;
+          trust_highlights: Json;
+          why_choose: Json;
+          raising_process: Json;
+          gallery_images: Json;
+          order_options: Json;
+          faqs: Json;
+          customer_review: Json | null;
+          display_order: number;
+          created_at: string;
+          updated_at: string;
+        },
+        {
+          id?: string;
+          slug: string;
+          name: string;
+          tagline?: string;
+          summary?: string;
+          description?: string;
+          image?: string;
+          availability?: string;
+          is_coming_soon?: boolean;
+          show_on_home?: boolean;
+          icon?: string;
+          benefits?: Json;
+          trust_highlights?: Json;
+          why_choose?: Json;
+          raising_process?: Json;
+          gallery_images?: Json;
+          order_options?: Json;
+          faqs?: Json;
+          customer_review?: Json | null;
+          display_order?: number;
+          created_at?: string;
+          updated_at?: string;
+        }
+      >;
+      site_page_content: Table<
+        {
+          slug: string;
+          fields: Json;
+          updated_at: string;
+        },
+        {
+          slug: string;
+          fields: Json;
           updated_at?: string;
         }
       >;
@@ -142,6 +304,10 @@ export type Database = {
     Views: Record<string, never>;
     Functions: {
       is_admin: { Args: Record<string, never>; Returns: boolean };
+      move_gallery_item: {
+        Args: { p_item_id: string; p_direction: number };
+        Returns: boolean;
+      };
     };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;

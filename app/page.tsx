@@ -1,8 +1,11 @@
 import Link from "next/link";
+import Image from "next/image";
 import ProductCarousel from "../components/ProductCarousel";
 import OrderNowButton from "../components/OrderNowButton";
-import { formatWhatsappNumber, getBusinessSettings } from "../lib/cms";
-import { articles } from "../lib/content";
+import { formatWhatsappNumber, getBusinessSettings, getProducts, getSitePageContent } from "../lib/cms";
+import { articles as defaultArticles } from "../lib/content";
+
+export const dynamic = "force-dynamic";
 
 const perks = [
   {
@@ -132,19 +135,52 @@ const articleTeasers: Record<string, string> = {
 };
 
 export default async function HomePage() {
-  const business = await getBusinessSettings();
+  const [business, { products }, { fields: copy }] = await Promise.all([
+    getBusinessSettings(),
+    getProducts(),
+    getSitePageContent("home"),
+  ]);
   const whatsappPhone = formatWhatsappNumber(business.whatsapp_phone);
+  const featured = products.filter((p) => p.show_on_home && !p.is_coming_soon);
+  const carouselItems = (featured.length > 0 ? featured : products.filter((p) => !p.is_coming_soon)).map(
+    (p) => ({
+      slug: p.slug,
+      name: p.name,
+      description: p.summary || p.description,
+      image: p.image,
+      icon: p.icon,
+    }),
+  );
+  const homeArticles = defaultArticles.map((article, index) => {
+    const number = index + 1;
+    return {
+      ...article,
+      category: copy[`article_${number}_category`] || article.category,
+      title: copy[`article_${number}_title`] || article.title,
+      image: copy[`article_${number}_image`] || articleImages[article.slug],
+      teaser: copy[`article_${number}_teaser`] || articleTeasers[article.slug],
+    };
+  });
 
   return (
     <main className="page-home">
       <section className="home-hero-shell">
+        {copy.hero_image && (
+          <Image
+            alt=""
+            className="home-hero-image"
+            fill
+            priority
+            sizes="100vw"
+            src={copy.hero_image}
+            unoptimized={copy.hero_image.startsWith("http")}
+          />
+        )}
         <div className="hero-content wrap">
           <div className="hero-copy">
-            <p className="hero-kicker">Healthy Protein</p>
-            <h1>You Can <span>Trust</span></h1>
-            <p className="hero-subtitle">
-              Ethically raised broilers, premium catfish and quality dogs – for healthy families and a better tomorrow.
-            </p>
+            <p className="hero-kicker">{copy.hero_kicker}</p>
+            <h1>{copy.hero_title} <span>{copy.hero_highlight}</span></h1>
+            <p className="hero-subtitle">{copy.hero_description}</p>
             <div className="hero-actions">
               <OrderNowButton
                 className="hero-btn-primary"
@@ -170,14 +206,14 @@ export default async function HomePage() {
 
       <div className="promo-strip-wrap">
         <div className="promo-strip wrap">
-          {perks.map((perk) => (
+          {perks.map((perk, index) => (
             <div className="promo-item" key={perk.title}>
               <div className="promo-icon-circle">
                 <PromoIcon name={perk.icon} />
               </div>
               <div className="promo-copy">
-                <h3>{perk.title}</h3>
-                <p>{perk.description}</p>
+                <h3>{copy[`perk_${index + 1}_title`]}</h3>
+                <p>{copy[`perk_${index + 1}_description`]}</p>
               </div>
             </div>
           ))}
@@ -186,35 +222,35 @@ export default async function HomePage() {
 
       <section className="products-section wrap">
         <div className="section-heading centered">
-          <p>Our products</p>
-          <h2>Premium Quality. Always.</h2>
+          <p>{copy.products_eyebrow}</p>
+          <h2>{copy.products_title}</h2>
         </div>
 
-        <ProductCarousel />
+        <ProductCarousel items={carouselItems} />
       </section>
 
       <section className="services-section">
         <div className="services-inner wrap">
           <div className="section-heading centered">
-            <p>Our services</p>
-            <h2>We Help You Succeed</h2>
+            <p>{copy.services_eyebrow}</p>
+            <h2>{copy.services_title}</h2>
             <span className="section-leaf" aria-hidden="true">🌿</span>
           </div>
 
           <div className="service-grid">
-            {services.map((service) => (
+            {services.map((service, index) => (
               <article className="service-card" key={service.name}>
                 <div className="service-icon-circle">
                   <ServiceIcon name={service.icon} />
                 </div>
-                <h3>{service.name}</h3>
-                <p>{service.description}</p>
+                <h3>{copy[`service_${index + 1}_title`]}</h3>
+                <p>{copy[`service_${index + 1}_description`]}</p>
               </article>
             ))}          </div>
 
           <div className="cta-inline-wrap">
             <a className="home-explore-btn" href="/services">
-              EXPLORE ALL SERVICES
+              {copy.services_link}
             </a>
           </div>
         </div>
@@ -222,24 +258,24 @@ export default async function HomePage() {
 
       <section className="knowledge-section wrap">
         <div className="section-heading centered">
-          <p>Knowledge hub</p>
-          <h2>Learn. Apply. Grow.</h2>
+          <p>{copy.knowledge_eyebrow}</p>
+          <h2>{copy.knowledge_title}</h2>
         </div>
 
         <div className="knowledge-grid">
-          {articles.map((article) => (
+          {homeArticles.map((article, index) => (
             <article className="knowledge-card" key={article.slug}>
               <div className="knowledge-image-wrap">
                 <img
                   alt=""
                   className="knowledge-image"
-                  src={articleImages[article.slug]}
+                  src={article.image}
                 />
                 <span className="knowledge-tag">{article.category}</span>
               </div>
               <div className="knowledge-body">
                 <h3>{article.title}</h3>
-                <p>{articleTeasers[article.slug]}</p>
+                <p>{copy[`article_${index + 1}_teaser`] || article.teaser}</p>
                 <Link className="read-more" href={`/knowledge-hub/${article.slug}`}>
                   Read More →
                 </Link>
@@ -260,9 +296,9 @@ export default async function HomePage() {
               >
                 <path d="M12 7v14m0-14C9.8 5.1 6.6 4.4 3 5v14c3.6-.6 6.8.1 9 2m0-14c2.2-1.9 5.4-2.6 9-2v14c-3.6-.6-6.8.1-9 2" />
               </svg>
-              <p>More articles, videos and farm tips waiting for you.</p>
+              <p>{copy.hub_description}</p>
               <Link className="hub-link" href="/knowledge-hub">
-                Visit hub
+                {copy.hub_link}
               </Link>
             </div>
           </article>
@@ -280,8 +316,8 @@ export default async function HomePage() {
               </svg>
             </div>
             <div>
-              <h2>Let&apos;s Work Together</h2>
-              <p>Whether you want healthy protein, expert advice, or practical farm training, we are here for you.</p>
+              <h2>{copy.work_title}</h2>
+              <p>{copy.work_description}</p>
             </div>
           </div>
 
@@ -291,14 +327,14 @@ export default async function HomePage() {
                 <rect x="3.5" y="5" width="17" height="16" rx="2" />
                 <path d="M7.5 3v4M16.5 3v4M3.5 10h17M8 14h3v3H8z" />
               </svg>
-              BOOK CONSULTATION
+              {copy.work_consultation_label}
             </a>
-            <a className="work-btn-wa" href="https://wa.me/2348073228022" rel="noopener noreferrer" target="_blank">
+            <a className="work-btn-wa" href={`https://wa.me/${whatsappPhone}`} rel="noopener noreferrer" target="_blank">
               <svg aria-hidden="true" className="hero-button-icon" viewBox="0 0 24 24" fill="none">
                 <path d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.3-4.9A8.4 8.4 0 1 1 20.5 11.8Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                 <path d="M8.4 7.8c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.7c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4-.1.6.5.9 1.2 1.6 2.1 2.1.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5 0 .4-.2 1-.6 1.3-.4.4-1.1.6-1.8.5-1-.1-2.3-.7-3.7-1.9-1.2-1-2.1-2.4-2.3-3.5-.2-.8 0-1.5.5-2.1Z" fill="currentColor" />
               </svg>
-              CHAT ON WHATSAPP
+              {copy.work_whatsapp_label}
             </a>
           </div>
         </div>

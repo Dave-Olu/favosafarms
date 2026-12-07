@@ -2,21 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PageBanner from "../../../components/PageBanner";
-import { articles } from "../../../lib/content";
+import { getKnowledgeArticleBySlug } from "../../../lib/cms";
 
 type ArticlePageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export function generateStaticParams() {
-  return articles.map((article) => ({ slug: article.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
 }: ArticlePageProps): Promise<Metadata> {
   const { slug } = await params;
-  const article = articles.find((item) => item.slug === slug);
+  const article = await getKnowledgeArticleBySlug(slug);
 
   return article
     ? {
@@ -28,7 +26,7 @@ export async function generateMetadata({
 
 export default async function ArticlePage({ params }: ArticlePageProps) {
   const { slug } = await params;
-  const article = articles.find((item) => item.slug === slug);
+  const article = await getKnowledgeArticleBySlug(slug);
 
   if (!article) {
     notFound();
@@ -39,13 +37,13 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
       <PageBanner
         description={article.excerpt}
         eyebrow={`Knowledge hub / ${article.category}`}
-        image="/Images/eggs-optimized.jpg"
+        image={article.image}
         title={article.title}
       />
       <article className="page-content">
         <div className="wrap article-body">
-          {article.paragraphs.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
+          {article.body.split(/\n\s*\n/).filter(Boolean).map((paragraph, index) => (
+            <p key={`${index}-${paragraph}`}>{paragraph}</p>
           ))}
           <p className="article-back">
             <Link className="text-link" href="/knowledge-hub">

@@ -161,15 +161,15 @@ export default function OrderNowButton({
               onSubmit={handleSubmit}
             >
               <label>
-                Your name <span aria-hidden="true">*</span>
+                <span className="order-field-label">Your name <span aria-hidden="true">*</span></span>
                 <input autoComplete="name" id="order-name" name="name" required />
               </label>
               <label>
-                Phone / WhatsApp <span aria-hidden="true">*</span>
+                <span className="order-field-label">Phone / WhatsApp <span aria-hidden="true">*</span></span>
                 <input autoComplete="tel" name="phone" required type="tel" />
               </label>
               <label>
-                Product or service <span aria-hidden="true">*</span>
+                <span className="order-field-label">Product or service <span aria-hidden="true">*</span></span>
                 <select
                   name="product"
                   onChange={(event) => setProduct(event.currentTarget.value)}
@@ -194,8 +194,10 @@ export default function OrderNowButton({
               </label>
               <div className="order-dialog-row">
                 <label>
-                  {isBoarding ? "Number of dogs" : "Quantity"}{" "}
-                  <span aria-hidden="true">*</span>
+                  <span className="order-field-label">
+                    {isBoarding ? "Number of dogs" : "Quantity"}{" "}
+                    <span aria-hidden="true">*</span>
+                  </span>
                   <input
                     min="1"
                     name="quantity"
@@ -221,7 +223,7 @@ export default function OrderNowButton({
                 <fieldset className="order-boarding-fields">
                   <legend>Dog boarding details</legend>
                   <label>
-                    Dog&apos;s name <span aria-hidden="true">*</span>
+                    <span className="order-field-label">Dog&apos;s name <span aria-hidden="true">*</span></span>
                     <input name="dogName" required />
                   </label>
                   <div className="order-dialog-row">
@@ -236,7 +238,7 @@ export default function OrderNowButton({
                   </div>
                   <div className="order-dialog-row">
                     <label>
-                      Check-in date <span aria-hidden="true">*</span>
+                      <span className="order-field-label">Check-in date <span aria-hidden="true">*</span></span>
                       <input
                         min={new Date().toISOString().slice(0, 10)}
                         name="checkIn"
@@ -247,7 +249,7 @@ export default function OrderNowButton({
                       />
                     </label>
                     <label>
-                      Check-out date <span aria-hidden="true">*</span>
+                      <span className="order-field-label">Check-out date <span aria-hidden="true">*</span></span>
                       <input
                         min={checkIn || new Date().toISOString().slice(0, 10)}
                         name="checkOut"

@@ -2,8 +2,22 @@
 
 import { useState, useActionState } from "react";
 import Link from "next/link";
-import type { AboutMetric, BusinessSettings, Faq } from "../../lib/cms";
+import type {
+  AboutContent,
+  AboutMetric,
+  BusinessSettings,
+  CmsProduct,
+  Faq,
+  SitePageContent,
+} from "../../lib/cms";
+import type { KnowledgeArticle } from "../../lib/cms";
 import type { Database } from "../../lib/supabase/database.types";
+import type { SitePageSlug } from "../../lib/sitePageContent";
+import AboutManager from "./AboutManager";
+import BackNavButton from "./BackNavButton";
+import ProductsManager from "./ProductsManager";
+import SitePagesManager from "./SitePagesManager";
+import ArticlesManager from "./ArticlesManager";
 import {
   createFaq,
   createMetric,
@@ -14,11 +28,12 @@ import {
   updateFaq,
   updateInquiryStatus,
   updateMetric,
+  setFeedbackPublication,
   type CmsActionState,
 } from "./actions";
 
 type Inquiry = Database["public"]["Tables"]["inquiries"]["Row"];
-type AdminTab = "overview" | "settings" | "faqs" | "metrics" | "inquiries";
+type AdminTab = "overview" | "products" | "about" | "pages" | "settings" | "faqs" | "metrics" | "inquiries" | "feedback" | "blog";
 type ViewMode = "split" | "edit" | "preview";
 
 const initialState: CmsActionState = { message: "", success: true };
@@ -69,6 +84,28 @@ function IconGallery() {
   return (
     <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><polyline points="21 15 16 10 5 21" />
+    </svg>
+  );
+}
+
+function IconPackage() {
+  return (
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M16.5 9.4 7.55 4.24" />
+      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" />
+      <polyline points="3.29 7 12 12 20.71 7" />
+      <line x1="12" y1="22" x2="12" y2="12" />
+    </svg>
+  );
+}
+
+function IconInfo() {
+  return (
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+      <polyline points="14 2 14 8 20 8" />
+      <line x1="16" y1="13" x2="8" y2="13" />
+      <line x1="16" y1="17" x2="8" y2="17" />
     </svg>
   );
 }
@@ -260,69 +297,120 @@ function OverviewSection({
   faqs,
   metrics,
   inquiries,
+  products,
   onNavigate,
 }: {
   settings: BusinessSettings;
   faqs: Faq[];
   metrics: AboutMetric[];
   inquiries: Inquiry[];
+  products: CmsProduct[];
   onNavigate: (tab: AdminTab) => void;
 }) {
   const newInquiries = inquiries.filter((i) => i.status === "new");
 
   return (
     <div className="cms-overview-view">
+      <div className="cms-overview-heading">
+        <div>
+          <p className="cms-eyebrow">Dashboard overview</p>
+          <h2>Your farm at a glance</h2>
+          <p>Review your public content and jump straight into what needs attention.</p>
+        </div>
+      </div>
       <div className="cms-stat-cards">
-        <div className="cms-stat-card" onClick={() => onNavigate("inquiries")} role="button" tabIndex={0}>
-          <div className="cms-stat-icon is-green">
+        <button type="button" className="cms-stat-card" onClick={() => onNavigate("products")}>
+          <span className="cms-stat-icon is-green">
+            <IconPackage />
+          </span>
+          <span className="cms-stat-copy">
+            <span className="cms-stat-num">{products.length}</span>
+            <span className="cms-stat-label">Farm Products</span>
+            <span className="cms-stat-sub">Add, edit or remove</span>
+          </span>
+        </button>
+
+        <button type="button" className="cms-stat-card" onClick={() => onNavigate("about")}>
+          <span className="cms-stat-icon is-blue">
+            <IconInfo />
+          </span>
+          <span className="cms-stat-copy">
+            <span className="cms-stat-num">About Us</span>
+            <span className="cms-stat-label">Page Content &amp; Photos</span>
+            <span className="cms-stat-sub">Story, founder &amp; images</span>
+          </span>
+        </button>
+
+        <button type="button" className="cms-stat-card" onClick={() => onNavigate("pages")}>
+          <span className="cms-stat-icon is-blue">
+            <IconInfo />
+          </span>
+          <span className="cms-stat-copy">
+            <span className="cms-stat-num">Website Pages</span>
+            <span className="cms-stat-label">Page copy &amp; hero images</span>
+            <span className="cms-stat-sub">Home, services, contact &amp; more</span>
+          </span>
+        </button>
+
+        <button type="button" className="cms-stat-card" onClick={() => onNavigate("inquiries")}>
+          <span className="cms-stat-icon is-green">
             <IconInbox />
-          </div>
-          <div>
+          </span>
+          <span className="cms-stat-copy">
             <span className="cms-stat-num">{inquiries.length}</span>
             <span className="cms-stat-label">Total Inquiries</span>
             {newInquiries.length > 0 && (
               <span className="cms-stat-highlight">{newInquiries.length} new awaiting reply</span>
             )}
-          </div>
-        </div>
+          </span>
+        </button>
 
-        <div className="cms-stat-card" onClick={() => onNavigate("faqs")} role="button" tabIndex={0}>
-          <div className="cms-stat-icon is-gold">
+        <button type="button" className="cms-stat-card" onClick={() => onNavigate("faqs")}>
+          <span className="cms-stat-icon is-gold">
             <IconHelpCircle />
-          </div>
-          <div>
+          </span>
+          <span className="cms-stat-copy">
             <span className="cms-stat-num">{faqs.length}</span>
             <span className="cms-stat-label">Published FAQs</span>
             <span className="cms-stat-sub">Live on site</span>
-          </div>
-        </div>
+          </span>
+        </button>
 
-        <div className="cms-stat-card" onClick={() => onNavigate("metrics")} role="button" tabIndex={0}>
-          <div className="cms-stat-icon is-blue">
+        <button type="button" className="cms-stat-card" onClick={() => onNavigate("metrics")}>
+          <span className="cms-stat-icon is-blue">
             <IconTrendingUp />
-          </div>
-          <div>
+          </span>
+          <span className="cms-stat-copy">
             <span className="cms-stat-num">{metrics.length}</span>
             <span className="cms-stat-label">Impact Metrics</span>
             <span className="cms-stat-sub">Displayed on About</span>
-          </div>
-        </div>
+          </span>
+        </button>
 
-        <div className="cms-stat-card" onClick={() => onNavigate("settings")} role="button" tabIndex={0}>
-          <div className="cms-stat-icon is-slate">
+        <button type="button" className="cms-stat-card" onClick={() => onNavigate("settings")}>
+          <span className="cms-stat-icon is-slate">
             <IconBuilding />
-          </div>
-          <div>
+          </span>
+          <span className="cms-stat-copy">
             <span className="cms-stat-num">Active</span>
             <span className="cms-stat-label">Business Info</span>
             <span className="cms-stat-sub">{settings.phone_primary}</span>
-          </div>
-        </div>
+          </span>
+        </button>
       </div>
 
       <div className="cms-quick-actions-bar">
         <h3>Quick Actions</h3>
         <div className="cms-quick-actions-grid">
+          <button type="button" className="cms-quick-btn" onClick={() => onNavigate("products")}>
+            <IconPackage /> Manage Products &amp; Photos
+          </button>
+          <button type="button" className="cms-quick-btn" onClick={() => onNavigate("about")}>
+            <IconInfo /> Edit About Page &amp; Photos
+          </button>
+          <button type="button" className="cms-quick-btn" onClick={() => onNavigate("pages")}>
+            <IconInfo /> Edit Other Website Pages
+          </button>
           <button type="button" className="cms-quick-btn" onClick={() => onNavigate("settings")}>
             <IconEdit /> Edit Business &amp; Hours
           </button>
@@ -333,7 +421,7 @@ function OverviewSection({
             <IconTrendingUp /> Update Impact Metrics
           </button>
           <Link href="/admin/gallery" className="cms-quick-btn">
-            <IconGallery /> Upload to Farm Gallery ↗
+            <IconGallery /> Manage Gallery Photos ↗
           </Link>
           <Link href="/" target="_blank" className="cms-quick-btn is-public">
             <IconEye /> Open Public Website ↗
@@ -1069,31 +1157,176 @@ function InquiryCard({ inquiry }: { inquiry: Inquiry }) {
   );
 }
 
+function FeedbacksSection({
+  feedbacks,
+  tableReady,
+}: {
+  feedbacks: Inquiry[];
+  tableReady: boolean;
+}) {
+  return (
+    <section className="cms-section-container">
+      <div className="cms-section-controls">
+        <div>
+          <p className="cms-eyebrow">Customer Communication</p>
+          <h2>Customer Feedback</h2>
+          <p className="cms-section-desc">
+            Review feedback and publish only submissions with the customer&apos;s permission.
+          </p>
+        </div>
+      </div>
+
+      {!tableReady && (
+        <div className="cms-migration-banner" role="alert">
+          <strong>Setup required in Supabase:</strong> Run{" "}
+          <code>supabase/migrations/20261207140000_admin_content_workflows.sql</code> to enable feedback review and publishing.
+        </div>
+      )}
+
+      <div className="cms-feedback-list">
+        {feedbacks.map((feedback) => (
+          <FeedbackCard feedback={feedback} key={feedback.id} />
+        ))}
+        {tableReady && feedbacks.length === 0 && (
+          <div className="cms-empty-inbox">
+            <IconHelpCircle />
+            <p>No feedback submissions yet.</p>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function FeedbackCard({ feedback }: { feedback: Inquiry }) {
+  const [state, action, isPending] = useActionState(setFeedbackPublication, initialState);
+
+  return (
+    <article className="cms-feedback-card">
+      <div className="cms-feedback-heading">
+        <div>
+          <span className={`cms-article-status${feedback.is_published ? " is-published" : ""}`}>
+            {feedback.is_published ? "Published" : "Pending review"}
+          </span>
+          <h3>{feedback.name}</h3>
+          <time dateTime={feedback.created_at}>
+            {new Date(feedback.created_at).toLocaleDateString(undefined, {
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+            })}
+          </time>
+        </div>
+        <form action={action}>
+          <input name="id" type="hidden" value={feedback.id} />
+          <input
+            name="is_published"
+            type="hidden"
+            value={feedback.is_published ? "false" : "true"}
+          />
+          <button
+            className={feedback.is_published ? "cms-secondary-button" : "cms-primary-button"}
+            disabled={isPending || (!feedback.publication_consent && !feedback.is_published)}
+            type="submit"
+          >
+            {isPending ? "Saving…" : feedback.is_published ? "Unpublish" : "Publish"}
+          </button>
+        </form>
+      </div>
+      <blockquote>{feedback.message}</blockquote>
+      <p className="cms-feedback-consent">
+        {feedback.publication_consent
+          ? "Customer consented to public display."
+          : "Customer has not given permission to publish this feedback."}
+      </p>
+      {state.message && (
+        <p
+          aria-live={state.success ? "polite" : "assertive"}
+          className={`cms-action-message${state.success ? " is-success" : " is-error"}`}
+          role={state.success ? "status" : "alert"}
+        >
+          {state.message}
+        </p>
+      )}
+    </article>
+  );
+}
+
 /* ═════════════════════════════════════════════
    MAIN CMS DASHBOARD CONTAINER
 ═════════════════════════════════════════════ */
 export default function CmsDashboard({
+  aboutContent,
+  aboutTableReady,
+  pageContent,
+  pageContentTableReady,
   faqs,
   inquiries,
+  feedbacks,
+  feedbackTableReady,
+  knowledgeArticles,
+  knowledgeArticlesTableReady,
   metrics,
+  products,
+  productsTableReady,
   settings,
 }: {
+  aboutContent: AboutContent;
+  aboutTableReady: boolean;
+  pageContent: Record<SitePageSlug, SitePageContent>;
+  pageContentTableReady: boolean;
   faqs: Faq[];
   inquiries: Inquiry[];
+  feedbacks: Inquiry[];
+  feedbackTableReady: boolean;
+  knowledgeArticles: KnowledgeArticle[];
+  knowledgeArticlesTableReady: boolean;
   metrics: AboutMetric[];
+  products: CmsProduct[];
+  productsTableReady: boolean;
   settings: BusinessSettings;
 }) {
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
+  const [tabHistory, setTabHistory] = useState<AdminTab[]>([]);
   const newCount = inquiries.filter((i) => i.status === "new").length;
+
+  function navigateTab(next: AdminTab) {
+    if (next === activeTab) return;
+    setTabHistory((prev) => [...prev, activeTab]);
+    setActiveTab(next);
+  }
+
+  function stepBackTab() {
+    if (tabHistory.length === 0) return;
+    const prevTab = tabHistory[tabHistory.length - 1];
+    setTabHistory((prev) => prev.slice(0, -1));
+    setActiveTab(prevTab);
+  }
 
   return (
     <div className="cms-dashboard-app">
       {/* ── Sectioned Top Navigation Bar ── */}
       <nav aria-label="Admin Navigation" className="cms-nav-tabs">
+        {tabHistory.length > 0 ? (
+          <button
+            type="button"
+            className="cms-nav-back-pill"
+            onClick={stepBackTab}
+            title="Return to previous dashboard section"
+            aria-label="Return to previous dashboard section"
+          >
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+        ) : (
+          <BackNavButton className="cms-nav-back-pill--compact" fallbackHref="/" label="Back" />
+        )}
+
         <button
           type="button"
           className={`cms-tab-item${activeTab === "overview" ? " is-active" : ""}`}
-          onClick={() => setActiveTab("overview")}
+          onClick={() => navigateTab("overview")}
         >
           <IconDashboard />
           <span>Overview</span>
@@ -1101,8 +1334,46 @@ export default function CmsDashboard({
 
         <button
           type="button"
+          className={`cms-tab-item${activeTab === "products" ? " is-active" : ""}`}
+          onClick={() => navigateTab("products")}
+        >
+          <IconPackage />
+          <span>Products</span>
+          <span className="cms-tab-count">{products.length}</span>
+        </button>
+
+        <button
+          type="button"
+          className={`cms-tab-item${activeTab === "about" ? " is-active" : ""}`}
+          onClick={() => navigateTab("about")}
+        >
+          <IconInfo />
+          <span>About Page</span>
+        </button>
+
+        <button
+          type="button"
+          className={`cms-tab-item${activeTab === "pages" ? " is-active" : ""}`}
+          onClick={() => navigateTab("pages")}
+        >
+          <IconInfo />
+          <span>Other Pages</span>
+        </button>
+
+        <button
+          type="button"
+          className={`cms-tab-item${activeTab === "blog" ? " is-active" : ""}`}
+          onClick={() => navigateTab("blog")}
+        >
+          <IconInfo />
+          <span>Blog</span>
+          <span className="cms-tab-count">{knowledgeArticles.length}</span>
+        </button>
+
+        <button
+          type="button"
           className={`cms-tab-item${activeTab === "settings" ? " is-active" : ""}`}
-          onClick={() => setActiveTab("settings")}
+          onClick={() => navigateTab("settings")}
         >
           <IconBuilding />
           <span>Business Details</span>
@@ -1111,7 +1382,7 @@ export default function CmsDashboard({
         <button
           type="button"
           className={`cms-tab-item${activeTab === "faqs" ? " is-active" : ""}`}
-          onClick={() => setActiveTab("faqs")}
+          onClick={() => navigateTab("faqs")}
         >
           <IconHelpCircle />
           <span>FAQs</span>
@@ -1121,7 +1392,7 @@ export default function CmsDashboard({
         <button
           type="button"
           className={`cms-tab-item${activeTab === "metrics" ? " is-active" : ""}`}
-          onClick={() => setActiveTab("metrics")}
+          onClick={() => navigateTab("metrics")}
         >
           <IconTrendingUp />
           <span>Impact Metrics</span>
@@ -1131,11 +1402,21 @@ export default function CmsDashboard({
         <button
           type="button"
           className={`cms-tab-item${activeTab === "inquiries" ? " is-active" : ""}`}
-          onClick={() => setActiveTab("inquiries")}
+          onClick={() => navigateTab("inquiries")}
         >
           <IconInbox />
           <span>Enquiries</span>
           {newCount > 0 && <span className="cms-tab-pill-alert">{newCount}</span>}
+        </button>
+
+        <button
+          type="button"
+          className={`cms-tab-item${activeTab === "feedback" ? " is-active" : ""}`}
+          onClick={() => navigateTab("feedback")}
+        >
+          <IconHelpCircle />
+          <span>Feedback</span>
+          <span className="cms-tab-count">{feedbacks.length}</span>
         </button>
 
         <Link href="/admin/gallery" className="cms-tab-item cms-tab-link">
@@ -1160,8 +1441,35 @@ export default function CmsDashboard({
             faqs={faqs}
             inquiries={inquiries}
             metrics={metrics}
+            products={products}
             settings={settings}
-            onNavigate={(tab) => setActiveTab(tab)}
+            onNavigate={navigateTab}
+          />
+        )}
+
+        {activeTab === "products" && (
+          <ProductsManager products={products} tableReady={productsTableReady} />
+        )}
+
+        {activeTab === "about" && (
+          <AboutManager
+            initialContent={aboutContent}
+            metrics={metrics}
+            tableReady={aboutTableReady}
+          />
+        )}
+
+        {activeTab === "pages" && (
+          <SitePagesManager
+            initialContent={pageContent}
+            tableReady={pageContentTableReady}
+          />
+        )}
+
+        {activeTab === "blog" && (
+          <ArticlesManager
+            articles={knowledgeArticles}
+            tableReady={knowledgeArticlesTableReady}
           />
         )}
 
@@ -1172,6 +1480,10 @@ export default function CmsDashboard({
         {activeTab === "metrics" && <MetricsSection metrics={metrics} />}
 
         {activeTab === "inquiries" && <InquiriesSection inquiries={inquiries} />}
+
+        {activeTab === "feedback" && (
+          <FeedbacksSection feedbacks={feedbacks} tableReady={feedbackTableReady} />
+        )}
       </div>
     </div>
   );

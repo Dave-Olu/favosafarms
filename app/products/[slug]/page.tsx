@@ -3,17 +3,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import PuppyOrderButton from "../../../components/PuppyOrderButton";
-import { products } from "../../../lib/content";
+import {
+  formatPhoneForLink,
+  formatWhatsappNumber,
+  getBusinessSettings,
+  getProductBySlug,
+} from "../../../lib/cms";
+import { formatInlineText, formatTextBlocks } from "../../../lib/richText";
 
 type ProductPageProps = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = products.find((p) => p.slug === slug);
+  const product = await getProductBySlug(slug);
   return product ? { title: product.name, description: product.summary } : {};
 }
 
@@ -121,7 +125,6 @@ function IconGrid() {
 
 function OrderOptionIcon({ index }: { index: number }) {
   if (index === 0) {
-    // Clock / Bird
     return (
       <svg aria-hidden="true" className="pd-order-opt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="12" r="10" />
@@ -130,14 +133,12 @@ function OrderOptionIcon({ index }: { index: number }) {
     );
   }
   if (index === 1) {
-    // Cutlery / Processed
     return (
       <svg aria-hidden="true" className="pd-order-opt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
         <path d="M18 2v20M6 2v7a3 3 0 0 0 6 0V2M9 12v10" />
       </svg>
     );
   }
-  // Delivery truck / bulk
   return (
     <svg aria-hidden="true" className="pd-order-opt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
       <path d="M5 17H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v3m-4 12H21l-3-6H8v6Zm0 0H6" />
@@ -160,12 +161,19 @@ function getWhyIcon(title: string) {
 
 export default async function ProductDetailPage({ params }: ProductPageProps) {
   const { slug } = await params;
-  const product = products.find((p) => p.slug === slug);
+  const [product, business] = await Promise.all([
+    getProductBySlug(slug),
+    getBusinessSettings(),
+  ]);
+
   if (!product) notFound();
 
-  const isSoon = product.availability.toLowerCase().includes("coming soon");
+  const isSoon =
+    product.is_coming_soon || product.availability.toLowerCase().includes("coming soon");
+  const whatsappPhone = formatWhatsappNumber(business.whatsapp_phone);
+  const telHref = `tel:${formatPhoneForLink(business.phone_primary)}`;
   const waText = encodeURIComponent(`Hello Favosa Farms, I would like to enquire about ${product.name}.`);
-  const waHref = `https://wa.me/2348073228022?text=${waText}`;
+  const waHref = `https://wa.me/${whatsappPhone}?text=${waText}`;
 
   return (
     <main id="top" className="pd-page">
@@ -195,10 +203,10 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                     <IconWhatsApp />
                     ORDER NOW
                   </a>
-                  <a href="/products" className="pd-btn-outline">
+                  <Link href="/products" className="pd-btn-outline">
                     <IconGrid />
                     MORE PRODUCTS
-                  </a>
+                  </Link>
                 </>
               ) : (
                 <a href={waHref} className="pd-btn-wa" target="_blank" rel="noopener noreferrer">
@@ -221,6 +229,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                     priority
                     sizes="(max-width: 900px) 100vw, 540px"
                     className="pd-hero-main-img"
+                    unoptimized={product.image.startsWith("http")}
                   />
                 </div>
               )}
@@ -228,7 +237,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
               {/* Floating Dark Green Trust Card */}
               {!isSoon && (
                 <div className="pd-trust-card">
-                  {(product.trustHighlights && product.trustHighlights.length > 0 ? product.trustHighlights : [
+                  {(product.trust_highlights.length > 0 ? product.trust_highlights : [
                     "No Harmful Drugs",
                     "Balanced Nutrition",
                     "Clean Environment",
@@ -248,20 +257,22 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         </div>
       </section>
 
-      {/* ── WHY CHOOSE OUR BROILERS? ── */}
-      {product.whyChoose && product.whyChoose.length > 0 && (
+      {/* ── WHY CHOOSE OUR PRODUCT? ── */}
+      {product.why_choose.length > 0 && (
         <section className="pd-why-section">
           <div className="wrap">
             <h2 className="pd-section-label">Why Choose Our {product.name}?</h2>
             <LeafAccent />
             <div className="pd-why-grid">
-              {product.whyChoose.map((item) => (
+              {product.why_choose.map((item) => (
                 <div className="pd-why-card" key={item.title}>
                   <div className="pd-why-icon-circle" aria-hidden="true">
                     {getWhyIcon(item.title)}
                   </div>
-                  <h3>{item.title}</h3>
-                  <p>{item.description}</p>
+                  <h3>{formatInlineText(item.title)}</h3>
+                  <div className="pd-why-description">
+                    {formatTextBlocks(item.description)}
+                  </div>
                 </div>
               ))}
             </div>
@@ -270,14 +281,14 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       )}
 
       {/* ── OUR RAISING PROCESS ── */}
-      {product.raisingProcess && product.raisingProcess.length > 0 && (
+      {product.raising_process.length > 0 && (
         <section className="pd-process-section">
           <div className="wrap">
             <h2 className="pd-section-label">Our Raising Process</h2>
             <LeafAccent />
             <div className="pd-process-track">
-              {product.raisingProcess.map((step, i) => (
-                <div className="pd-process-step" key={step.step}>
+              {product.raising_process.map((step, i) => (
+                <div className="pd-process-step" key={`${step.step}-${step.title}`}>
                   <div className="pd-process-img-wrap">
                     {step.image ? (
                       <Image
@@ -286,13 +297,14 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                         fill
                         sizes="140px"
                         className="pd-process-img"
+                        unoptimized={step.image.startsWith("http")}
                       />
                     ) : (
                       <div className="pd-process-img-placeholder" aria-hidden="true" />
                     )}
                     <span className="pd-process-num">{step.step}</span>
                   </div>
-                  {i < product.raisingProcess!.length - 1 && (
+                  {i < product.raising_process.length - 1 && (
                     <div className="pd-process-arrow" aria-hidden="true">›</div>
                   )}
                   <div className="pd-process-copy">
@@ -306,22 +318,22 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         </section>
       )}
 
-      {/* ── GALLERY & ORDER OUR BROILERS ── */}
-      {((product.galleryImages && product.galleryImages.length > 0) ||
-        product.orderOptions ||
+      {/* ── GALLERY & ORDER PANEL ── */}
+      {(product.gallery_images.length > 0 ||
+        product.order_options.length > 0 ||
         product.slug === "dogs") && (
         <section className="pd-gallery-order-section">
           <div className="wrap pd-gallery-order-grid">
 
             {/* Left: Gallery */}
-            {product.galleryImages && product.galleryImages.length > 0 && (
+            {product.gallery_images.length > 0 && (
               <div className="pd-gallery-block">
                 <h2 className="pd-section-label">Gallery</h2>
                 <LeafAccent />
                 <div
-                  className={`pd-gallery-grid${product.galleryImages.length === 1 ? " pd-gallery-grid--single" : ""}`}
+                  className={`pd-gallery-grid${product.gallery_images.length === 1 ? " pd-gallery-grid--single" : ""}`}
                 >
-                  {product.galleryImages.slice(0, 6).map((img, index) => (
+                  {product.gallery_images.slice(0, 6).map((img, index) => (
                     <div className="pd-gallery-tile" key={`${img.src}-${index}`}>
                       <Image
                         src={img.src}
@@ -329,6 +341,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                         fill
                         sizes="(max-width: 760px) 45vw, 220px"
                         className={`pd-gallery-img${img.crop ? ` pd-gallery-img--${img.crop}` : ""}`}
+                        unoptimized={img.src.startsWith("http")}
                       />
                     </div>
                   ))}
@@ -344,7 +357,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             )}
 
             {/* Right: Order Panel */}
-            {(product.orderOptions || product.slug === "dogs") && (
+            {(product.order_options.length > 0 || product.slug === "dogs") && (
               <div className="pd-order-panel">
                 <h2 className="pd-section-label">
                   {product.slug === "dogs" ? "Enquire About Our Dogs" : `Order Our ${product.name}`}
@@ -363,7 +376,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                           <span>{benefit}</span>
                         </li>
                       ))
-                    : product.orderOptions?.map((opt, idx) => (
+                    : product.order_options.map((opt, idx) => (
                         <li key={opt}>
                           <OrderOptionIcon index={idx} />
                           <span>{opt}</span>
@@ -375,7 +388,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                     <IconWhatsApp />
                     CHAT ON WHATSAPP
                   </a>
-                  <a href="tel:+2348073228022" className="pd-btn-call">
+                  <a href={telHref} className="pd-btn-call">
                     <IconPhone />
                     CALL US NOW
                   </a>
@@ -389,14 +402,14 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       )}
 
       {/* ── FAQ & CUSTOMER REVIEW ── */}
-      {(product.faqs && product.faqs.length > 0) || product.customerReview ? (
+      {product.faqs.length > 0 || product.customer_review ? (
         <section className="pd-faq-promise-section">
           <div
-            className={`wrap pd-faq-promise-grid${product.customerReview ? "" : " pd-faq-promise-grid--single"}`}
+            className={`wrap pd-faq-promise-grid${product.customer_review ? "" : " pd-faq-promise-grid--single"}`}
           >
 
             {/* Left: FAQ Accordion */}
-            {product.faqs && product.faqs.length > 0 && (
+            {product.faqs.length > 0 && (
               <div className="pd-faq-block">
                 <h2 className="pd-section-label">Frequently Asked Questions</h2>
                 <LeafAccent />
@@ -415,17 +428,18 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             )}
 
             {/* Right: Customer Review */}
-            {product.customerReview ? (
+            {product.customer_review ? (
               <div className="pd-review-card">
                 <div className="pd-review-icon" aria-hidden="true">
                   <IconHeart />
                 </div>
                 <h3>Customer review</h3>
                 <blockquote className="pd-review-quote">
-                  “{product.customerReview.quote}”
+                  “{product.customer_review.quote}”
                 </blockquote>
                 <p className="pd-review-author">
-                  — {product.customerReview.name}, {product.customerReview.context}
+                  — {product.customer_review.name}
+                  {product.customer_review.context ? `, ${product.customer_review.context}` : ""}
                 </p>
               </div>
             ) : null}

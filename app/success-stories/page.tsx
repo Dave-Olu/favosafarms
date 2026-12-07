@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PageBanner from "../../components/PageBanner";
 import { customerReviews } from "../../lib/content";
+import { getPublishedCustomerFeedback } from "../../lib/cms";
 
 export const metadata: Metadata = {
   title: "Success stories",
@@ -9,7 +10,12 @@ export const metadata: Metadata = {
     "Feedback from households and farmers who have worked with Favosa Farms.",
 };
 
-export default function SuccessStoriesPage() {
+export const dynamic = "force-dynamic";
+
+export default async function SuccessStoriesPage() {
+  const publishedFeedback = await getPublishedCustomerFeedback();
+  const reviews = [...customerReviews, ...publishedFeedback];
+
   return (
     <main id="top">
       <PageBanner
@@ -29,8 +35,8 @@ export default function SuccessStoriesPage() {
             </p>
           </div>
           <div className="story-grid">
-            {customerReviews.map((item) => (
-              <article className="story-card" key={item.name}>
+            {reviews.map((item, index) => (
+              <article className="story-card" key={`${item.name}-${index}`}>
                 <blockquote>{item.quote}</blockquote>
                 <cite>
                   <strong>{item.name}</strong>
@@ -42,7 +48,7 @@ export default function SuccessStoriesPage() {
           </div>
         </div>
       </section>
-      <section className="about">
+      <section className="success-stories-followup">
         <div className="wrap split-section">
           <div className="content-copy">
             <p className="eyebrow">Farm projects and case studies</p>

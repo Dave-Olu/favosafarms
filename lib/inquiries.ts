@@ -35,10 +35,21 @@ export async function submitPublicInquiry(
   const name = readText(data, "name");
   const phone = readText(data, "phone");
   const email = readText(data, "email");
-  const subject = readText(data, source === "consultation" ? "service" : "subject")
-    || readText(data, "subject")
-    || (source === "consultation" ? "Farm consultation" : "General enquiry");
+  const requestedType = readText(data, "submissionType") || "inquiry";
+  if (source === "contact" && requestedType !== "inquiry" && requestedType !== "feedback") {
+    return NextResponse.json({ error: "Choose feedback or inquiry." }, { status: 400 });
+  }
+  const submissionType: "inquiry" | "feedback" =
+    source === "consultation" || requestedType !== "feedback" ? "inquiry" : "feedback";
+  const subject =
+    source === "consultation"
+      ? readText(data, "service") || "Farm consultation"
+      : submissionType === "feedback"
+        ? "Customer feedback"
+        : "General inquiry";
   const message = readText(data, "message");
+  const publicationConsent =
+    submissionType === "feedback" && data.allowPublication === true;
 
   if (
     name.length < 2 || name.length > 120 ||
@@ -69,6 +80,9 @@ export async function submitPublicInquiry(
     subject,
     message,
     source,
+    submission_type: submissionType,
+    publication_consent: publicationConsent,
+    is_published: false,
   });
 
   if (error) {
@@ -84,6 +98,8 @@ export async function submitPublicInquiry(
     message:
       source === "consultation"
         ? "Your consultation request has been received. Our team will contact you to arrange a session."
-        : "Your message has been received. Our team will get back to you soon.",
+        : submissionType === "feedback"
+          ? "Thank you for your feedback. Our team will review it before anything is published."
+          : "Your inquiry has been received. Our team will get back to you soon.",
   });
 }

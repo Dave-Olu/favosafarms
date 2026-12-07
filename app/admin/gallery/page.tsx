@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createSupabasePublicClient } from "../../../lib/supabase/server";
+import { getGalleryItems } from "../../../lib/cms";
 import { isSupabaseConfigured } from "../../../lib/supabase/env";
 import { requireCmsAdmin } from "../auth";
 import { signOutCms } from "../actions";
+import BackNavButton from "../BackNavButton";
 import GalleryManager from "./GalleryManager";
 
 export const metadata: Metadata = {
@@ -27,39 +28,44 @@ export default async function AdminGalleryPage() {
   }
 
   const { user } = await requireCmsAdmin();
-  const supabase = createSupabasePublicClient();
-  const { data: items, error } = await supabase
-    .from("gallery_items")
-    .select("*")
-    .order("display_order", { ascending: true })
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    throw new Error(`Could not load gallery items: ${error.message}`);
-  }
+  const { items, hasSectionColumn } = await getGalleryItems();
 
   return (
     <main className="cms-root">
       <div className="cms-shell">
         <header className="cms-header">
           <div>
-            <p className="cms-eyebrow">Favosa Farms</p>
+            <div className="cms-header-top-row">
+              <BackNavButton fallbackHref="/admin" label="Back to previous page" />
+              <p className="cms-eyebrow">Favosa Farms CMS</p>
+            </div>
             <h1>Manage gallery</h1>
-            <p>Upload photos and videos to the public farm gallery.</p>
+            <p>Upload new photos/videos or remove existing images from the public farm gallery.</p>
           </div>
           <div className="cms-header-actions">
             <span className="cms-user-email">{user.email}</span>
-            <Link className="cms-public-link" href="/products" target="_blank">View public gallery</Link>
+            <Link className="cms-public-link" href="/gallery" target="_blank">
+              View public gallery ↗
+            </Link>
           </div>
         </header>
-        <nav aria-label="CMS navigation" className="cms-section-nav">
-          <Link href="/admin">Dashboard</Link>
-          <Link href="/admin/gallery">Gallery</Link>
-          <form action={signOutCms}>
-            <button className="cms-signout-button" type="submit">Sign out</button>
+
+        <nav aria-label="CMS navigation" className="cms-nav-tabs">
+          <Link className="cms-tab-item" href="/admin">
+            ← Content Dashboard
+          </Link>
+          <Link className="cms-tab-item is-active" href="/admin/gallery">
+            Farm Gallery ({items.length})
+          </Link>
+          <div className="cms-nav-tabs-spacer" />
+          <form action={signOutCms} className="cms-tab-signout-form">
+            <button className="cms-tab-signout-btn" type="submit">
+              Sign out
+            </button>
           </form>
         </nav>
-        <GalleryManager items={items} />
+
+        <GalleryManager hasSectionColumn={hasSectionColumn} items={items} />
       </div>
     </main>
   );

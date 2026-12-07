@@ -23,6 +23,7 @@ export default function PageBanner({
           priority
           sizes="100vw"
           src={image}
+          unoptimized={image.startsWith("http")}
         />
       ) : null}
       <div className="page-banner-shade" />
