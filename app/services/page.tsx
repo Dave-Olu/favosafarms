@@ -1,58 +1,75 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageBanner from "../../components/PageBanner";
+import { getStaticSeoPage } from "../../lib/cms";
+import { pageSeoToMetadata, staticPagePath } from "../../lib/pageSeo";
 
-export const metadata: Metadata = {
-  title: "Farm Services",
-  description:
-    "Farm setup, poultry and fish consultancy, training and farm audits from Favosa Farms.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getStaticSeoPage("services");
+  return pageSeoToMetadata(seo, staticPagePath(seo));
+}
+
+export const dynamic = "force-dynamic";
 
 const services = [
   {
     slug: "farm-setup",
     title: "Farm Setup",
     description:
-      "We help you set up a profitable and sustainable farm from start to finish. From site assessment to stocking, we guide every step.",
+      "Building a successful farm begins with proper planning and the right foundation. Building a successful farm begins with proper planning and the right foundation.",
+      
     icon: "tractor",
     details: [
-      "Site selection and evaluation",
-      "Farm design and planning",
-      "Equipment and infrastructure guidance",
-      "Stocking and startup support",
+      "Farm feasibility assessment and business planning",
+      "Site selection and farm layout planning",
+      "Design of poultry houses, fish ponds, and other farm structures",
+      "Selection of suitable livestock, fish species, and production systems",
+      "Equipment, tools, and farm infrastructure recommendations",
+      "Stocking plans and production scheduling",
+      "Feed, water, and biosecurity planning",
+      "Guidance on farm staffing and operational management",
     ],
   },
   {
     slug: "consultancy",
     title: "Consultancy",
     description:
-      "Expert advice to grow your farm the right way and avoid costly mistakes. We analyse your current situation and recommend improvements.",
+      "Make better farming decisions with professional guidance and practical solutions. At Favosa Farms, we understand that successful farming requires more than investment. It requires sound management, technical knowledge, and the ability to identify and solve operational challenges. Our consultancy services are designed to help existing and prospective farmers improve their farm operations, overcome challenges, and achieve better results.",
     icon: "chat",
     details: [
-      "Poultry management consulting",
-      "Fish farming advisory",
-      "Feed and nutrition planning",
-      "Disease prevention strategies",
+      "Poultry and fish farming management",
+      "Farm expansion and investment planning",
+      "Feed management and production efficiency",
+      "Stock performance and mortality management",
+      "Farm budgeting, cost control, and profitability analysis",
+      "Disease prevention, biosecurity, and vaccination planning",
+      "Farm record keeping and inventory management",
+      "Marketing strategies and product sales",
+      "Troubleshooting farm operational challenges",
     ],
   },
   {
     slug: "training",
     title: "Training",
     description:
-      "Practical training for individuals, students and aspiring farmers. Build your skills and confidence in modern farming practices.",
+      "Learn farming through practical experience, not theory alone.Favosa Farms offers hands-on agricultural training for aspiring farmers, students, farm owners, and individuals seeking to develop practical farming skills.Our training programmes combine technical knowledge with real farm experience, giving participants the confidence and competence to manage their own farming operations.",
     icon: "graduation",
     details: [
-      "On-farm practical sessions",
-      "Group and individual programmes",
-      "Poultry and fish farming courses",
-      "Business and record-keeping skills",
+      "Practical broiler production and management",
+      "Catfish farming and production techniques",
+      "Brooding, feeding, and livestock management",
+      "Vaccination, medication, and disease prevention",
+      "Farm hygiene and biosecurity practices",
+      "Weighing, grading, and production monitoring",
+      "Farm record keeping and cost management",
+      "Processing, packaging, and marketing of farm products"
     ],
   },
   {
     slug: "farm-audit",
     title: "Farm Audit",
     description:
-      "We evaluate your farm operations and identify areas where better records, organisation or management can improve your results.",
+      "Know what is happening on your farm. Identify what needs to improve. A farm audit is a systematic assessment of your farm's operations, resources, management practices, and overall performance. Favosa Farms conducts farm assessments to help farmers identify inefficiencies, operational weaknesses, and opportunities for improvement. Our approach focuses on practical recommendations that can be implemented to achieve measurable results. Our Farm Audit services cover:",
     icon: "clipboard",
     details: [
       "Full operations review",

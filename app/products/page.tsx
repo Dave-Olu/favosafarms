@@ -2,13 +2,19 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import PageBanner from "../../components/PageBanner";
-import { formatWhatsappNumber, getBusinessSettings, getProducts, getSitePageContent } from "../../lib/cms";
+import {
+  formatWhatsappNumber,
+  getBusinessSettings,
+  getProducts,
+  getSitePageContent,
+  getStaticSeoPage,
+} from "../../lib/cms";
+import { pageSeoToMetadata, staticPagePath } from "../../lib/pageSeo";
 
-export const metadata: Metadata = {
-  title: "Farm Products",
-  description:
-    "Explore Favosa Farms products — broilers, catfish, fresh eggs and quality dogs. Contact us to confirm current availability.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getStaticSeoPage("products");
+  return pageSeoToMetadata(seo, staticPagePath(seo));
+}
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +49,7 @@ export default async function ProductsPage() {
           <p className="plist-intro">
             {copy.products_intro}
           </p>
+          <p className="plist-availability-note">{copy.availability_note}</p>
           <div className="plist-grid">
             {available.map((product) => (
               <article className="plist-card" key={product.slug}>
@@ -120,6 +127,13 @@ export default async function ProductsPage() {
           </div>
         </section>
       )}
+
+      <section aria-labelledby="products-standard-title" className="plist-standard">
+        <div className="wrap">
+          <h2 id="products-standard-title">{copy.products_standard_title}</h2>
+          <p>{copy.products_standard_description}</p>
+        </div>
+      </section>
 
       {/* CTA */}
       <section className="cta-band">

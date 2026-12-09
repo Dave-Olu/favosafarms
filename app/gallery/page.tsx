@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 import PageBanner from "../../components/PageBanner";
-import { getGalleryItems, getSitePageContent, type GalleryDisplayItem } from "../../lib/cms";
+import {
+  getGalleryItems,
+  getSitePageContent,
+  getStaticSeoPage,
+  type GalleryDisplayItem,
+} from "../../lib/cms";
+import { pageSeoToMetadata, staticPagePath } from "../../lib/pageSeo";
 
-export const metadata: Metadata = {
-  title: "Farm Gallery",
-  description: "Photos and videos from Favosa Farms.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getStaticSeoPage("gallery");
+  return pageSeoToMetadata(seo, staticPagePath(seo));
+}
 
 export const dynamic = "force-dynamic";
 

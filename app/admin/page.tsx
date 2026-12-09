@@ -7,6 +7,7 @@ import {
   getBusinessSettings,
   getProducts,
   getPublicFaqs,
+  getStaticSeoPages,
 } from "../../lib/cms";
 import { isSupabaseConfigured } from "../../lib/supabase/env";
 import { requireCmsAdmin } from "./auth";
@@ -47,6 +48,7 @@ export default async function AdminPage() {
     productData,
     aboutData,
     pageContentData,
+    staticSeoData,
     inquiryResult,
     knowledgeArticleData,
     feedbackMigrationCheck,
@@ -57,6 +59,7 @@ export default async function AdminPage() {
     getProducts(),
     getAboutContent(),
     getAllSitePageContent(),
+    getStaticSeoPages(),
     supabase
       .from("inquiries")
       .select("*")
@@ -106,6 +109,8 @@ export default async function AdminPage() {
         aboutTableReady={aboutData.tableReady}
         pageContent={pageContentData.content}
         pageContentTableReady={pageContentData.tableReady}
+        staticSeoPages={staticSeoData.pages}
+        staticSeoTableReady={staticSeoData.tableReady}
         faqs={faqs}
         inquiries={enquiries}
         feedbacks={feedbacks}

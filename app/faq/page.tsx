@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageBanner from "../../components/PageBanner";
-import { getPublicFaqs } from "../../lib/cms";
+import { getPublicFaqs, getStaticSeoPage } from "../../lib/cms";
+import { pageSeoToMetadata, staticPagePath } from "../../lib/pageSeo";
 
-export const metadata: Metadata = {
-  title: "Frequently Asked Questions",
-  description:
-    "Find answers about Favosa Farms products, orders, delivery, farm visits and agricultural services.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getStaticSeoPage("faq");
+  return pageSeoToMetadata(seo, staticPagePath(seo));
+}
+
+export const dynamic = "force-dynamic";
 
 export default async function FaqPage() {
   const faqs = await getPublicFaqs();

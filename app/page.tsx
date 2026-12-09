@@ -1,11 +1,24 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import ProductCarousel from "../components/ProductCarousel";
 import OrderNowButton from "../components/OrderNowButton";
-import { formatWhatsappNumber, getBusinessSettings, getProducts, getSitePageContent } from "../lib/cms";
+import {
+  formatWhatsappNumber,
+  getBusinessSettings,
+  getProducts,
+  getSitePageContent,
+  getStaticSeoPage,
+} from "../lib/cms";
 import { articles as defaultArticles } from "../lib/content";
+import { pageSeoToMetadata, staticPagePath } from "../lib/pageSeo";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getStaticSeoPage("home");
+  return pageSeoToMetadata(seo, staticPagePath(seo));
+}
 
 const perks = [
   {
@@ -76,22 +89,22 @@ function PromoIcon({ name }: { name: PromoIconName }) {
 const services = [
   {
     name: "Farm Setup",
-    description: "Complete guidance in setting up your poultry, fish or integrated farm.",
+    description: "End-to-end support in establishing and equipping poultry, fish, and integrated farms.",
     icon: "farm",
   },
   {
     name: "Consultancy",
-    description: "Expert advice to grow your farm the right way and avoid costly mistakes.",
+    description: "Professional farm management advice to improve productivity, profitability, and sustainability.",
     icon: "consultancy",
   },
   {
     name: "Training",
-    description: "Practical training for individuals, students and aspiring farmers.",
+    description: "Hands-on agricultural training for aspiring farmers, students, and farm professionals.",
     icon: "training",
   },
   {
     name: "Farm Audit",
-    description: "We evaluate your farm operations and help improve better results.",
+    description: "Comprehensive farm assessment to identify operational gaps, reduce losses, and improve performance.",
     icon: "audit",
   },
 ] as const;

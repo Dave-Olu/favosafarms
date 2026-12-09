@@ -4,12 +4,15 @@ import Link from "next/link";
 import ContactForm from "../../components/ContactForm";
 import { farmAddress } from "../../lib/farmAddress";
 import { faqs } from "../../lib/faqs";
+import { getStaticSeoPage } from "../../lib/cms";
+import { pageSeoToMetadata, staticPagePath } from "../../lib/pageSeo";
 
-export const metadata: Metadata = {
-  title: "Contact Us",
-  description:
-    "Contact Favosa Farms about products, deliveries, pet care or farm services in Yenagoa, Bayelsa State.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getStaticSeoPage("contact");
+  return pageSeoToMetadata(seo, staticPagePath(seo));
+}
+
+export const dynamic = "force-dynamic";
 
 /* ── Leaf Accent Motif ── */
 function LeafAccent() {

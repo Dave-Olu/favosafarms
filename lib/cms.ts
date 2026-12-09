@@ -17,6 +17,11 @@ import {
 import { isSupabaseConfigured } from "./supabase/env";
 import type { Database } from "./supabase/database.types";
 import {
+  DEFAULT_STATIC_SEO_PAGES,
+  type StaticSeoPage,
+  type StaticSeoPageKey,
+} from "./pageSeo";
+import {
   createSupabasePublicClient,
   createSupabaseSessionClient,
 } from "./supabase/server";
@@ -59,6 +64,10 @@ export type CmsProduct = {
   id: string;
   slug: string;
   name: string;
+  seo_title: string;
+  meta_description: string;
+  og_title: string;
+  og_description: string;
   tagline: string;
   summary: string;
   description: string;
@@ -81,6 +90,10 @@ export type CmsProduct = {
 export type KnowledgeArticle = Omit<Article, "paragraphs"> & {
   body: string;
   image: string;
+  seo_title: string;
+  meta_description: string;
+  og_title: string;
+  og_description: string;
   is_published: boolean;
   display_order: number;
 };
@@ -102,6 +115,7 @@ export type AboutContent = {
   hero_subtitle: string;
   hero_description: string;
   hero_cta_label: string;
+  intro_paragraphs: string[];
   story_label: string;
   story_title: string;
   story_paragraphs: string[];
@@ -111,6 +125,14 @@ export type AboutContent = {
   mission_points: string[];
   values_label: string;
   values_items: AboutValueItem[];
+  commitment_title: string;
+  commitment_subtitle: string;
+  commitment_intro_paragraphs: string[];
+  commitment_items: AboutValueItem[];
+  commitment_closing_paragraphs: string[];
+  promise_title: string;
+  promise_intro: string;
+  promise_points: string[];
   vision_label: string;
   vision_title: string;
   vision_image: string;
@@ -170,14 +192,25 @@ export const defaultAboutContent: AboutContent = {
   hero_title: "About Favosa Farms",
   hero_subtitle: "Our story. Our mission.\nOur commitment to healthy living.",
   hero_description:
-    "Favosa Farms was born out of a passion for producing healthy protein, building knowledge and raising a new generation of responsible farmers.",
+    "At Favosa Farms, we believe that the true value of farming is not measured by what leaves the farm but by the lives it nourishes.",
   hero_cta_label: "Our story",
+  intro_paragraphs: [
+    "We believe food should be produced with conscience, livestock should be raised with care, and farming should be conducted with integrity. In a world where food production is increasingly driven by speed and volume, we choose to stand for something greater: doing things the right way, even when the right way demands more.",
+    "Favosa Farms is built on the conviction that healthy living begins at the source. Through responsible poultry production, fish farming, animal husbandry, and professional agricultural services, we are committed to delivering value that extends beyond the farm gate.",
+    "Our philosophy is simple but uncompromising: People matter. Food matters. How we produce it matters.",
+    "We are building more than a farm. We are building a trusted agricultural brand, one that consumers can believe in, farmers can learn from, and future generations can be proud of.",
+    "Favosa Farms is our commitment to a better way of farming and a better way of nourishing lives.",
+  ],
   story_label: "Our story",
-  story_title: "From a passion to a purpose",
+  story_title: "A Vision Born from a Different Way of Thinking",
   story_paragraphs: [
-    "Our journey started with a simple belief - families deserve access to healthy, safe and responsibly produced protein.",
-    "After years of experience in agriculture, and seeing the gaps in our food system, we made a decision to raise the standard.",
-    "Today, Favosa Farms is more than a farm. It is a movement for healthier food, empowered farmers and a stronger future.",
+    "Favosa Farms began in 2017 with a belief that agriculture could and should be done differently.",
+    "We saw farming not merely as a means of production but as a responsibility to the people who depend on what we produce. Every bird raised, every fish harvested, and every agricultural decision carries a responsibility that reaches far beyond the farm.",
+    "That understanding became the foundation of Favosa Farms.",
+    "Our journey has been shaped by practical experience, continuous learning, and the determination to build an enterprise that stands for quality, transparency, and responsible production.",
+    "Today, our ambition reaches beyond raising livestock and cultivating fish. We are developing a brand that champions drug-free farming practices, promotes agricultural knowledge, and encourages a culture of doing things properly.",
+    "We envision a future where the Favosa name is recognised in homes, markets, and agricultural communities not simply because of what we produce but because of what we stand for.",
+    "Our story is still unfolding. Every step forward is guided by the same principle that inspired our beginning: Do it right. Do it responsibly. Do it for the people.",
   ],
   story_images: [
     {
@@ -194,13 +227,9 @@ export const defaultAboutContent: AboutContent = {
     },
   ],
   mission_label: "Our mission",
-  mission_title: "To produce healthy protein and empower people through agriculture.",
-  mission_points: [
-    "We are committed to ethical farming practices.",
-    "We prioritize animal health and welfare.",
-    "We promote education, training and innovation.",
-    "We build long-term relationships based on trust.",
-  ],
+  mission_title:
+    "To produce wholesome, quality farm products through responsible, drug-free farming practices while empowering farmers with the knowledge, skills, and solutions to build sustainable agricultural enterprises.",
+  mission_points: [],
   values_label: "Our values",
   values_items: [
     { icon: "shield", title: "Integrity", description: "We do what is right, always." },
@@ -208,20 +237,76 @@ export const defaultAboutContent: AboutContent = {
     { icon: "graduation", title: "Education", description: "We teach, learn and empower." },
     { icon: "leaf", title: "Sustainability", description: "We care for our land, animals and future." },
   ],
+  commitment_title: "Our Commitment to Healthy Living",
+  commitment_subtitle: "Because Every Life We Nourish Matters.",
+  commitment_intro_paragraphs: [
+    "At Favosa Farms, healthy living is not a marketing slogan. It is the reason behind our approach to farming.",
+    "We understand that food is more than a product. It is part of people's daily lives, their families, their health, and their future. That understanding places a responsibility on us to produce with care, discipline, and integrity.",
+  ],
+  commitment_items: [
+    {
+      icon: "shield",
+      title: "Drug-Free Farming",
+      description:
+        "We champion responsible production practices that avoid routine or unnecessary drug use while maintaining animal health and welfare through proper husbandry, biosecurity, and preventive management.",
+    },
+    {
+      icon: "rosette",
+      title: "Food with Integrity",
+      description:
+        "We strive to deliver quality farm products produced under hygienic and responsible conditions.",
+    },
+    {
+      icon: "heart",
+      title: "People Before Production",
+      description:
+        "We believe productivity must never come at the expense of the well-being of the people who consume our products.",
+    },
+    {
+      icon: "leaf",
+      title: "Responsible Animal Care",
+      description:
+        "We promote proper nutrition, humane handling, and sound management practices throughout our production systems.",
+    },
+    {
+      icon: "graduation",
+      title: "A Healthier Future",
+      description:
+        "We continuously seek better ways to farm, reduce waste, improve quality, and contribute positively to the communities we serve.",
+    },
+  ],
+  commitment_closing_paragraphs: [
+    "We recognise that trust is earned, not claimed. That is why our commitment to healthy living must be reflected in our practices, our products, and the standards we uphold.",
+    "At Favosa Farms, we do not simply ask people to trust our food. We work to give them a reason to.",
+  ],
+  promise_title: "The Favosa Promise",
+  promise_intro:
+    "We believe the future of agriculture belongs to those who understand that food production is a privilege and a responsibility. Our promise is to remain committed to the principles that define us:",
+  promise_points: [
+    "Integrity in our practices.",
+    "Quality in our products.",
+    "Responsibility in our production.",
+    "Care for the lives we nourish.",
+  ],
   vision_label: "Our vision",
   vision_title:
-    "A future where every family has access to healthy protein and every farmer thrives.",
+    "To become Nigeria's leading trusted healthy food agricultural brand, a household name recognised for integrity, responsible farming, and a lasting commitment to nourishing lives.",
   vision_image: "/Images/vision-farm-sign.png",
   vision_image_alt: "Favosa Farms entrance signboard set amidst lush green trees",
   founder_label: "Meet the founder",
   founder_name: "Favour Osagie",
   founder_paragraphs: [
-    "A farmer, educator and animal lover with a deep passion for agriculture and rural development.",
-    "He believes that the transformation of our food system begins with healthy practices, continuous learning and a heart for impact.",
-    "Through Favosa Farms, he is committed to raising healthy animals, empowering farmers and building a legacy of excellence.",
+    "The Vision Behind Favosa Farms",
+    "Favour Osagie is the visionary behind Favosa Farms Limited, an agricultural enterprise founded in 2017 on the belief that farming should be done with integrity, purpose, and a deep sense of responsibility to human life.",
+    "With a background in computing, information systems, and project management, he brings a blend of technical knowledge, strategic thinking, and practical experience to the agricultural sector. His approach to farming is driven by a simple conviction: the future of agriculture must be built on quality, responsibility, and trust.",
+    "His passion extends beyond producing food to developing farmers, promoting responsible farming practices, and creating agricultural systems that are both sustainable and commercially viable.",
+    "Through Favosa Farms, he is building a brand that champions drug-free farming, healthy living, and the principle of doing things the right way—even when it is not the easiest way.",
+    "His ambition is to see Favosa Farms become a household name and one of Nigeria's most trusted healthy-food brands, recognised not merely for what it produces but for the values it represents.",
+    "“I believe farming is more than a business. It is a responsibility to the lives we nourish. At Favosa Farms, we are committed to doing things right, producing with purpose and building a legacy of trust.”",
+    "— Favour Osagie, Founder, Favosa Farms Limited."
   ],
   founder_image: "/Images/founder-portrait.png",
-  founder_image_alt: "King Enienimfon Etuk, Founder of Favosa Farms",
+  founder_image_alt: "Favour Osagie, Founder of Favosa Farms",
   impact_label: "Our impact so far",
   farm_title: "Our Farm",
   farm_cta_label: "View more photos & videos",
@@ -290,6 +375,10 @@ function mapFallbackProduct(p: Product, index: number): CmsProduct {
     id: `fallback-${p.slug}`,
     slug: p.slug,
     name: p.name,
+    seo_title: `${p.name} | Favosa Farms`,
+    meta_description: p.summary,
+    og_title: `${p.name} from Favosa Farms`,
+    og_description: p.summary,
     tagline: p.tagline,
     summary: p.summary,
     description: p.description,
@@ -347,6 +436,92 @@ function isMissingColumnError(error: { code?: string; message: string }) {
     error.code === "PGRST204" ||
     /column .* does not exist/i.test(error.message)
   );
+}
+
+function mapStaticSeoPage(
+  fallback: StaticSeoPage,
+  row?: Pick<
+    Partial<StaticSeoPage>,
+    "slug" | "seo_title" | "meta_description" | "og_title" | "og_description"
+  > | null,
+): StaticSeoPage {
+  return {
+    ...fallback,
+    slug: row?.slug ?? fallback.slug,
+    seo_title: row?.seo_title || fallback.seo_title,
+    meta_description: row?.meta_description || fallback.meta_description,
+    og_title: row?.og_title || fallback.og_title,
+    og_description: row?.og_description || fallback.og_description,
+  };
+}
+
+export async function getStaticSeoPages(): Promise<{
+  pages: StaticSeoPage[];
+  tableReady: boolean;
+}> {
+  const defaults = DEFAULT_STATIC_SEO_PAGES.map((page) => ({ ...page }));
+  if (!isSupabaseConfigured()) return { pages: defaults, tableReady: false };
+
+  const { data, error } = await createSupabasePublicClient()
+    .from("page_seo")
+    .select("page_key, slug, seo_title, meta_description, og_title, og_description");
+
+  if (error) {
+    if (isMissingRelationError(error) || isSupabaseFetchFailure(error, "page SEO settings")) {
+      return { pages: defaults, tableReady: false };
+    }
+    throw new Error(`Could not load page SEO settings: ${error.message}`);
+  }
+
+  const savedPages = new Map((data ?? []).map((page) => [page.page_key, page]));
+  return {
+    pages: DEFAULT_STATIC_SEO_PAGES.map((page) =>
+      mapStaticSeoPage(page, savedPages.get(page.page_key)),
+    ),
+    tableReady: true,
+  };
+}
+
+export async function getStaticSeoPage(pageKey: StaticSeoPageKey): Promise<StaticSeoPage> {
+  const fallback = DEFAULT_STATIC_SEO_PAGES.find((page) => page.page_key === pageKey);
+  if (!fallback) throw new Error(`Unknown static SEO page: ${pageKey}`);
+  if (!isSupabaseConfigured()) return fallback;
+
+  const { data, error } = await createSupabasePublicClient()
+    .from("page_seo")
+    .select("page_key, slug, seo_title, meta_description, og_title, og_description")
+    .eq("page_key", pageKey)
+    .maybeSingle();
+
+  if (error) {
+    if (isMissingRelationError(error) || isSupabaseFetchFailure(error, `${pageKey} SEO settings`)) {
+      return fallback;
+    }
+    throw new Error(`Could not load ${pageKey} SEO settings: ${error.message}`);
+  }
+
+  return mapStaticSeoPage(fallback, data);
+}
+
+export async function getStaticSeoPageBySlug(slug: string): Promise<StaticSeoPage | null> {
+  if (!isSupabaseConfigured()) return null;
+
+  const { data, error } = await createSupabasePublicClient()
+    .from("page_seo")
+    .select("page_key, slug, seo_title, meta_description, og_title, og_description")
+    .eq("slug", slug)
+    .maybeSingle();
+
+  if (error) {
+    if (isMissingRelationError(error) || isSupabaseFetchFailure(error, "custom page URL")) {
+      return null;
+    }
+    throw new Error(`Could not resolve custom page URL: ${error.message}`);
+  }
+
+  if (!data) return null;
+  const fallback = DEFAULT_STATIC_SEO_PAGES.find((page) => page.page_key === data.page_key);
+  return fallback ? mapStaticSeoPage(fallback, data) : null;
 }
 
 export function formatPhoneForLink(phone: string) {
@@ -454,6 +629,10 @@ export async function getProducts(): Promise<{ products: CmsProduct[]; tableRead
     id: row.id,
     slug: row.slug,
     name: row.name,
+    seo_title: row.seo_title || `${row.name} | Favosa Farms`,
+    meta_description: row.meta_description || row.summary,
+    og_title: row.og_title || `${row.name} from Favosa Farms`,
+    og_description: row.og_description || row.meta_description || row.summary,
     tagline: row.tagline,
     summary: row.summary,
     description: row.description,
@@ -510,14 +689,21 @@ export async function getAboutContent(): Promise<{ content: AboutContent; tableR
     return { content: defaultAboutContent, tableReady: true };
   }
 
+  const aboutSectionsReady =
+    "intro_paragraphs" in data &&
+    "commitment_title" in data &&
+    "commitment_items" in data &&
+    "promise_points" in data;
+
   return {
-    tableReady: true,
+    tableReady: aboutSectionsReady,
     content: {
       hero_image: data.hero_image || defaultAboutContent.hero_image,
       hero_title: data.hero_title || defaultAboutContent.hero_title,
       hero_subtitle: data.hero_subtitle || defaultAboutContent.hero_subtitle,
       hero_description: data.hero_description || defaultAboutContent.hero_description,
       hero_cta_label: data.hero_cta_label || defaultAboutContent.hero_cta_label,
+      intro_paragraphs: asStringArray(data.intro_paragraphs, defaultAboutContent.intro_paragraphs),
       story_label: data.story_label || defaultAboutContent.story_label,
       story_title: data.story_title || defaultAboutContent.story_title,
       story_paragraphs: asStringArray(data.story_paragraphs, defaultAboutContent.story_paragraphs),
@@ -527,6 +713,23 @@ export async function getAboutContent(): Promise<{ content: AboutContent; tableR
       mission_points: asStringArray(data.mission_points, defaultAboutContent.mission_points),
       values_label: data.values_label || defaultAboutContent.values_label,
       values_items: asObjectArray<AboutValueItem>(data.values_items, defaultAboutContent.values_items),
+      commitment_title: data.commitment_title || defaultAboutContent.commitment_title,
+      commitment_subtitle: data.commitment_subtitle || defaultAboutContent.commitment_subtitle,
+      commitment_intro_paragraphs: asStringArray(
+        data.commitment_intro_paragraphs,
+        defaultAboutContent.commitment_intro_paragraphs,
+      ),
+      commitment_items: asObjectArray<AboutValueItem>(
+        data.commitment_items,
+        defaultAboutContent.commitment_items,
+      ),
+      commitment_closing_paragraphs: asStringArray(
+        data.commitment_closing_paragraphs,
+        defaultAboutContent.commitment_closing_paragraphs,
+      ),
+      promise_title: data.promise_title || defaultAboutContent.promise_title,
+      promise_intro: data.promise_intro || defaultAboutContent.promise_intro,
+      promise_points: asStringArray(data.promise_points, defaultAboutContent.promise_points),
       vision_label: data.vision_label || defaultAboutContent.vision_label,
       vision_title: data.vision_title || defaultAboutContent.vision_title,
       vision_image: data.vision_image,
@@ -686,6 +889,10 @@ function getFallbackKnowledgeArticles(): KnowledgeArticle[] {
     excerpt: article.excerpt,
     body: article.paragraphs.join("\n\n"),
     image: article.image || "/Images/eggs-optimized.jpg",
+    seo_title: `${article.title} | Favosa Farms`,
+    meta_description: article.excerpt,
+    og_title: article.title,
+    og_description: article.excerpt,
     is_published: true,
     display_order,
   }));
@@ -701,6 +908,10 @@ function mapKnowledgeArticle(
     excerpt: row.excerpt,
     body: row.body,
     image: row.image,
+    seo_title: row.seo_title || `${row.title} | Favosa Farms`,
+    meta_description: row.meta_description || row.excerpt,
+    og_title: row.og_title || row.title,
+    og_description: row.og_description || row.meta_description || row.excerpt,
     is_published: row.is_published,
     display_order: row.display_order,
   };

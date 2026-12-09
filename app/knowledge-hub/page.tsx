@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import PageBanner from "../../components/PageBanner";
-import { getKnowledgeArticles } from "../../lib/cms";
+import { getKnowledgeArticles, getStaticSeoPage } from "../../lib/cms";
+import { pageSeoToMetadata, staticPagePath } from "../../lib/pageSeo";
 
-export const metadata: Metadata = {
-  title: "Knowledge hub",
-  description:
-    "Practical reading on poultry, fish farming and food safety from Favosa Farms.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getStaticSeoPage("knowledge-hub");
+  return pageSeoToMetadata(seo, staticPagePath(seo));
+}
 
 export const dynamic = "force-dynamic";
 

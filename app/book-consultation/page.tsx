@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import PageBanner from "../../components/PageBanner";
 import ContactForm from "../../components/ContactForm";
+import { getStaticSeoPage } from "../../lib/cms";
+import { pageSeoToMetadata, staticPagePath } from "../../lib/pageSeo";
 
-export const metadata: Metadata = {
-  title: "Book a farm consultation",
-  description:
-    "Talk with Favosa Farms about poultry, fish farming, farm setup, training or farm audits.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getStaticSeoPage("consultation");
+  return pageSeoToMetadata(seo, staticPagePath(seo));
+}
+
+export const dynamic = "force-dynamic";
 
 export default function ConsultationPage() {
   return (

@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PageBanner from "../../components/PageBanner";
 import { customerReviews } from "../../lib/content";
-import { getPublishedCustomerFeedback } from "../../lib/cms";
+import { getPublishedCustomerFeedback, getStaticSeoPage } from "../../lib/cms";
+import { pageSeoToMetadata, staticPagePath } from "../../lib/pageSeo";
 
-export const metadata: Metadata = {
-  title: "Success stories",
-  description:
-    "Feedback from households and farmers who have worked with Favosa Farms.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getStaticSeoPage("success-stories");
+  return pageSeoToMetadata(seo, staticPagePath(seo));
+}
 
 export const dynamic = "force-dynamic";
 

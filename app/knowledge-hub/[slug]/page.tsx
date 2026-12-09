@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import PageBanner from "../../../components/PageBanner";
 import { getKnowledgeArticleBySlug } from "../../../lib/cms";
+import { pageSeoToMetadata } from "../../../lib/pageSeo";
 
 type ArticlePageProps = {
   params: Promise<{ slug: string }>;
@@ -17,10 +18,7 @@ export async function generateMetadata({
   const article = await getKnowledgeArticleBySlug(slug);
 
   return article
-    ? {
-        title: article.title,
-        description: article.excerpt,
-      }
+    ? pageSeoToMetadata(article, `/knowledge-hub/${article.slug}`)
     : {};
 }
 

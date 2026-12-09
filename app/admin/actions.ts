@@ -5,11 +5,14 @@ import { redirect } from "next/navigation";
 import { requireCmsAdmin } from "./auth";
 import { createSupabaseActionClient } from "../../lib/supabase/server";
 import type { Json } from "../../lib/supabase/database.types";
+import { DEFAULT_STATIC_SEO_PAGES } from "../../lib/pageSeo";
 import { defaultSitePageContent, type SitePageSlug } from "../../lib/sitePageContent";
 
 export type CmsActionState = {
   message: string;
   success: boolean;
+  savedSlug?: string;
+  savedPageKey?: string;
 };
 
 const initialError: CmsActionState = {
@@ -427,6 +430,9 @@ export async function saveAboutContent(
   const heroDescription = readText(formData, "hero_description", 1000);
   const heroCtaLabel = readText(formData, "hero_cta_label", 80) || "Our story";
   const heroImage = readText(formData, "hero_image", 600);
+  const introParagraphs = readJsonField<string[]>(formData, "intro_paragraphs_json", [])
+    .map((paragraph) => String(paragraph).trim())
+    .filter(Boolean);
 
   const storyLabel = readText(formData, "story_label", 80) || "Our story";
   const storyTitle = readText(formData, "story_title", 200);
@@ -459,6 +465,37 @@ export async function saveAboutContent(
     }))
     .filter((v) => v.title && v.description);
 
+  const commitmentTitle = readText(formData, "commitment_title", 160);
+  const commitmentSubtitle = readText(formData, "commitment_subtitle", 240);
+  const commitmentIntroParagraphs = readJsonField<string[]>(
+    formData,
+    "commitment_intro_paragraphs_json",
+    [],
+  )
+    .map((paragraph) => String(paragraph).trim())
+    .filter(Boolean);
+  const commitmentItems = readJsonField<
+    { icon: string; title: string; description: string }[]
+  >(formData, "commitment_items_json", [])
+    .map((item) => ({
+      icon: String(item.icon ?? "leaf").trim() || "leaf",
+      title: String(item.title ?? "").trim(),
+      description: String(item.description ?? "").trim(),
+    }))
+    .filter((item) => item.title && item.description);
+  const commitmentClosingParagraphs = readJsonField<string[]>(
+    formData,
+    "commitment_closing_paragraphs_json",
+    [],
+  )
+    .map((paragraph) => String(paragraph).trim())
+    .filter(Boolean);
+  const promiseTitle = readText(formData, "promise_title", 160);
+  const promiseIntro = readText(formData, "promise_intro", 1000);
+  const promisePoints = readJsonField<string[]>(formData, "promise_points_json", [])
+    .map((point) => String(point).trim())
+    .filter(Boolean);
+
   const visionLabel = readText(formData, "vision_label", 80) || "Our vision";
   const visionTitle = readText(formData, "vision_title", 300);
   const visionImage = readText(formData, "vision_image", 600);
@@ -483,10 +520,18 @@ export async function saveAboutContent(
     }))
     .filter((img) => img.src);
 
-  if (!heroTitle || !storyTitle || !missionTitle || !visionTitle || !founderName) {
+  if (
+    !heroTitle ||
+    !storyTitle ||
+    !missionTitle ||
+    !visionTitle ||
+    !founderName ||
+    !commitmentTitle ||
+    !promiseTitle
+  ) {
     return {
       ...initialError,
-      message: "Hero title, story title, mission, vision, and founder name are required.",
+      message: "Complete the required About, story, mission, vision, commitment, promise, and founder titles.",
     };
   }
 
@@ -498,6 +543,7 @@ export async function saveAboutContent(
     hero_subtitle: heroSubtitle,
     hero_description: heroDescription,
     hero_cta_label: heroCtaLabel,
+    intro_paragraphs: introParagraphs as unknown as Json,
     story_label: storyLabel,
     story_title: storyTitle,
     story_paragraphs: storyParagraphs as unknown as Json,
@@ -507,6 +553,14 @@ export async function saveAboutContent(
     mission_points: missionPoints as unknown as Json,
     values_label: valuesLabel,
     values_items: valuesItems as unknown as Json,
+    commitment_title: commitmentTitle,
+    commitment_subtitle: commitmentSubtitle,
+    commitment_intro_paragraphs: commitmentIntroParagraphs as unknown as Json,
+    commitment_items: commitmentItems as unknown as Json,
+    commitment_closing_paragraphs: commitmentClosingParagraphs as unknown as Json,
+    promise_title: promiseTitle,
+    promise_intro: promiseIntro,
+    promise_points: promisePoints as unknown as Json,
     vision_label: visionLabel,
     vision_title: visionTitle,
     vision_image: visionImage,
@@ -580,6 +634,151 @@ export async function saveSitePageContent(
 
   revalidatePublicPages();
   return { message: "Page content saved and published.", success: true };
+}
+
+export async function savePageSeo(
+  _previousState: CmsActionState,
+  formData: FormData,
+): Promise<CmsActionState> {
+  const pageType = readText(formData, "page_type", 20);
+  const pageKey = readText(formData, "page_key", 100);
+  const entryKey = readText(formData, "entry_key", 120);
+  const originalSlug = readText(formData, "original_slug", 80);
+  const rawSlug = readText(formData, "slug", 80);
+  const slug = slugify(rawSlug);
+  const seoTitle = readText(formData, "seo_title", 200);
+  const metaDescription = readText(formData, "meta_description", 500);
+  const ogTitle = readText(formData, "og_title", 200);
+  const ogDescription = readText(formData, "og_description", 500);
+
+  if (
+    !["static", "product", "article"].includes(pageType) ||
+    !seoTitle ||
+    !metaDescription ||
+    !ogTitle ||
+    !ogDescription ||
+    (rawSlug && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/i.test(rawSlug))
+  ) {
+    return { ...initialError, message: "Enter a valid URL slug, SEO title, and all descriptions." };
+  }
+
+  if (pageType === "static") {
+    const page = DEFAULT_STATIC_SEO_PAGES.find((item) => item.page_key === pageKey);
+    if (!page || (page.page_key !== "home" && slug.length < 2) || (slug && slug.length < 2)) {
+      return { ...initialError, message: "Choose a valid public page and URL slug." };
+    }
+
+    const reservedSlugs = new Set([
+      "admin",
+      "api",
+      "_next",
+      ...DEFAULT_STATIC_SEO_PAGES
+        .filter((item) => item.page_key !== page.page_key && item.slug)
+        .map((item) => item.slug),
+    ]);
+    if (slug && reservedSlugs.has(slug)) {
+      return { ...initialError, message: "That URL slug is reserved for another website route." };
+    }
+
+    const supabase = await getAdminClient();
+    const { error } = await supabase.from("page_seo").upsert({
+      page_key: page.page_key,
+      route_path: page.route_path,
+      slug,
+      seo_title: seoTitle,
+      meta_description: metaDescription,
+      og_title: ogTitle,
+      og_description: ogDescription,
+    });
+
+    if (error) {
+      if (error.code === "23505") {
+        return { ...initialError, message: `The URL slug "${slug || "/"}" is already in use.` };
+      }
+      return { ...initialError, message: `Could not save page SEO settings: ${error.message}` };
+    }
+
+    const newPath = slug ? `/${slug}` : "/";
+    revalidatePath(page.route_path);
+    revalidatePath(newPath);
+    revalidatePath("/admin");
+    return {
+      message: `SEO settings saved for ${page.label}.`,
+      success: true,
+      savedSlug: slug,
+      savedPageKey: entryKey,
+    };
+  }
+
+  if (slug.length < 2) {
+    return { ...initialError, message: "Enter a URL slug with at least two characters." };
+  }
+
+  const supabase = await getAdminClient();
+  if (pageType === "product") {
+    const { data, error } = await supabase
+      .from("products")
+      .update({
+        slug,
+        seo_title: seoTitle,
+        meta_description: metaDescription,
+        og_title: ogTitle,
+        og_description: ogDescription,
+      })
+      .eq("id", pageKey)
+      .select("id, slug")
+      .maybeSingle();
+
+    if (error) {
+      if (error.code === "23505") {
+        return { ...initialError, message: `A product already uses the URL slug "${slug}".` };
+      }
+      return { ...initialError, message: `Could not save product SEO settings: ${error.message}` };
+    }
+    if (!data) return { ...initialError, message: "Product not found." };
+    if (originalSlug) revalidatePath(`/products/${originalSlug}`);
+    revalidatePath(`/products/${data.slug}`);
+    revalidatePath("/products");
+    revalidatePath("/admin");
+    return {
+      message: "Product SEO settings saved.",
+      success: true,
+      savedSlug: data.slug,
+      savedPageKey: entryKey,
+    };
+  }
+
+  if (!originalSlug) return { ...initialError, message: "Article could not be identified." };
+  const { data, error } = await supabase
+    .from("knowledge_articles")
+    .update({
+      slug,
+      seo_title: seoTitle,
+      meta_description: metaDescription,
+      og_title: ogTitle,
+      og_description: ogDescription,
+    })
+    .eq("slug", originalSlug)
+    .select("slug")
+    .maybeSingle();
+
+  if (error) {
+    if (error.code === "23505") {
+      return { ...initialError, message: `An article already uses the URL slug "${slug}".` };
+    }
+    return { ...initialError, message: `Could not save article SEO settings: ${error.message}` };
+  }
+  if (!data) return { ...initialError, message: "Article not found." };
+  revalidatePath(`/knowledge-hub/${originalSlug}`);
+  revalidatePath(`/knowledge-hub/${data.slug}`);
+  revalidatePath("/knowledge-hub");
+  revalidatePath("/admin");
+  return {
+    message: "Article SEO settings saved.",
+    success: true,
+    savedSlug: data.slug,
+    savedPageKey: entryKey,
+  };
 }
 
 export async function updateInquiryStatus(

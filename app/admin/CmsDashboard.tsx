@@ -18,6 +18,7 @@ import BackNavButton from "./BackNavButton";
 import ProductsManager from "./ProductsManager";
 import SitePagesManager from "./SitePagesManager";
 import ArticlesManager from "./ArticlesManager";
+import PageSeoManager from "./PageSeoManager";
 import {
   createFaq,
   createMetric,
@@ -33,7 +34,7 @@ import {
 } from "./actions";
 
 type Inquiry = Database["public"]["Tables"]["inquiries"]["Row"];
-type AdminTab = "overview" | "products" | "about" | "pages" | "settings" | "faqs" | "metrics" | "inquiries" | "feedback" | "blog";
+type AdminTab = "overview" | "products" | "about" | "pages" | "seo" | "settings" | "faqs" | "metrics" | "inquiries" | "feedback" | "blog";
 type ViewMode = "split" | "edit" | "preview";
 
 const initialState: CmsActionState = { message: "", success: true };
@@ -1260,6 +1261,8 @@ export default function CmsDashboard({
   aboutTableReady,
   pageContent,
   pageContentTableReady,
+  staticSeoPages,
+  staticSeoTableReady,
   faqs,
   inquiries,
   feedbacks,
@@ -1275,6 +1278,8 @@ export default function CmsDashboard({
   aboutTableReady: boolean;
   pageContent: Record<SitePageSlug, SitePageContent>;
   pageContentTableReady: boolean;
+  staticSeoPages: import("../../lib/pageSeo").StaticSeoPage[];
+  staticSeoTableReady: boolean;
   faqs: Faq[];
   inquiries: Inquiry[];
   feedbacks: Inquiry[];
@@ -1358,6 +1363,15 @@ export default function CmsDashboard({
         >
           <IconInfo />
           <span>Other Pages</span>
+        </button>
+
+        <button
+          type="button"
+          className={`cms-tab-item${activeTab === "seo" ? " is-active" : ""}`}
+          onClick={() => navigateTab("seo")}
+        >
+          <IconInfo />
+          <span>SEO Settings</span>
         </button>
 
         <button
@@ -1463,6 +1477,17 @@ export default function CmsDashboard({
           <SitePagesManager
             initialContent={pageContent}
             tableReady={pageContentTableReady}
+          />
+        )}
+
+        {activeTab === "seo" && (
+          <PageSeoManager
+            articles={knowledgeArticles}
+            articlesTableReady={knowledgeArticlesTableReady}
+            products={products}
+            productsTableReady={productsTableReady}
+            staticPages={staticSeoPages}
+            staticTableReady={staticSeoTableReady}
           />
         )}
 

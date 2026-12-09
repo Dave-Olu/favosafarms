@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { getAboutContent, getAboutMetrics } from "../../lib/cms";
+import { getAboutContent, getAboutMetrics, getStaticSeoPage } from "../../lib/cms";
+import { pageSeoToMetadata, staticPagePath } from "../../lib/pageSeo";
 
-export const metadata: Metadata = {
-  title: "About Us",
-  description:
-    "Learn about Favosa Farms, our commitment to healthy food, ethical farming practices, farmer education and our founder King Enienimfon Etuk.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getStaticSeoPage("about");
+  return pageSeoToMetadata(seo, staticPagePath(seo));
+}
 
 export const dynamic = "force-dynamic";
 
@@ -128,6 +128,14 @@ export default async function AboutPage() {
         </div>
       </section>
 
+      <section aria-label="About Favosa Farms" className="about-intro-section">
+        <div className="wrap">
+          {about.intro_paragraphs.map((paragraph, index) => (
+            <p key={index}>{paragraph}</p>
+          ))}
+        </div>
+      </section>
+
       {/* 2. OUR STORY SECTION */}
       <section aria-labelledby="our-story-title" className="about-story-section" id="our-story">
         <div className="wrap about-story">
@@ -136,9 +144,11 @@ export default async function AboutPage() {
               <span aria-hidden="true">◆</span> {about.story_label}
             </p>
             <h2 id="our-story-title">{about.story_title}</h2>
-            {about.story_paragraphs.map((paragraph, index) => (
-              <p key={index}>{paragraph}</p>
-            ))}
+            <div className="about-story-prose">
+              {about.story_paragraphs.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
+            </div>
           </div>
           {about.story_images.length > 0 && (
             <div aria-label="Life and work at Favosa Farms" className="about-story-gallery">
@@ -207,6 +217,51 @@ export default async function AboutPage() {
             </p>
             <h2 className="about-block-title">{about.vision_title}</h2>
           </div>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="about-commitment-title"
+        className="about-commitment-section"
+      >
+        <div className="wrap">
+          <div className="about-commitment-heading">
+            <p className="about-section-label">
+              <span aria-hidden="true">◆</span> {about.commitment_title}
+            </p>
+            <h2 id="about-commitment-title">{about.commitment_subtitle}</h2>
+            {about.commitment_intro_paragraphs.map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
+          </div>
+          <div className="about-commitment-grid">
+            {about.commitment_items.map((item, index) => (
+              <article className="about-commitment-item" key={`${item.title}-${index}`}>
+                <div className="about-value-icon-circle">
+                  <AboutIcon name={item.icon} />
+                </div>
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+              </article>
+            ))}
+          </div>
+          <div className="about-commitment-closing">
+            {about.commitment_closing_paragraphs.map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="about-promise-title" className="about-promise-section">
+        <div className="wrap">
+          <h2 id="about-promise-title">{about.promise_title}</h2>
+          <p>{about.promise_intro}</p>
+          <ul>
+            {about.promise_points.map((point, index) => (
+              <li key={`${point}-${index}`}>{point}</li>
+            ))}
+          </ul>
         </div>
       </section>
 

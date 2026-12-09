@@ -10,6 +10,7 @@ import {
   getProductBySlug,
 } from "../../../lib/cms";
 import { formatInlineText, formatTextBlocks } from "../../../lib/richText";
+import { pageSeoToMetadata } from "../../../lib/pageSeo";
 
 type ProductPageProps = { params: Promise<{ slug: string }> };
 
@@ -18,7 +19,9 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
   const product = await getProductBySlug(slug);
-  return product ? { title: product.name, description: product.summary } : {};
+  return product
+    ? pageSeoToMetadata(product, `/products/${product.slug}`)
+    : {};
 }
 
 /* ── Leaf Accent Motif ── */

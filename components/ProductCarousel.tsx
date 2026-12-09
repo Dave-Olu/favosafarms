@@ -124,7 +124,9 @@ export default function ProductCarousel({
           <article className="product-card" key={product.slug}>
             <div className={`product-image${product.image ? "" : " product-image-placeholder"}`}>
               {product.image ? (
-                <img alt={product.name} src={product.image} />
+                <span className="product-image-frame">
+                  <img alt={product.name} src={product.image} />
+                </span>
               ) : (
                 <span className="product-placeholder-label">{product.name}</span>
               )}

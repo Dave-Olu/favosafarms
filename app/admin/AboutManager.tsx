@@ -6,7 +6,15 @@ import { saveAboutContent, type CmsActionState } from "./actions";
 import { ImageListEditor, SingleImageField } from "./ImageField";
 
 type ViewMode = "split" | "edit" | "preview";
-type AboutSubSection = "hero" | "story" | "mission" | "vision" | "farm";
+type AboutSubSection =
+  | "hero"
+  | "intro"
+  | "story"
+  | "mission"
+  | "commitment"
+  | "promise"
+  | "vision"
+  | "farm";
 
 const initialState: CmsActionState = { message: "", success: true };
 
@@ -66,9 +74,9 @@ export default function AboutManager({
 
       {!tableReady && (
         <div className="cms-migration-banner" role="alert">
-          <strong>Setup required in Supabase:</strong> Run{" "}
-          <code>supabase/migrations/20261206000000_products_and_about_cms.sql</code> in your
-          Supabase SQL Editor to save About Us page edits and photo changes.
+          <strong>Setup required in Supabase:</strong> Run all migrations in timestamp order,
+          including{" "}
+          <code>supabase/migrations/20261209010000_about_copy_sections.sql</code>, to save the About page sections.
         </div>
       )}
 
@@ -76,10 +84,13 @@ export default function AboutManager({
       <div aria-label="About page sections" className="cms-filter-pills">
         {[
           { id: "hero", label: "1. Hero Banner" },
-          { id: "story", label: "2. Our Story & Photos" },
-          { id: "mission", label: "3. Mission & Values" },
-          { id: "vision", label: "4. Vision & Founder" },
-          { id: "farm", label: "5. Impact & Our Farm Photos" },
+          { id: "intro", label: "2. About Intro" },
+          { id: "story", label: "3. Our Story & Photos" },
+          { id: "mission", label: "4. Mission & Values" },
+          { id: "commitment", label: "5. Healthy Living Commitment" },
+          { id: "promise", label: "6. The Favosa Promise" },
+          { id: "vision", label: "7. Vision & Founder" },
+          { id: "farm", label: "8. Impact & Our Farm Photos" },
         ].map((tab) => (
           <button
             key={tab.id}
@@ -104,6 +115,11 @@ export default function AboutManager({
               <input name="hero_subtitle" type="hidden" value={about.hero_subtitle} />
               <input name="hero_description" type="hidden" value={about.hero_description} />
               <input name="hero_cta_label" type="hidden" value={about.hero_cta_label} />
+              <input
+                name="intro_paragraphs_json"
+                type="hidden"
+                value={JSON.stringify(about.intro_paragraphs)}
+              />
 
               <input name="story_label" type="hidden" value={about.story_label} />
               <input name="story_title" type="hidden" value={about.story_title} />
@@ -130,6 +146,30 @@ export default function AboutManager({
                 name="values_items_json"
                 type="hidden"
                 value={JSON.stringify(about.values_items)}
+              />
+              <input name="commitment_title" type="hidden" value={about.commitment_title} />
+              <input name="commitment_subtitle" type="hidden" value={about.commitment_subtitle} />
+              <input
+                name="commitment_intro_paragraphs_json"
+                type="hidden"
+                value={JSON.stringify(about.commitment_intro_paragraphs)}
+              />
+              <input
+                name="commitment_items_json"
+                type="hidden"
+                value={JSON.stringify(about.commitment_items)}
+              />
+              <input
+                name="commitment_closing_paragraphs_json"
+                type="hidden"
+                value={JSON.stringify(about.commitment_closing_paragraphs)}
+              />
+              <input name="promise_title" type="hidden" value={about.promise_title} />
+              <input name="promise_intro" type="hidden" value={about.promise_intro} />
+              <input
+                name="promise_points_json"
+                type="hidden"
+                value={JSON.stringify(about.promise_points)}
               />
 
               <input name="vision_label" type="hidden" value={about.vision_label} />
@@ -204,6 +244,21 @@ export default function AboutManager({
                     onChange={(url) => updateField("hero_image", url)}
                     value={about.hero_image}
                   />
+                </div>
+              )}
+
+              {subSection === "intro" && (
+                <div className="cms-form-grid">
+                  <label className="cms-field-wide">
+                    About introduction paragraphs (separate paragraphs with a blank line)
+                    <textarea
+                      onChange={(event) =>
+                        updateField("intro_paragraphs", event.target.value.split(/\n\s*\n/))
+                      }
+                      rows={10}
+                      value={about.intro_paragraphs.join("\n\n")}
+                    />
+                  </label>
                 </div>
               )}
 
@@ -372,6 +427,154 @@ export default function AboutManager({
                       </div>
                     ))}
                   </div>
+                </div>
+              )}
+
+              {subSection === "commitment" && (
+                <div className="cms-form-stack">
+                  <div className="cms-form-grid">
+                    <label>
+                      Section Title
+                      <input
+                        maxLength={160}
+                        onChange={(event) => updateField("commitment_title", event.target.value)}
+                        value={about.commitment_title}
+                      />
+                    </label>
+                    <label>
+                      Section Subtitle
+                      <input
+                        maxLength={240}
+                        onChange={(event) => updateField("commitment_subtitle", event.target.value)}
+                        value={about.commitment_subtitle}
+                      />
+                    </label>
+                    <label className="cms-field-wide">
+                      Introduction paragraphs (separate with a blank line)
+                      <textarea
+                        onChange={(event) =>
+                          updateField(
+                            "commitment_intro_paragraphs",
+                            event.target.value.split(/\n\s*\n/),
+                          )
+                        }
+                        rows={5}
+                        value={about.commitment_intro_paragraphs.join("\n\n")}
+                      />
+                    </label>
+                  </div>
+                  <div className="cms-sublist-box">
+                    <div className="cms-sublist-head">
+                      <strong>Commitments ({about.commitment_items.length})</strong>
+                      <button
+                        className="cms-small-btn"
+                        onClick={() =>
+                          updateField("commitment_items", [
+                            ...about.commitment_items,
+                            { icon: "leaf", title: "", description: "" },
+                          ])
+                        }
+                        type="button"
+                      >
+                        + Add Commitment
+                      </button>
+                    </div>
+                    {about.commitment_items.map((item, index) => (
+                      <div className="cms-sublist-row" key={index}>
+                        <input
+                          aria-label="Commitment title"
+                          maxLength={120}
+                          onChange={(event) =>
+                            updateField(
+                              "commitment_items",
+                              about.commitment_items.map((current, itemIndex) =>
+                                itemIndex === index
+                                  ? { ...current, title: event.target.value }
+                                  : current,
+                              ),
+                            )
+                          }
+                          placeholder="Commitment title"
+                          value={item.title}
+                        />
+                        <textarea
+                          aria-label="Commitment description"
+                          maxLength={1200}
+                          onChange={(event) =>
+                            updateField(
+                              "commitment_items",
+                              about.commitment_items.map((current, itemIndex) =>
+                                itemIndex === index
+                                  ? { ...current, description: event.target.value }
+                                  : current,
+                              ),
+                            )
+                          }
+                          placeholder="Commitment description"
+                          rows={3}
+                          value={item.description}
+                        />
+                        <button
+                          className="cms-danger-icon-btn"
+                          onClick={() =>
+                            updateField(
+                              "commitment_items",
+                              about.commitment_items.filter((_, itemIndex) => itemIndex !== index),
+                            )
+                          }
+                          title="Remove commitment"
+                          type="button"
+                        >
+                          ✕
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                  <label>
+                    Closing paragraphs (separate with a blank line)
+                    <textarea
+                      onChange={(event) =>
+                        updateField(
+                          "commitment_closing_paragraphs",
+                          event.target.value.split(/\n\s*\n/),
+                        )
+                      }
+                      rows={5}
+                      value={about.commitment_closing_paragraphs.join("\n\n")}
+                    />
+                  </label>
+                </div>
+              )}
+
+              {subSection === "promise" && (
+                <div className="cms-form-grid">
+                  <label>
+                    Promise Heading
+                    <input
+                      maxLength={160}
+                      onChange={(event) => updateField("promise_title", event.target.value)}
+                      value={about.promise_title}
+                    />
+                  </label>
+                  <label className="cms-field-wide">
+                    Promise Introduction
+                    <textarea
+                      maxLength={1000}
+                      onChange={(event) => updateField("promise_intro", event.target.value)}
+                      rows={3}
+                      value={about.promise_intro}
+                    />
+                  </label>
+                  <label className="cms-field-wide">
+                    Promise principles (one per line)
+                    <textarea
+                      onChange={(event) =>
+                        updateField("promise_points", event.target.value.split("\n"))
+                      }
+                      rows={5}
+                      value={about.promise_points.join("\n")}
+                    />
+                  </label>
                 </div>
               )}
 
@@ -545,6 +748,14 @@ export default function AboutManager({
                 <span className="cms-ap-hero-btn">{about.hero_cta_label} ↓</span>
               </div>
 
+              {about.intro_paragraphs.length > 0 && (
+                <div className="cms-ap-block">
+                  {about.intro_paragraphs.map((paragraph, index) => (
+                    <p key={index}>{paragraph}</p>
+                  ))}
+                </div>
+              )}
+
               {/* Story */}
               <div className="cms-ap-block">
                 <span className="cms-ap-kicker">◆ {about.story_label}</span>
@@ -587,6 +798,35 @@ export default function AboutManager({
                   <span className="cms-ap-kicker">◆ {about.vision_label}</span>
                   <h4>{about.vision_title}</h4>
                 </div>
+              </div>
+
+              <div className="cms-ap-block">
+                <span className="cms-ap-kicker">◆ {about.commitment_title}</span>
+                <h4>{about.commitment_subtitle}</h4>
+                {about.commitment_intro_paragraphs.map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))}
+                <div className="cms-ap-values-grid">
+                  {about.commitment_items.map((item, index) => (
+                    <div className="cms-ap-val-card" key={`${item.title}-${index}`}>
+                      <strong>{item.title}</strong>
+                      <span>{item.description}</span>
+                    </div>
+                  ))}
+                </div>
+                {about.commitment_closing_paragraphs.map((paragraph, index) => (
+                  <p key={index}>{paragraph}</p>
+                ))}
+              </div>
+
+              <div className="cms-ap-block">
+                <h4>{about.promise_title}</h4>
+                <p>{about.promise_intro}</p>
+                <ul className="cms-ap-bullets">
+                  {about.promise_points.map((point, index) => (
+                    <li key={`${point}-${index}`}>✓ {point}</li>
+                  ))}
+                </ul>
               </div>
 
               {/* Founder */}

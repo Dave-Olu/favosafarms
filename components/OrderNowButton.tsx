@@ -24,7 +24,8 @@ export default function OrderNowButton({
   const [formError, setFormError] = useState("");
   const triggerRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const isBoarding = product === "Dog boarding";
+  const isBoarding = product === "Boarding services";
+  const isEggs = product === "Eggs";
 
   function closeDialog() {
     setIsOpen(false);
@@ -83,7 +84,11 @@ export default function OrderNowButton({
       `Name: ${fields.name}`,
       `Phone: ${fields.phone}`,
       `Product: ${fields.product}`,
-      isBoarding ? `Number of dogs: ${fields.quantity}` : `Quantity: ${fields.quantity}`,
+      isBoarding
+        ? `Number of dogs: ${fields.quantity}`
+        : isEggs
+          ? `Quantity (crates of eggs): ${fields.quantity}`
+          : `Quantity: ${fields.quantity}`,
       isBoarding ? `Dog's name: ${fields.dogName}` : "",
       isBoarding && fields.breed ? `Breed: ${fields.breed}` : "",
       isBoarding && fields.dogAge ? `Dog's age: ${fields.dogAge}` : "",
@@ -172,30 +177,38 @@ export default function OrderNowButton({
                 <span className="order-field-label">Product or service <span aria-hidden="true">*</span></span>
                 <select
                   name="product"
-                  onChange={(event) => setProduct(event.currentTarget.value)}
+                  onChange={(event) => {
+                    setProduct(event.currentTarget.value);
+                  }}
                   required
                   value={product}
                 >
                   <option disabled value="">Choose a product or service</option>
                   <optgroup label="Poultry">
-                    <option value="Broilers">Broilers</option>
+                    <option value="Broiler">Broiler</option>
+                    <option value="Layer">Layer</option>
+                    <option value="Eggs">Eggs</option>
                     <option value="Turkey">Turkey</option>
-                    <option value="Fresh eggs">Fresh eggs</option>
                   </optgroup>
                   <optgroup label="Fish">
                     <option value="Catfish - live">Catfish - live</option>
                     <option value="Catfish - processed">Catfish - processed</option>
                   </optgroup>
                   <optgroup label="Dogs">
-                    <option value="Dogs">Dogs</option>
-                    <option value="Dog boarding">Dog boarding</option>
+                    <option value="Puppies">Puppies</option>
+                    <option value="Boarding services">Boarding services</option>
+                    <option value="Stud services">Stud services</option>
                   </optgroup>
                 </select>
               </label>
               <div className="order-dialog-row">
                 <label>
                   <span className="order-field-label">
-                    {isBoarding ? "Number of dogs" : "Quantity"}{" "}
+                    {isBoarding
+                      ? "Number of dogs"
+                      : isEggs
+                        ? "Quantity (crates of eggs)"
+                        : "Quantity"}{" "}
                     <span aria-hidden="true">*</span>
                   </span>
                   <input
@@ -206,6 +219,8 @@ export default function OrderNowButton({
                         ? "Enter kg"
                         : isBoarding
                           ? "Number of dogs"
+                          : isEggs
+                            ? "Enter crates"
                           : "Enter quantity"
                     }
                     required

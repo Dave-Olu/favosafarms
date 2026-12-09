@@ -48,6 +48,7 @@ export type Database = {
           hero_subtitle: string;
           hero_description: string;
           hero_cta_label: string;
+          intro_paragraphs: Json;
           story_label: string;
           story_title: string;
           story_paragraphs: Json;
@@ -57,6 +58,14 @@ export type Database = {
           mission_points: Json;
           values_label: string;
           values_items: Json;
+          commitment_title: string;
+          commitment_subtitle: string;
+          commitment_intro_paragraphs: Json;
+          commitment_items: Json;
+          commitment_closing_paragraphs: Json;
+          promise_title: string;
+          promise_intro: string;
+          promise_points: Json;
           vision_label: string;
           vision_title: string;
           vision_image: string;
@@ -80,6 +89,7 @@ export type Database = {
           hero_subtitle: string;
           hero_description: string;
           hero_cta_label: string;
+          intro_paragraphs?: Json;
           story_label: string;
           story_title: string;
           story_paragraphs: Json;
@@ -89,6 +99,14 @@ export type Database = {
           mission_points: Json;
           values_label: string;
           values_items: Json;
+          commitment_title?: string;
+          commitment_subtitle?: string;
+          commitment_intro_paragraphs?: Json;
+          commitment_items?: Json;
+          commitment_closing_paragraphs?: Json;
+          promise_title?: string;
+          promise_intro?: string;
+          promise_points?: Json;
           vision_label: string;
           vision_title: string;
           vision_image: string;
@@ -220,6 +238,10 @@ export type Database = {
           excerpt: string;
           body: string;
           image: string;
+          seo_title: string;
+          meta_description: string;
+          og_title: string;
+          og_description: string;
           is_published: boolean;
           display_order: number;
           created_at: string;
@@ -232,6 +254,10 @@ export type Database = {
           excerpt: string;
           body: string;
           image?: string;
+          seo_title?: string;
+          meta_description?: string;
+          og_title?: string;
+          og_description?: string;
           is_published?: boolean;
           display_order?: number;
           created_at?: string;
@@ -243,6 +269,10 @@ export type Database = {
           id: string;
           slug: string;
           name: string;
+          seo_title: string;
+          meta_description: string;
+          og_title: string;
+          og_description: string;
           tagline: string;
           summary: string;
           description: string;
@@ -267,6 +297,10 @@ export type Database = {
           id?: string;
           slug: string;
           name: string;
+          seo_title?: string;
+          meta_description?: string;
+          og_title?: string;
+          og_description?: string;
           tagline?: string;
           summary?: string;
           description?: string;
@@ -297,6 +331,28 @@ export type Database = {
         {
           slug: string;
           fields: Json;
+          updated_at?: string;
+        }
+      >;
+      page_seo: Table<
+        {
+          page_key: string;
+          route_path: string;
+          slug: string;
+          seo_title: string;
+          meta_description: string;
+          og_title: string;
+          og_description: string;
+          updated_at: string;
+        },
+        {
+          page_key: string;
+          route_path: string;
+          slug: string;
+          seo_title: string;
+          meta_description: string;
+          og_title: string;
+          og_description: string;
           updated_at?: string;
         }
       >;
