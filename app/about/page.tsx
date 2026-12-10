@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import Breadcrumb from "../../components/Breadcrumb";
 import { getAboutContent, getAboutMetrics, getStaticSeoPage } from "../../lib/cms";
 import { pageSeoToMetadata, staticPagePath } from "../../lib/pageSeo";
 
@@ -105,11 +106,10 @@ export default async function AboutPage() {
         )}
         <div aria-hidden="true" className="about-hero-shade" />
         <div className="wrap about-hero-inner">
-          <nav aria-label="Breadcrumb" className="about-breadcrumb">
-            <Link href="/">Home</Link>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">About Us</span>
-          </nav>
+          <Breadcrumb
+            items={[{ label: "Home", href: "/" }, { label: "About Us" }]}
+            variant="dark"
+          />
           <div className="about-hero-copy">
             <h1 id="about-hero-title">{about.hero_title}</h1>
             <h2>

@@ -36,7 +36,7 @@ export default async function ProductsPage() {
   return (
     <main id="top">
       <PageBanner
-        eyebrow={copy.hero_eyebrow}
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Products" }]}
         title={copy.hero_title}
         description={copy.hero_description}
         image={copy.hero_image}

@@ -17,7 +17,7 @@ export default async function FaqPage() {
   return (
     <main id="top">
       <PageBanner
-        eyebrow="FAQs"
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "FAQs" }]}
         title="Answers to Your Questions"
         description="Find helpful information about our products, orders, farm visits and services. If you need more help, our team is happy to talk."
         image="/Images/hero-farm-aerial-no-text.png"

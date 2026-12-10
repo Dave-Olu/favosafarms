@@ -15,8 +15,8 @@ export default function ConsultationPage() {
   return (
     <main id="top">
       <PageBanner
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Book a Consultation" }]}
         description="Get practical guidance for setting up a farm, improving operations or planning your next production cycle."
-        eyebrow="Farm consultation"
         image="/Images/White-birds-optimized.jpg"
         title="Start your farm journey with a plan"
       />

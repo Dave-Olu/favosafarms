@@ -45,8 +45,8 @@ export default async function GalleryPage() {
   return (
     <main id="top">
       <PageBanner
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Gallery" }]}
         description={copy.hero_description}
-        eyebrow={copy.hero_eyebrow}
         image={copy.hero_image}
         title={copy.hero_title}
       />

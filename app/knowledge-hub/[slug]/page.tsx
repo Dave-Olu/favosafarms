@@ -33,8 +33,12 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
   return (
     <main id="top">
       <PageBanner
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Knowledge Hub", href: "/knowledge-hub" },
+          { label: article.title },
+        ]}
         description={article.excerpt}
-        eyebrow={`Knowledge hub / ${article.category}`}
         image={article.image}
         title={article.title}
       />

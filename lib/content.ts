@@ -24,44 +24,34 @@ export type CustomerReview = {
 
 export const customerReviews: CustomerReview[] = [
   {
-    quote:
-      "The catfish we got from Favosa Farms was the freshest we've had — delivered alive and well-sized. Our restaurant has been ordering weekly ever since.",
+    quote: "The catfish we got from Favosa Farms was the freshest we've had — delivered alive and well-sized. Our restaurant has been ordering weekly ever since.",
     name: "Mama Chibuzor",
     context: "Restaurant owner, Yenagoa",
   },
   {
-    quote:
-      "I tried their farm consultation before setting up my own poultry pen and it saved me from so many rookie mistakes. Worth every minute of that session.",
+    quote: "I tried their farm consultation before setting up my own poultry pen and it saved me from so many rookie mistakes. Worth every minute of that session.",
     name: "Emmanuel A.",
     context: "Smallholder farmer, Okolobiri",
   },
   {
-    quote:
-      "Their eggs are consistently clean, large and fresh. I've stopped buying from the market entirely. The 7-day doorstep delivery is a bonus I didn't expect to love so much.",
+    quote: "Their eggs are consistently clean, large and fresh. I've stopped buying from the market entirely. The 7-day doorstep delivery is a bonus I didn't expect to love so much.",
     name: "Ngozi P.",
     context: "Home cook, Opolo",
   },
 ];
 
 export const products: Product[] = [
+  // ── 1. Broilers ──────────────────────────────────────────────────────────
   {
     slug: "broilers",
     name: "Broiler Chicken",
     tagline: "Healthy birds. Ethical practices. Protein you can trust.",
-    summary:
-      "Our broilers are raised for quality meat production, with emphasis on proper nutrition, good husbandry, and responsible, drug-free farming practices. We provide fresh, wholesome chicken for households, retailers, and food businesses.",
-    description:
-      "Our broilers are raised for quality meat production, with emphasis on proper nutrition, good husbandry, and responsible, drug-free farming practices. We provide fresh, wholesome chicken for households, retailers, and food businesses.",
+    summary: "Our broilers are raised for quality meat production, with emphasis on proper nutrition, good husbandry, and responsible, drug-free farming practices.",
+    description: "Our broilers are raised for quality meat production, with emphasis on proper nutrition, good husbandry, and responsible, drug-free farming practices. We provide fresh, wholesome chicken for households, retailers, and food businesses.",
     image: "/Images/broilers.png",
     availability: "Available to order; confirm current size and quantities with us.",
     benefits: ["Careful flock management", "Healthy growth", "Household and bulk enquiries"],
-    trustHighlights: [
-      "No harmful drugs",
-      "Balanced nutrition",
-      "Clean environment",
-      "Proper management",
-      "Healthy protein",
-    ],
+    trustHighlights: ["No harmful drugs", "Balanced nutrition", "Clean environment", "Proper management", "Healthy protein"],
     whyChoose: [
       { title: "Healthy & Safe", description: "We follow proper withdrawal periods and responsible drug use." },
       { title: "Quality Feed", description: "Balanced, nutrient-rich feed for healthy growth and better meat quality." },
@@ -85,11 +75,7 @@ export const products: Product[] = [
       { src: "/Images/feed-grain.png", alt: "Quality feed grain" },
       { src: "/Images/broilers.png", alt: "Healthy broilers ready for delivery" },
     ],
-    orderOptions: [
-      "Live Birds (Wholesale & Retail)",
-      "Processed Chicken (On Request)",
-      "Bulk Orders & Deliveries Available",
-    ],
+    orderOptions: ["Live Birds (Wholesale & Retail)", "Processed Chicken (On Request)", "Bulk Orders & Deliveries Available"],
     faqs: [
       { question: "What do you feed your broilers?", answer: "We use high-quality balanced feed appropriate for each growth stage, stored properly and provided with clean water daily." },
       { question: "Do you use antibiotics or growth boosters?", answer: "We follow responsible practices with proper withdrawal periods. We do not use growth hormones or banned substances." },
@@ -97,22 +83,31 @@ export const products: Product[] = [
       { question: "Do you deliver?", answer: "Yes, we deliver across Yenagoa and surrounding communities. Contact us to confirm your area and arrange delivery." },
     ],
   },
+
+  // ── 2. Layers ─────────────────────────────────────────────────────────────
+  {
+    slug: "layers",
+    name: "Layer Chickens",
+    tagline: "Healthy, productive birds managed with care.",
+    summary: "Our layer production focuses on healthy, productive birds managed under proper feeding, housing, and husbandry systems.",
+    description: "Our layer production focuses on healthy, productive birds managed under proper feeding, housing, and husbandry systems. We aim to maintain consistent egg production while prioritising bird welfare and farm efficiency.",
+    availability: "Availability varies. Kindly contact us to confirm availability and place your order.",
+    benefits: ["Responsible bird husbandry", "Careful feeding and housing", "Availability confirmed on enquiry"],
+    whyChoose: [],
+    faqs: [],
+  },
+
+  // ── 3. Turkey ─────────────────────────────────────────────────────────────
   {
     slug: "turkey",
     name: "Turkey",
     tagline: "Farm-raised turkey for households and food businesses.",
-    summary:
-      "Our turkeys are carefully raised to provide quality, flavourful, and nutritious poultry meat. Suitable for family consumption, celebrations, and commercial food businesses, our turkeys are produced with attention to animal welfare and farm hygiene.",
-    description:
-      "Our turkeys are carefully raised to provide quality, flavourful, and nutritious poultry meat. Suitable for family consumption, celebrations, and commercial food businesses, our turkeys are produced with attention to animal welfare and farm hygiene.",
+    summary: "Our turkeys are carefully raised to provide quality, flavourful, and nutritious poultry meat for family consumption, celebrations, and commercial food businesses.",
+    description: "Our turkeys are carefully raised to provide quality, flavourful, and nutritious poultry meat. Suitable for family consumption, celebrations, and commercial food businesses, our turkeys are produced with attention to animal welfare and farm hygiene.",
     image: "/Images/turkey.png",
     availability: "Please enquire to confirm current availability and order details.",
     benefits: ["Availability confirmed on enquiry", "Household and bulk enquiries", "Discuss order arrangements"],
-    trustHighlights: [
-      "Farm-raised care",
-      "Order-by-enquiry flow",
-      "Flexible arrangements",
-    ],
+    trustHighlights: ["Farm-raised care", "Flexible arrangements"],
     whyChoose: [
       { title: "Raised With Care", description: "Our team can discuss how our turkeys are raised and cared for." },
       { title: "Confirm Availability", description: "Availability and sizes can vary, so check with us before ordering." },
@@ -121,121 +116,25 @@ export const products: Product[] = [
       { title: "Flexible Quantities", description: "Discuss your requirements with us before confirming an order." },
       { title: "Plan Delivery", description: "Share your preferred date and location so we can confirm arrangements." },
     ],
-    galleryImages: [
-      { src: "/Images/turkey.png", alt: "Turkey raised at Favosa Farms" },
-    ],
-    orderOptions: [
-      "Household and event quantities",
-      "Bulk supply enquiries",
-      "Confirm availability and delivery before ordering",
-    ],
+    galleryImages: [{ src: "/Images/turkey.png", alt: "Turkey raised at Favosa Farms" }],
+    orderOptions: ["Household and event quantities", "Bulk supply enquiries", "Confirm availability and delivery before ordering"],
     faqs: [
       { question: "How do I order turkey?", answer: "Message or call us to confirm current availability, sizes, quantities and delivery options before placing an order." },
-      { question: "Can I enquire for an event or business?", answer: "Yes. Tell us the quantity and timing you have in mind, and we will confirm what we can provide." },
       { question: "Is turkey always available?", answer: "Availability can change. Please contact us before making plans so we can share the latest information." },
     ],
   },
-  {
-    slug: "catfish",
-    name: "Catfish",
-    tagline: "Fresh farmed catfish. Harvested to order.",
-    summary:
-      "We produce fresh, quality catfish through managed aquaculture practices. Our fish are raised with proper feeding, water management, and attention to growth and health, providing a reliable source of protein for homes, restaurants, and fish retailers.",
-    description:
-      "We produce fresh, quality catfish through managed aquaculture practices. Our fish are raised with proper feeding, water management, and attention to growth and health, providing a reliable source of protein for homes, restaurants, and fish retailers.",
-    image: "/Images/catfish.png",
-    availability: "Harvest and quantities vary; please enquire before ordering.",
-    benefits: ["Freshly harvested to order", "Household and restaurant supply", "Discuss preparation preferences"],
-    trustHighlights: [
-      "Carefully monitored ponds",
-      "Clean, well-managed water systems",
-      "Healthy growth and quality control",
-      "Reliable availability updates",
-    ],
-    whyChoose: [
-      { title: "Farm Fresh", description: "Harvested from our monitored ponds on order, so you get fish that are recent, clean and ready for market or home use." },
-      { title: "Healthy Growth", description: "We manage feed, stocking and pond conditions to support steady, natural growth without unnecessary stress on the fish." },
-      { title: "Live or Processed", description: "Available live or cleaned and dressed to your preference, making it easier to match your kitchen, restaurant or business needs." },
-      { title: "Restaurant Supply", description: "We support restaurants, caterers and households with dependable supply arranged around your required volume and timing." },
-      { title: "Clean Water", description: "Raised in clean, well-managed pond environments with regular attention to water quality and farm hygiene." },
-      { title: "Reliable Harvesting", description: "We work around current pond conditions and harvest schedules to help you plan purchases with greater confidence." },
-      // { title: "Flexible Orders", description: "Whether you need a small family order or a larger bulk arrangement, we can discuss the best option for your needs." },
-    ],
-    galleryImages: [
-      { src: "/Images/catfish-farm-pond.png", alt: "Catfish farm ponds" },
-      { src: "/Images/story-fish-ponds.png", alt: "Aerial view of fish ponds" },
-      { src: "/Images/catfish.png", alt: "Fresh catfish" },
-      { src: "/Images/hero-farm-aerial.png", alt: "Aerial farm view with fish ponds" },
-      { src: "/Images/gallery-ponds-aerial.png", alt: "Pond area from above" },
-      { src: "/Images/hero-farm-aerial-no-text.png", alt: "Farm landscape with cultivation and ponds" },
-    ],
-    orderOptions: [
-      "Live Fish (Wholesale & Retail)",
-      "Dressed/Processed (On Request)",
-      "Bulk Orders Available",
-    ],
-    faqs: [
-      { question: "Do you deliver fish live or processed?", answer: "Both. Contact us to specify your preference and we will confirm availability." },
-      { question: "What is your minimum order quantity?", answer: "We typically start from 5 kg. Contact us with your requirements." },
-    ],
-    customerReview: customerReviews[0],
-  },
-  {
-    slug: "eggs",
-    name: "Fresh Eggs",
-    tagline: "Farm-fresh eggs. Clean, large and consistent.",
-    summary:
-      "Fresh from our farm, our eggs provide a natural source of protein and essential nutrients for everyday meals. Carefully handled and collected, they are suitable for households, retailers, bakeries, and food service businesses.",
-    description:
-      "Fresh from our farm, our eggs provide a natural source of protein and essential nutrients for everyday meals. Carefully handled and collected, they are suitable for households, retailers, bakeries, and food service businesses.",
-    image: "/Images/eggs-optimized.jpg",
-    availability: "Please confirm current stock and delivery options.",
-    benefits: ["Fresh farm supply", "Crate and bulk enquiries", "Local delivery enquiries"],
-    trustHighlights: [
-      "Fresh daily collection",
-      "Clean and graded eggs",
-      "Reliable supply",
-    ],
-    whyChoose: [
-      { title: "Farm Fresh", description: "Collected regularly and handled with care before delivery." },
-      { title: "Clean & Graded", description: "Clean, well-sized eggs for everyday meals and baking." },
-      { title: "Crate Orders", description: "Order by the crate for your household or kitchen." },
-      { title: "Bulk Enquiries", description: "Ask about larger quantities for your business or event." },
-      { title: "Regular Supply", description: "Discuss a recurring order with our team, subject to availability." },
-      { title: "Delivery Planning", description: "Share your location so we can confirm delivery options and timing." },
-    ],
-    galleryImages: [
-      { src: "/Images/eggs-optimized.jpg", alt: "Fresh eggs from Favosa Farms" },
-    ],
-    orderOptions: [
-      "Crates for household orders",
-      "Bulk enquiries for businesses",
-      "Confirm stock and delivery options with our team",
-    ],
-    faqs: [
-      { question: "How are eggs sold?", answer: "Eggs are sold by the crate (30 eggs). Contact us to discuss current pricing and bulk quantities." },
-      { question: "Can I arrange regular deliveries?", answer: "Ask our team about setting up a recurring order. Frequency and quantities depend on availability." },
-      { question: "Do you deliver eggs?", answer: "Contact us with your location so we can confirm delivery options and timing." },
-    ],
-    customerReview: customerReviews[2],
-  },
+
+  // ── 4. Dogs ───────────────────────────────────────────────────────────────
   {
     slug: "dogs",
     name: "Dogs",
     tagline: "Thoughtfully raised dogs with expert care guidance.",
-    summary:
-      "Favosa Farms offers carefully raised dogs for companionship, security, and responsible breeding. Our kennel programme places emphasis on proper care, nutrition, health management, and the development of well-socialised dogs.",
-    description:
-      "Favosa Farms offers carefully raised dogs for companionship, security, and responsible breeding. Our kennel programme places emphasis on proper care, nutrition, health management, and the development of well-socialised dogs.",
+    summary: "Favosa Farms offers carefully raised dogs for companionship, security, and responsible breeding, with emphasis on proper care, nutrition and health management.",
+    description: "Favosa Farms offers carefully raised dogs for companionship, security, and responsible breeding. Our kennel programme places emphasis on proper care, nutrition, health management, and the development of well-socialised dogs.",
     image: "/Images/dog-sit-optimized.jpg",
     availability: "Availability varies; enquire for current information.",
     benefits: ["Responsible placement enquiries", "Care guidance", "Talk through suitability"],
-    trustHighlights: [
-      "Thoughtful care",
-      "Health-first approach",
-      "Responsible placement",
-      "Care guidance",
-    ],
+    trustHighlights: ["Thoughtful care", "Health-first approach", "Responsible placement"],
     whyChoose: [
       { title: "Thoughtful Care", description: "Our dogs receive attentive care and proper nutrition." },
       { title: "Care Guidance", description: "Understand a dog's needs and daily care before making a commitment." },
@@ -249,58 +148,109 @@ export const products: Product[] = [
       { src: "/Images/dog-rottweiler.png", alt: "Rottweiler dog" },
       { src: "/Images/09-gallery-dogs-kennel.png", alt: "Dogs in kennel" },
       { src: "/Images/story-man-with-dog.png", alt: "Farmer with dog" },
-      {
-        src: "/Images/dog-sit-optimized.jpg",
-        alt: "Close-up crop of the dogs sitting together",
-        crop: "left",
-      },
-      {
-        src: "/Images/dog-rottweiler.png",
-        alt: "Close-up crop of the Rottweiler puppy",
-        crop: "right",
-      },
     ],
     faqs: [
       { question: "What breeds do you have?", answer: "Contact us to check current availability of breeds and age groups." },
       { question: "Do you provide care guidance?", answer: "Yes, we discuss the dog's needs and care requirements before placement." },
     ],
   },
-  {
-    slug: "layers",
-    name: "Layer Chickens",
-    tagline: "Healthy, productive birds managed with care.",
-    summary:
-      "Our layer production focuses on healthy, productive birds managed under proper feeding, housing, and husbandry systems. We aim to maintain consistent egg production while prioritising bird welfare and farm efficiency.",
-    description:
-      "Our layer production focuses on healthy, productive birds managed under proper feeding, housing, and husbandry systems. We aim to maintain consistent egg production while prioritising bird welfare and farm efficiency.",
-    availability: "Availability varies. Kindly contact us to confirm availability and place your order.",
-    benefits: ["Responsible bird husbandry", "Careful feeding and housing", "Availability confirmed on enquiry"],
-    whyChoose: [],
-    faqs: [],
-  },
-  {
-    slug: "quail",
-    name: "Quail and Quail Eggs",
-    tagline: "Nutritious quail meat and eggs, raised with care.",
-    summary:
-      "Our quail production offers an alternative source of nutritious poultry meat and eggs. Quail eggs are small but nutrient-dense, containing protein, vitamins, and minerals that contribute to a balanced diet.",
-    description:
-      "Our quail production offers an alternative source of nutritious poultry meat and eggs. Quail eggs are small but nutrient-dense, containing protein, vitamins, and minerals that contribute to a balanced diet.\n\nNutritional value: Quail eggs contain protein and nutrients such as vitamin B12, iron, and riboflavin. They can support normal nutrition as part of a balanced diet.",
-    availability: "Availability varies. Kindly contact us to confirm availability and place your order.",
-    benefits: ["Quail meat and eggs", "Alternative protein option", "Availability confirmed on enquiry"],
-    whyChoose: [],
-    faqs: [],
-  },
+
+  // ── 5. Pigs ───────────────────────────────────────────────────────────────
   {
     slug: "pigs",
     name: "Pigs",
     tagline: "Healthy pigs raised with responsible livestock management.",
-    summary:
-      "Our pig production focuses on healthy growth, proper feeding, and responsible livestock management. We supply quality pigs for meat production and support the development of sustainable pig farming.",
-    description:
-      "Our pig production focuses on healthy growth, proper feeding, and responsible livestock management. We supply quality pigs for meat production and support the development of sustainable pig farming.",
+    summary: "Our pig production focuses on healthy growth, proper feeding, and responsible livestock management for meat production.",
+    description: "Our pig production focuses on healthy growth, proper feeding, and responsible livestock management. We supply quality pigs for meat production and support the development of sustainable pig farming.",
     availability: "Availability varies. Kindly contact us to confirm availability and place your order.",
     benefits: ["Responsible livestock management", "Proper feeding", "Availability confirmed on enquiry"],
+    whyChoose: [],
+    faqs: [],
+  },
+
+  // ── 6. Quail ──────────────────────────────────────────────────────────────
+  {
+    slug: "quail",
+    name: "Quail",
+    tagline: "Nutritious quail meat, raised with care.",
+    summary: "Our quail production offers an alternative source of nutritious poultry meat. Quail are small but efficient birds that provide quality protein as part of a balanced diet.",
+    description: "Our quail production offers an alternative source of nutritious poultry meat. Quail are small but efficient birds that provide quality protein as part of a balanced diet.",
+    availability: "Availability varies. Kindly contact us to confirm availability and place your order.",
+    benefits: ["Quail meat", "Alternative protein option", "Availability confirmed on enquiry"],
+    whyChoose: [],
+    faqs: [],
+  },
+
+  // ── 7. Catfish ────────────────────────────────────────────────────────────
+  {
+    slug: "catfish",
+    name: "Catfish",
+    tagline: "Fresh farmed catfish. Harvested to order.",
+    summary: "We produce fresh, quality catfish through managed aquaculture practices, providing a reliable source of protein for homes, restaurants, and fish retailers.",
+    description: "We produce fresh, quality catfish through managed aquaculture practices. Our fish are raised with proper feeding, water management, and attention to growth and health, providing a reliable source of protein for homes, restaurants, and fish retailers.",
+    image: "/Images/catfish.png",
+    availability: "Harvest and quantities vary; please enquire before ordering.",
+    benefits: ["Freshly harvested to order", "Household and restaurant supply", "Discuss preparation preferences"],
+    trustHighlights: ["Carefully monitored ponds", "Clean, well-managed water systems", "Healthy growth and quality control"],
+    whyChoose: [
+      { title: "Farm Fresh", description: "Harvested from our monitored ponds on order." },
+      { title: "Healthy Growth", description: "We manage feed, stocking and pond conditions to support steady, natural growth." },
+      { title: "Live or Processed", description: "Available live or cleaned and dressed to your preference." },
+      { title: "Restaurant Supply", description: "We support restaurants, caterers and households with dependable supply." },
+      { title: "Clean Water", description: "Raised in clean, well-managed pond environments." },
+      { title: "Reliable Harvesting", description: "We work around current pond conditions and harvest schedules." },
+    ],
+    galleryImages: [
+      { src: "/Images/catfish-farm-pond.png", alt: "Catfish farm ponds" },
+      { src: "/Images/story-fish-ponds.png", alt: "Aerial view of fish ponds" },
+      { src: "/Images/catfish.png", alt: "Fresh catfish" },
+      { src: "/Images/gallery-ponds-aerial.png", alt: "Pond area from above" },
+    ],
+    orderOptions: ["Live Fish (Wholesale & Retail)", "Dressed/Processed (On Request)", "Bulk Orders Available"],
+    faqs: [
+      { question: "Do you deliver fish live or processed?", answer: "Both. Contact us to specify your preference and we will confirm availability." },
+      { question: "What is your minimum order quantity?", answer: "We typically start from 5 kg. Contact us with your requirements." },
+    ],
+    customerReview: customerReviews[0],
+  },
+
+  // ── 8. Chicken Eggs ───────────────────────────────────────────────────────
+  {
+    slug: "eggs",
+    name: "Chicken Eggs",
+    tagline: "Farm-fresh chicken eggs. Clean, large and consistent.",
+    summary: "Fresh from our farm, our chicken eggs provide a natural source of protein and essential nutrients, suitable for households, retailers, bakeries, and food service businesses.",
+    description: "Fresh from our farm, our chicken eggs provide a natural source of protein and essential nutrients for everyday meals. Carefully handled and collected, they are suitable for households, retailers, bakeries, and food service businesses.",
+    image: "/Images/eggs-optimized.jpg",
+    availability: "Please confirm current stock and delivery options.",
+    benefits: ["Fresh farm supply", "Crate and bulk enquiries", "Local delivery enquiries"],
+    trustHighlights: ["Fresh daily collection", "Clean and graded eggs", "Reliable supply"],
+    whyChoose: [
+      { title: "Farm Fresh", description: "Collected regularly and handled with care before delivery." },
+      { title: "Clean & Graded", description: "Clean, well-sized eggs for everyday meals and baking." },
+      { title: "Crate Orders", description: "Order by the crate for your household or kitchen." },
+      { title: "Bulk Enquiries", description: "Ask about larger quantities for your business or event." },
+      { title: "Regular Supply", description: "Discuss a recurring order with our team, subject to availability." },
+      { title: "Delivery Planning", description: "Share your location so we can confirm delivery options and timing." },
+    ],
+    galleryImages: [{ src: "/Images/eggs-optimized.jpg", alt: "Fresh chicken eggs from Favosa Farms" }],
+    orderOptions: ["Crates for household orders", "Bulk enquiries for businesses", "Confirm stock and delivery options with our team"],
+    faqs: [
+      { question: "How are eggs sold?", answer: "Eggs are sold by the crate (30 eggs). Contact us to discuss current pricing and bulk quantities." },
+      { question: "Can I arrange regular deliveries?", answer: "Ask our team about setting up a recurring order. Frequency and quantities depend on availability." },
+    ],
+    customerReview: customerReviews[2],
+  },
+
+  // ── 9. Quail Eggs ─────────────────────────────────────────────────────────
+  {
+    slug: "quail-eggs",
+    name: "Quail Eggs",
+    tagline: "Nutrient-dense quail eggs, raised with care.",
+    summary: "Quail eggs are small but nutrient-dense, containing protein, vitamins, and minerals that contribute to a balanced diet.",
+    description: "Quail eggs are small but nutrient-dense, containing protein, vitamins, and minerals that contribute to a balanced diet. Available from our quail production, they are suitable for household use and specialty food businesses.\n\nNutritional value: Quail eggs contain protein and nutrients such as vitamin B12, iron, and riboflavin. They can support normal nutrition as part of a balanced diet.",
+    availability: "Availability varies. Kindly contact us to confirm availability and place your order.",
+    benefits: ["Quail eggs", "Alternative protein option", "Availability confirmed on enquiry"],
     whyChoose: [],
     faqs: [],
   },

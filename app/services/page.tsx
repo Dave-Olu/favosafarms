@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageBanner from "../../components/PageBanner";
+import ServiceCard from "../../components/ServiceCard";
 import { getStaticSeoPage } from "../../lib/cms";
 import { pageSeoToMetadata, staticPagePath } from "../../lib/pageSeo";
 
@@ -15,9 +16,10 @@ const services = [
   {
     slug: "farm-setup",
     title: "Farm Setup",
-    description:
-      "Building a successful farm begins with proper planning and the right foundation. Building a successful farm begins with proper planning and the right foundation.",
-      
+    shortDescription:
+      "Building a successful farm begins with proper planning and the right foundation.",
+    fullDescription:
+      "Building a successful farm begins with proper planning and the right foundation. We work with you from site selection through to your first production cycle — covering housing design, stocking plans, feed systems, biosecurity, and staffing guidance.",
     icon: "tractor",
     details: [
       "Farm feasibility assessment and business planning",
@@ -33,8 +35,10 @@ const services = [
   {
     slug: "consultancy",
     title: "Consultancy",
-    description:
-      "Make better farming decisions with professional guidance and practical solutions. At Favosa Farms, we understand that successful farming requires more than investment. It requires sound management, technical knowledge, and the ability to identify and solve operational challenges. Our consultancy services are designed to help existing and prospective farmers improve their farm operations, overcome challenges, and achieve better results.",
+    shortDescription:
+      "Make better farming decisions with professional guidance and practical solutions.",
+    fullDescription:
+      "Make better farming decisions with professional guidance and practical solutions. We understand that successful farming requires more than investment — it requires sound management, technical knowledge, and the ability to identify and solve operational challenges. Our consultancy services help existing and prospective farmers improve operations and achieve better results.",
     icon: "chat",
     details: [
       "Poultry and fish farming management",
@@ -51,8 +55,10 @@ const services = [
   {
     slug: "training",
     title: "Training",
-    description:
-      "Learn farming through practical experience, not theory alone.Favosa Farms offers hands-on agricultural training for aspiring farmers, students, farm owners, and individuals seeking to develop practical farming skills.Our training programmes combine technical knowledge with real farm experience, giving participants the confidence and competence to manage their own farming operations.",
+    shortDescription:
+      "Learn farming through practical experience, not theory alone.",
+    fullDescription:
+      "Learn farming through practical experience, not theory alone. Favosa Farms offers hands-on agricultural training for aspiring farmers, students, farm owners, and individuals seeking to develop practical farming skills. Our programmes combine technical knowledge with real farm experience, giving participants the confidence to manage their own operations.",
     icon: "graduation",
     details: [
       "Practical broiler production and management",
@@ -62,14 +68,16 @@ const services = [
       "Farm hygiene and biosecurity practices",
       "Weighing, grading, and production monitoring",
       "Farm record keeping and cost management",
-      "Processing, packaging, and marketing of farm products"
+      "Processing, packaging, and marketing of farm products",
     ],
   },
   {
     slug: "farm-audit",
     title: "Farm Audit",
-    description:
-      "Know what is happening on your farm. Identify what needs to improve. A farm audit is a systematic assessment of your farm's operations, resources, management practices, and overall performance. Favosa Farms conducts farm assessments to help farmers identify inefficiencies, operational weaknesses, and opportunities for improvement. Our approach focuses on practical recommendations that can be implemented to achieve measurable results. Our Farm Audit services cover:",
+    shortDescription:
+      "Know what is happening on your farm. Identify what needs to improve.",
+    fullDescription:
+      "Know what is happening on your farm. Identify what needs to improve. A farm audit is a systematic assessment of your farm's operations, resources, management practices, and overall performance. Our approach focuses on practical recommendations that can be implemented to achieve measurable results.",
     icon: "clipboard",
     details: [
       "Full operations review",
@@ -89,21 +97,22 @@ const processSteps = [
 
 function ServiceIcon({ name }: { name: string }) {
   const icons: Record<string, React.ReactNode> = {
-    tractor: (
-      <><path d="M3 20h18M7 20V9l5-6h5l1 6h2v5H7ZM7 14h12M12 9v5" /></>
-    ),
-    chat: (
-      <><path d="M4 10a9 9 0 0 1 9-9h4a9 9 0 0 1 0 18h-1l-7 4v-4A9 9 0 0 1 4 10Z" /><path d="M9 10h.01M13 10h.01M17 10h.01" /></>
-    ),
-    graduation: (
-      <><path d="M22 10v6M2 10l10-5 10 5-10 5z" /><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5" /></>
-    ),
-    clipboard: (
-      <><rect x="8" y="2" width="8" height="4" rx="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="m9 14 2 2 4-4" /></>
-    ),
+    tractor: <><path d="M3 20h18M7 20V9l5-6h5l1 6h2v5H7ZM7 14h12M12 9v5" /></>,
+    chat: <><path d="M4 10a9 9 0 0 1 9-9h4a9 9 0 0 1 0 18h-1l-7 4v-4A9 9 0 0 1 4 10Z" /><path d="M9 10h.01M13 10h.01M17 10h.01" /></>,
+    graduation: <><path d="M22 10v6M2 10l10-5 10 5-10 5z" /><path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5" /></>,
+    clipboard: <><rect x="8" y="2" width="8" height="4" rx="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="m9 14 2 2 4-4" /></>,
   };
   return (
-    <svg aria-hidden="true" className="svc-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg
+      aria-hidden="true"
+      className="svc-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
       {icons[name] ?? null}
     </svg>
   );
@@ -112,9 +121,8 @@ function ServiceIcon({ name }: { name: string }) {
 export default function ServicesPage() {
   return (
     <main id="top">
-      {/* BANNER */}
       <PageBanner
-        eyebrow="Our Services"
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Services" }]}
         title="We Help You and Your Farm Succeed"
         description="Practical farm guidance to help you plan, improve your operations and make informed decisions at every stage."
         image="/Images/hero-farm-aerial-no-text.png"
@@ -123,32 +131,20 @@ export default function ServicesPage() {
       {/* SERVICES GRID */}
       <section className="svc-list-section">
         <div className="wrap">
-          <div className="svc-section-label">WHAT WE OFFER</div>
           <p className="svc-intro">
             Our services are designed around your goals. Whether you are starting from scratch or improving an existing operation, we have a programme to support you.
           </p>
           <div className="svc-grid">
             {services.map((service) => (
-              <article className="svc-card" key={service.slug}>
-                <div className="svc-icon-circle">
-                  <ServiceIcon name={service.icon} />
-                </div>
-                <h2>{service.title}</h2>
-                <p>{service.description}</p>
-                <ul className="svc-detail-list">
-                  {service.details.map((d) => (
-                    <li key={d}>
-                      <svg aria-hidden="true" viewBox="0 0 16 16" fill="currentColor" className="svc-check">
-                        <path d="M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0Zm3.54 5.46-4.25 4.25-1.83-1.83a.75.75 0 0 0-1.06 1.06l2.36 2.36a.75.75 0 0 0 1.06 0l4.78-4.78a.75.75 0 1 0-1.06-1.06Z" />
-                      </svg>
-                      {d}
-                    </li>
-                  ))}
-                </ul>
-                <Link href="/book-consultation" className="svc-card-cta">
-                  Book This Service →
-                </Link>
-              </article>
+              <ServiceCard
+                key={service.slug}
+                slug={service.slug}
+                title={service.title}
+                shortDescription={service.shortDescription}
+                fullDescription={service.fullDescription}
+                details={service.details}
+                icon={<ServiceIcon name={service.icon} />}
+              />
             ))}
           </div>
         </div>
@@ -175,9 +171,7 @@ export default function ServicesPage() {
       <section className="cta-band">
         <div className="wrap">
           <h2>Ready to work on your farm plans?</h2>
-          <p>
-            Tell us what you are building or improving and we will discuss the right next step.
-          </p>
+          <p>Tell us what you are building or improving and we will discuss the right next step.</p>
           <div className="svc-cta-actions">
             <Link className="svc-btn-primary" href="/book-consultation">
               Book a Consultation

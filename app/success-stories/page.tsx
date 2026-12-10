@@ -19,8 +19,8 @@ export default async function SuccessStoriesPage() {
   return (
     <main id="top">
       <PageBanner
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Success Stories" }]}
         description="We value the relationships we build with households, restaurants and farmers in our community."
-        eyebrow="Growing together"
         image="/Images/man-doing-household-tasks-optimized.jpg"
         title="Trusted by our community"
       />

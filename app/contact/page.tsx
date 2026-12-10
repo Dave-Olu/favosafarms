@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import ContactForm from "../../components/ContactForm";
+import Breadcrumb from "../../components/Breadcrumb";
 import { farmAddress } from "../../lib/farmAddress";
 import { faqs } from "../../lib/faqs";
 import { getStaticSeoPage } from "../../lib/cms";
@@ -101,7 +102,10 @@ export default function ContactPage() {
       <section className="contact-hero-split">
         <div className="wrap contact-hero-grid">
           <div className="contact-hero-copy">
-            <span className="contact-hero-eyebrow">CONTACT US</span>
+            <Breadcrumb
+              items={[{ label: "Home", href: "/" }, { label: "Contact Us" }]}
+              variant="dark"
+            />
             <h1 className="contact-hero-title">
               We&apos;re Here<br />To Help You
             </h1>

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Breadcrumb from "../../../components/Breadcrumb";
 import PuppyOrderButton from "../../../components/PuppyOrderButton";
 import {
   formatPhoneForLink,
@@ -187,13 +188,14 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
           {/* Left: Breadcrumbs + Headline + Actions */}
           <div className="pd-hero-left">
-            <nav className="pd-breadcrumb" aria-label="Breadcrumb">
-              <Link href="/">Home</Link>
-              <span aria-hidden="true">›</span>
-              <Link href="/products">Products</Link>
-              <span aria-hidden="true">›</span>
-              <span aria-current="page">{product.name}</span>
-            </nav>
+            <Breadcrumb
+              items={[
+                { label: "Home", href: "/" },
+                { label: "Products", href: "/products" },
+                { label: product.name },
+              ]}
+              variant="dark"
+            />
 
             <h1 className="pd-hero-title">{product.name}</h1>
             <p className="pd-hero-tagline">{product.tagline}</p>

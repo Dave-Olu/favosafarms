@@ -18,8 +18,8 @@ export default async function KnowledgeHubPage() {
   return (
     <main id="top">
       <PageBanner
+        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Knowledge Hub" }]}
         description="Useful ideas and practical reading for farmers, food businesses and families."
-        eyebrow="Knowledge hub"
         image="/Images/eggs-optimized.jpg"
         title="Learn, apply and grow"
       />

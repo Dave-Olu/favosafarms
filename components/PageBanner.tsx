@@ -1,15 +1,16 @@
 import Image from "next/image";
+import Breadcrumb, { type BreadcrumbItem } from "./Breadcrumb";
 
 type PageBannerProps = {
+  breadcrumbs?: BreadcrumbItem[];
   description: string;
-  eyebrow: string;
   image?: string;
   title: string;
 };
 
 export default function PageBanner({
+  breadcrumbs,
   description,
-  eyebrow,
   image,
   title,
 }: PageBannerProps) {
@@ -28,7 +29,9 @@ export default function PageBanner({
       ) : null}
       <div className="page-banner-shade" />
       <div className="wrap page-banner-content">
-        <p className="page-banner-eyebrow">{eyebrow}</p>
+        {breadcrumbs && breadcrumbs.length > 0 && (
+          <Breadcrumb items={breadcrumbs} variant="light" />
+        )}
         <h1>{title}</h1>
         <p className="page-banner-description">{description}</p>
       </div>

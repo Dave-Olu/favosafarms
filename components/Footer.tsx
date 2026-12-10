@@ -16,12 +16,11 @@ const quickLinks = [
 ];
 
 const productLinks = [
-  { label: "Broilers", href: "/products/broilers" },
+  { label: "Poultry", href: "/products/broilers" },
   { label: "Catfish", href: "/products/catfish" },
   { label: "Dogs", href: "/products/dogs" },
-  { label: "Layers", href: "/products/layers", soon: true },
-  { label: "Catfish Hatchery", href: "/products", soon: true },
-  { label: "Quail Eggs", href: "/products/quail", soon: true },
+  { label: "Hatchery", href: "/products", soon: true },
+  { label: "Quail", href: "/products/quail", soon: true },
 ];
 
 const serviceLinks = [
