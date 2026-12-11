@@ -90,7 +90,7 @@ export default async function AboutPage() {
   const heroSubtitleLines = about.hero_subtitle.split("\n").filter(Boolean);
 
   return (
-    <main id="top">
+    <main id="top" className="about-page">
       {/* 1. HERO SECTION */}
       <section aria-labelledby="about-hero-title" className="about-hero">
         {about.hero_image && (
@@ -138,33 +138,37 @@ export default async function AboutPage() {
 
       {/* 2. OUR STORY SECTION */}
       <section aria-labelledby="our-story-title" className="about-story-section" id="our-story">
-        <div className="wrap about-story">
-          <div className="about-story-copy">
+        <div className="wrap">
+          <div className="about-story-header">
             <p className="about-section-label">
               <span aria-hidden="true">◆</span> {about.story_label}
             </p>
             <h2 id="our-story-title">{about.story_title}</h2>
+          </div>
+          <div className="about-story">
+            <div className="about-story-copy">
             <div className="about-story-prose">
               {about.story_paragraphs.map((paragraph, index) => (
                 <p key={index}>{paragraph}</p>
               ))}
             </div>
-          </div>
-          {about.story_images.length > 0 && (
-            <div aria-label="Life and work at Favosa Farms" className="about-story-gallery">
-              {about.story_images.map((photo, index) => (
-                <figure className="about-story-photo" key={`${photo.src}-${index}`}>
-                  <Image
-                    alt={photo.alt}
-                    fill
-                    sizes="(max-width: 760px) 100vw, 24vw"
-                    src={photo.src}
-                    unoptimized={photo.src.startsWith("http")}
-                  />
-                </figure>
-              ))}
             </div>
-          )}
+            {about.story_images.length > 0 && (
+              <div aria-label="Life and work at Favosa Farms" className="about-story-gallery">
+                {about.story_images.map((photo, index) => (
+                  <figure className="about-story-photo" key={`${photo.src}-${index}`}>
+                    <Image
+                      alt={photo.alt}
+                      fill
+                      sizes="(max-width: 760px) 100vw, 24vw"
+                      src={photo.src}
+                      unoptimized={photo.src.startsWith("http")}
+                    />
+                  </figure>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </section>
 
@@ -255,8 +259,11 @@ export default async function AboutPage() {
 
       <section aria-labelledby="about-promise-title" className="about-promise-section">
         <div className="wrap">
-          <h2 id="about-promise-title">{about.promise_title}</h2>
-          <p>{about.promise_intro}</p>
+          <div className="about-promise-header">
+            <p className="about-promise-label">Our commitment to you</p>
+            <h2 id="about-promise-title">{about.promise_title}</h2>
+            <p>{about.promise_intro}</p>
+          </div>
           <ul>
             {about.promise_points.map((point, index) => (
               <li key={`${point}-${index}`}>{point}</li>

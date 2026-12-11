@@ -42,7 +42,7 @@ export default async function ProductsPage() {
   );
 
   return (
-    <main id="top">
+    <main id="top" className="products-page">
       <PageBanner
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Products" }]}
         title={copy.hero_title}

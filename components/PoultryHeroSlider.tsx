@@ -12,6 +12,13 @@ type PoultryHeroSliderProps = {
   phoneHref: string;
 };
 
+function isUnavailable(product: CmsProduct) {
+  return (
+    product.is_coming_soon ||
+    /coming soon|unavailable|not available/i.test(product.availability)
+  );
+}
+
 export default function PoultryHeroSlider({
   currentSlug,
   products,
@@ -92,7 +99,10 @@ export default function PoultryHeroSlider({
         className="pd-poultry-track"
         ref={sliderRef}
       >
-        {products.map((product, index) => (
+        {products.map((product, index) => {
+          const unavailable = isUnavailable(product);
+
+          return (
           <article
             aria-current={product.slug === currentSlug ? "page" : undefined}
             className={`pd-poultry-slide${index === activeIndex ? " is-active" : ""}`}
@@ -104,8 +114,7 @@ export default function PoultryHeroSlider({
               <p className="pd-hero-tagline">{product.tagline}</p>
               <p className="pd-hero-desc">{product.description}</p>
               <div className="pd-hero-actions">
-                {product.is_coming_soon ||
-                product.availability.toLowerCase().includes("coming soon") ? (
+                {unavailable ? (
                   <a
                     className="pd-btn-wa"
                     href={`https://wa.me/${whatsappPhone}?text=${encodeURIComponent(
@@ -151,11 +160,11 @@ export default function PoultryHeroSlider({
                 ) : (
                   <span>{product.name}</span>
                 )}
-                {product.is_coming_soon && (
+                {unavailable && (
                   <span className="pd-poultry-badge">Coming Soon</span>
                 )}
               </div>
-              {!product.is_coming_soon && (
+              {!unavailable && (
                 <div className="pd-poultry-trust">
                   {(product.trust_highlights.length > 0
                     ? product.trust_highlights
@@ -167,7 +176,8 @@ export default function PoultryHeroSlider({
               )}
             </div>
           </article>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
