@@ -22,6 +22,7 @@ export default async function KnowledgeHubPage() {
         description="Useful ideas and practical reading for farmers, food businesses and families."
         image="/Images/eggs-optimized.jpg"
         title="Learn, apply and grow"
+        variant="about"
       />
       <section className="page-content">
         <div className="wrap">

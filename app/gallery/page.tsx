@@ -49,6 +49,7 @@ export default async function GalleryPage() {
         description={copy.hero_description}
         image={copy.hero_image}
         title={copy.hero_title}
+        variant="about"
       />
       <section className="farm-gallery-section">
         <div className="wrap">

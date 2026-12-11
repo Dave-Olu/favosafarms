@@ -3,12 +3,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Breadcrumb from "../../../components/Breadcrumb";
+import PoultryHeroSlider from "../../../components/PoultryHeroSlider";
 import PuppyOrderButton from "../../../components/PuppyOrderButton";
 import {
   formatPhoneForLink,
   formatWhatsappNumber,
   getBusinessSettings,
   getProductBySlug,
+  getProducts,
 } from "../../../lib/cms";
 import { formatInlineText, formatTextBlocks } from "../../../lib/richText";
 import { pageSeoToMetadata } from "../../../lib/pageSeo";
@@ -16,6 +18,15 @@ import { pageSeoToMetadata } from "../../../lib/pageSeo";
 type ProductPageProps = { params: Promise<{ slug: string }> };
 
 export const dynamic = "force-dynamic";
+
+const poultrySlugs = [
+  "broilers",
+  "turkey",
+  "layers",
+  "quail",
+  "eggs",
+  "quail-eggs",
+] as const;
 
 export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
@@ -165,9 +176,10 @@ function getWhyIcon(title: string) {
 
 export default async function ProductDetailPage({ params }: ProductPageProps) {
   const { slug } = await params;
-  const [product, business] = await Promise.all([
+  const [product, business, { products }] = await Promise.all([
     getProductBySlug(slug),
     getBusinessSettings(),
+    getProducts(),
   ]);
 
   if (!product) notFound();
@@ -178,54 +190,69 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   const telHref = `tel:${formatPhoneForLink(business.phone_primary)}`;
   const waText = encodeURIComponent(`Hello Favosa Farms, I would like to enquire about ${product.name}.`);
   const waHref = `https://wa.me/${whatsappPhone}?text=${waText}`;
+  const isPoultry = poultrySlugs.includes(
+    product.slug as (typeof poultrySlugs)[number],
+  );
+  const poultryProducts = poultrySlugs
+    .map((poultrySlug) =>
+      products.find((candidate) => candidate.slug === poultrySlug),
+    )
+    .filter((candidate) => candidate !== undefined);
 
   return (
     <main id="top" className="pd-page">
 
       {/* ── HERO SECTION ── */}
       <section className="pd-hero-split">
-        <div className="wrap pd-hero-container">
-
-          {/* Left: Breadcrumbs + Headline + Actions */}
-          <div className="pd-hero-left">
-            <Breadcrumb
-              items={[
-                { label: "Home", href: "/" },
-                { label: "Products", href: "/products" },
-                { label: product.name },
-              ]}
-              variant="dark"
+        {isPoultry ? (
+          <div className="wrap">
+            <PoultryHeroSlider
+              currentSlug={product.slug}
+              phoneHref={telHref}
+              products={poultryProducts}
+              whatsappPhone={whatsappPhone}
             />
+          </div>
+        ) : (
+          <div className="wrap pd-hero-container">
+            <div className="pd-hero-left">
+              <Breadcrumb
+                items={[
+                  { label: "Home", href: "/" },
+                  { label: "Products", href: "/products" },
+                  { label: product.name },
+                ]}
+                variant="dark"
+              />
 
-            <h1 className="pd-hero-title">{product.name}</h1>
-            <p className="pd-hero-tagline">{product.tagline}</p>
-            <p className="pd-hero-desc">{product.description}</p>
+              <h1 className="pd-hero-title">{product.name}</h1>
+              <p className="pd-hero-tagline">{product.tagline}</p>
+              <p className="pd-hero-desc">{product.description}</p>
 
-            <div className="pd-hero-actions">
-              {!isSoon ? (
-                <>
+              <div className="pd-hero-actions">
+                {!isSoon ? (
+                  <>
+                    <a href={waHref} className="pd-btn-wa" target="_blank" rel="noopener noreferrer">
+                      <IconWhatsApp />
+                      ORDER NOW
+                    </a>
+                    <Link href="/products" className="pd-btn-outline">
+                      <IconGrid />
+                      MORE PRODUCTS
+                    </Link>
+                  </>
+                ) : (
                   <a href={waHref} className="pd-btn-wa" target="_blank" rel="noopener noreferrer">
                     <IconWhatsApp />
-                    ORDER NOW
+                    Register Interest
                   </a>
-                  <Link href="/products" className="pd-btn-outline">
-                    <IconGrid />
-                    MORE PRODUCTS
-                  </Link>
-                </>
-              ) : (
-                <a href={waHref} className="pd-btn-wa" target="_blank" rel="noopener noreferrer">
-                  <IconWhatsApp />
-                  Register Interest
-                </a>
-              )}
+                )}
+              </div>
             </div>
-          </div>
 
-          {/* Right: Media + Trust Badges */}
-          <div className="pd-hero-right">
-            <div className="pd-hero-media-wrapper">
-              {product.image && (
+            <div className="pd-hero-right">
+              <div className="pd-hero-media-wrapper">
+                {product.image ? (
                 <div className="pd-hero-img-box">
                   <Image
                     src={product.image}
@@ -237,29 +264,28 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                     unoptimized={product.image.startsWith("http")}
                   />
                 </div>
-              )}
+                ) : null}
 
-              {/* Floating Dark Green Trust Card */}
-              {!isSoon && (
-                <div className="pd-trust-card">
-                  {(product.trust_highlights.length > 0 ? product.trust_highlights : [
-                    "No Harmful Drugs",
-                    "Balanced Nutrition",
-                    "Clean Environment",
-                    "Proper Management",
-                    "Healthy Protein",
-                  ]).map((highlight) => (
-                    <div className="pd-trust-item" key={highlight}>
-                      {getWhyIcon(highlight)}
-                      <span>{highlight}</span>
-                    </div>
-                  ))}
-                </div>
-              )}
+                {!isSoon && (
+                  <div className="pd-trust-card">
+                    {(product.trust_highlights.length > 0 ? product.trust_highlights : [
+                      "No Harmful Drugs",
+                      "Balanced Nutrition",
+                      "Clean Environment",
+                      "Proper Management",
+                      "Healthy Products",
+                    ]).map((highlight) => (
+                      <div className="pd-trust-item" key={highlight}>
+                        {getWhyIcon(highlight)}
+                        <span>{highlight}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
-
-        </div>
+        )}
       </section>
 
       {/* ── WHY CHOOSE OUR PRODUCT? ── */}

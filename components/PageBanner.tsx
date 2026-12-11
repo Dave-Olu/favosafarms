@@ -6,6 +6,7 @@ type PageBannerProps = {
   description: string;
   image?: string;
   title: string;
+  variant?: "default" | "about";
 };
 
 export default function PageBanner({
@@ -13,9 +14,10 @@ export default function PageBanner({
   description,
   image,
   title,
+  variant = "default",
 }: PageBannerProps) {
   return (
-    <header className="page-banner">
+    <header className={`page-banner${variant === "about" ? " page-banner--about" : ""}`}>
       {image ? (
         <Image
           alt=""

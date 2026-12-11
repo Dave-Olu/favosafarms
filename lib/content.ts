@@ -44,7 +44,7 @@ export const products: Product[] = [
   // ── 1. Broilers ──────────────────────────────────────────────────────────
   {
     slug: "broilers",
-    name: "Broiler Chicken",
+    name: "Broilers",
     tagline: "Healthy birds. Ethical practices. Protein you can trust.",
     summary: "Our broilers are raised for quality meat production, with emphasis on proper nutrition, good husbandry, and responsible, drug-free farming practices.",
     description: "Our broilers are raised for quality meat production, with emphasis on proper nutrition, good husbandry, and responsible, drug-free farming practices. We provide fresh, wholesome chicken for households, retailers, and food businesses.",

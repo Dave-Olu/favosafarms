@@ -21,6 +21,7 @@ export default async function FaqPage() {
         title="Answers to Your Questions"
         description="Find helpful information about our products, orders, farm visits and services. If you need more help, our team is happy to talk."
         image="/Images/hero-farm-aerial-no-text.png"
+        variant="about"
       />
 
       <section className="faq-page-section">

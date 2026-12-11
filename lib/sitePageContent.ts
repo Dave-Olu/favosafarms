@@ -25,7 +25,7 @@ export const sitePageNames: Record<SitePageSlug, string> = {
 
 export const defaultSitePageContent: Record<SitePageSlug, SitePageFields> = {
   home: {
-    hero_kicker: "Healthy Protein",
+    hero_kicker: "Healthy Products",
     hero_title: "You Can",
     hero_highlight: "Trust",
     hero_description: "Ethically raised broilers, premium catfish and quality dogs – for healthy families and a better tomorrow.",
@@ -59,7 +59,7 @@ export const defaultSitePageContent: Record<SitePageSlug, SitePageFields> = {
     hub_description: "More articles, videos and farm tips waiting for you.",
     hub_link: "Visit hub",
     work_title: "Let's Work Together",
-    work_description: "Whether you want healthy protein, expert advice, or practical farm training, we are here for you.",
+    work_description: "Whether you want healthy products, expert advice, or practical farm training, we are here for you.",
     work_consultation_label: "BOOK CONSULTATION",
     work_whatsapp_label: "CHAT ON WHATSAPP",
   },

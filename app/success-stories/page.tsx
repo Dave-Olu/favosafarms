@@ -23,6 +23,7 @@ export default async function SuccessStoriesPage() {
         description="We value the relationships we build with households, restaurants and farmers in our community."
         image="/Images/man-doing-household-tasks-optimized.jpg"
         title="Trusted by our community"
+        variant="about"
       />
       <section className="page-content">
         <div className="wrap">

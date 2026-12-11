@@ -18,6 +18,14 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const dynamic = "force-dynamic";
 
+const activeProductSlugs = ["broilers", "turkey", "dogs", "catfish"] as const;
+const activeProductNames: Record<(typeof activeProductSlugs)[number], string> = {
+  broilers: "Broilers",
+  turkey: "Turkeys",
+  dogs: "Dogs",
+  catfish: "Catfish",
+};
+
 export default async function ProductsPage() {
   const [{ products }, business, { fields: copy }] = await Promise.all([
     getProducts(),
@@ -26,11 +34,11 @@ export default async function ProductsPage() {
   ]);
 
   const whatsappPhone = formatWhatsappNumber(business.whatsapp_phone);
-  const available = products.filter(
-    (p) => !p.is_coming_soon && !p.availability.toLowerCase().includes("coming soon"),
-  );
+  const available = activeProductSlugs
+    .map((slug) => products.find((product) => product.slug === slug))
+    .filter((product): product is (typeof products)[number] => Boolean(product));
   const coming = products.filter(
-    (p) => p.is_coming_soon || p.availability.toLowerCase().includes("coming soon"),
+    (product) => !activeProductSlugs.includes(product.slug as (typeof activeProductSlugs)[number]),
   );
 
   return (
@@ -70,7 +78,11 @@ export default async function ProductsPage() {
                   )}
                 </div>
                 <div className="plist-card-body">
-                  <h2>{product.name}</h2>
+                  <h2>
+                    {activeProductNames[
+                      product.slug as (typeof activeProductSlugs)[number]
+                    ]}
+                  </h2>
                   <p className="plist-tagline">{product.tagline}</p>
                   <p className="plist-summary">{product.summary}</p>
                   <p className="plist-availability">{product.availability}</p>
@@ -111,16 +123,9 @@ export default async function ProductsPage() {
                   <div className="plist-coming-badge">{copy.coming_soon_badge}</div>
                   <h3>{product.name}</h3>
                   <p>{product.summary}</p>
-                  <a
-                    href={`https://wa.me/${whatsappPhone}?text=${encodeURIComponent(
-                      `Hello, I'd like to register interest in ${product.name} from Favosa Farms.`,
-                    )}`}
-                    className="plist-coming-cta"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
+                  <span aria-disabled="true" className="plist-coming-cta">
                     {copy.register_interest}
-                  </a>
+                  </span>
                 </article>
               ))}
             </div>

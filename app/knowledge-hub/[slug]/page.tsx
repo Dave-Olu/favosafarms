@@ -41,6 +41,7 @@ export default async function ArticlePage({ params }: ArticlePageProps) {
         description={article.excerpt}
         image={article.image}
         title={article.title}
+        variant="about"
       />
       <article className="page-content">
         <div className="wrap article-body">

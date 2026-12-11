@@ -126,6 +126,7 @@ export default function ServicesPage() {
         title="We Help You and Your Farm Succeed"
         description="Practical farm guidance to help you plan, improve your operations and make informed decisions at every stage."
         image="/Images/hero-farm-aerial-no-text.png"
+        variant="about"
       />
 
       {/* SERVICES GRID */}

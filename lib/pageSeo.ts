@@ -32,10 +32,10 @@ export const DEFAULT_STATIC_SEO_PAGES: StaticSeoPage[] = [
     label: "Home",
     route_path: "/",
     slug: "",
-    seo_title: "Favosa Farms | Healthy Protein, Ethically Farmed",
+    seo_title: "Favosa Farms | Healthy Products, Ethically Farmed",
     meta_description:
       "Shop healthy poultry, fresh fish and trusted farm services from Favosa Farms in Yenagoa, Bayelsa State.",
-    og_title: "Favosa Farms | Healthy Protein, Ethically Farmed",
+    og_title: "Favosa Farms | Healthy Products, Ethically Farmed",
     og_description:
       "Healthy poultry, fresh fish and trusted farm services in Yenagoa, Bayelsa State.",
   },
@@ -58,7 +58,7 @@ export const DEFAULT_STATIC_SEO_PAGES: StaticSeoPage[] = [
     slug: "products",
     seo_title: "Nourishing Lives, Naturally | Favosa Farms",
     meta_description:
-      "Explore Favosa Farms broiler chicken, turkey, catfish, layer chickens, fresh eggs, dogs, pigs and quail. Contact us to confirm availability.",
+      "Explore Favosa Farms broilers, turkey, catfish, layer chickens, fresh eggs, dogs, pigs and quail. Contact us to confirm availability.",
     og_title: "Nourishing Lives, Naturally",
     og_description:
       "Farm products raised with care and a commitment to quality, responsible farming and healthy living.",
