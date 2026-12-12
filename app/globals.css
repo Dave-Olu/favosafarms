@@ -3188,7 +3188,7 @@ h4 {
 
 /* Hero Split Layout */
 .pd-hero-split {
-  background: #fafdf9;
+  background: #ffffff;
   padding: 16px 0 48px;
   min-height: 320px;
 }
@@ -3255,6 +3255,11 @@ h4 {
   background: var(--green-cta-hover);
   transform: translateY(-2px);
   box-shadow: 0 6px 18px rgba(22, 150, 79, 0.45);
+}
+
+.pd-poultry-copy .pd-btn-wa,
+.pd-poultry-copy .pd-btn-wa:hover {
+  box-shadow: none;
 }
 
 .pd-btn-wa--full {
@@ -3417,7 +3422,6 @@ h4 {
   border-radius: 16px;
   outline: 0;
   background: linear-gradient(135deg, #dfeadf, #c7ebb8);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.09);
 }
 
 .pd-poultry-image img {
@@ -3468,7 +3472,6 @@ h4 {
   border: 0;
   border-radius: 12px;
   background: var(--green-deep);
-  box-shadow: 0 12px 30px rgba(11, 61, 40, 0.35);
   color: #fff;
   font-size: 0.82rem;
   font-weight: 700;
@@ -3584,7 +3587,6 @@ h4 {
   align-items: center;
   justify-content: center;
   margin-bottom: 14px;
-  box-shadow: 0 4px 12px rgba(11, 61, 40, 0.2);
   transition: transform 0.2s ease, background 0.2s ease;
 }
 
@@ -3605,6 +3607,10 @@ h4 {
   margin-bottom: 6px;
 }
 
+main:not(.cms-root) .pd-why-card :is(p, li) {
+  text-align: center;
+}
+
 .pd-why-card p {
   font-size: 0.8rem;
   color: #4a5a4d;
@@ -3623,7 +3629,7 @@ h4 {
 
 .pd-why-description ul {
   padding-left: 18px;
-  text-align: left;
+  text-align: center;
 }
 
 .pd-why-description li + li {
@@ -3972,28 +3978,6 @@ h4 {
   color: var(--green-deep);
   text-align: right;
   margin: 0;
-}
-
-/* Back link */
-.pd-back-section {
-  padding: 32px 0 48px;
-  background: #ffffff;
-}
-
-.pd-back-link {
-  font-size: 0.9rem;
-  font-weight: 600;
-  color: var(--green-deep);
-  transition: color 0.15s ease, transform 0.15s ease;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  text-decoration: none;
-}
-
-.pd-back-link:hover {
-  color: var(--green-cta);
-  transform: translateX(-3px);
 }
 
 /* Product Detail Responsive */

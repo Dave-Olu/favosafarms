@@ -479,15 +479,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         </section>
       ) : null}
 
-      {/* ── Back to products ── */}
-      <section className="pd-back-section">
-        <div className="wrap">
-          <Link href="/products" className="pd-back-link">
-            ← Back to all products
-          </Link>
-        </div>
-      </section>
-
     </main>
   );
 }

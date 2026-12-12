@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { CmsProduct } from "../lib/cms";
+import Breadcrumb from "./Breadcrumb";
 
 type PoultryHeroSliderProps = {
   currentSlug: string;
@@ -185,20 +186,13 @@ export default function PoultryHeroSlider({
 
 function Breadcrumbs({ product }: { product: CmsProduct }) {
   return (
-    <nav aria-label="Breadcrumb" className="breadcrumb breadcrumb--dark">
-      <ol className="breadcrumb-list">
-        <li className="breadcrumb-item">
-          <Link href="/">Home</Link>
-          <span aria-hidden="true" className="breadcrumb-sep">/</span>
-        </li>
-        <li className="breadcrumb-item">
-          <Link href="/products">Products</Link>
-          <span aria-hidden="true" className="breadcrumb-sep">/</span>
-        </li>
-        <li className="breadcrumb-item">
-          <span aria-current="page">{product.name}</span>
-        </li>
-      </ol>
-    </nav>
+    <Breadcrumb
+      items={[
+        { label: "Home", href: "/" },
+        { label: "Products", href: "/products" },
+        { label: product.name },
+      ]}
+      variant="dark"
+    />
   );
 }
