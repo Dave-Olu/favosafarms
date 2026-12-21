@@ -359,9 +359,17 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      get_product_view_counts: {
+        Args: { p_slugs: string[] };
+        Returns: { slug: string; view_count: number }[];
+      };
       is_admin: { Args: Record<string, never>; Returns: boolean };
       move_gallery_item: {
         Args: { p_item_id: string; p_direction: number };
+        Returns: boolean;
+      };
+      record_product_view: {
+        Args: { p_slug: string };
         Returns: boolean;
       };
     };

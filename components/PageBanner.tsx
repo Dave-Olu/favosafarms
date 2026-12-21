@@ -32,7 +32,7 @@ export default function PageBanner({
       <div className="page-banner-shade" />
       <div className="wrap page-banner-content">
         {breadcrumbs && breadcrumbs.length > 0 && (
-          <Breadcrumb items={breadcrumbs} variant="light" />
+          <Breadcrumb items={breadcrumbs} variant="dark" />
         )}
         <h1>{title}</h1>
         <p className="page-banner-description">{description}</p>

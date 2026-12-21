@@ -6,8 +6,8 @@ import { usePathname } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
 import OrderNowButton from "./OrderNowButton";
 
-type NavItem = { label: string; href: string; soon?: boolean };
-type NavLink = NavItem & { items?: NavItem[] };
+type NavItem = { label: string; href: string; soon?: boolean; items?: NavItem[] };
+type NavLink = NavItem;
 
 const links: NavLink[] = [
   { label: "Home", href: "/" },
@@ -17,7 +17,16 @@ const links: NavLink[] = [
     href: "/products",
     items: [
       { label: "All Products", href: "/products" },
-      { label: "Poultry", href: "/products/broilers" },
+      {
+        label: "Poultry",
+        href: "/products/broilers",
+        items: [
+          { label: "Broilers", href: "/products/broilers" },
+          { label: "Layers", href: "/products/layers" },
+          { label: "Quails", href: "/products/quail" },
+          { label: "Turkeys", href: "/products/turkey" },
+        ],
+      },
       { label: "Catfish", href: "/products/catfish" },
       { label: "Dogs", href: "/products/dogs" },
     ],
@@ -96,6 +105,7 @@ function DesktopDropdown({
   pathname: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [submenuOpen, setSubmenuOpen] = useState(false);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   function show() {
@@ -103,7 +113,10 @@ function DesktopDropdown({
     setOpen(true);
   }
   function hide() {
-    timeoutRef.current = setTimeout(() => setOpen(false), 120);
+    timeoutRef.current = setTimeout(() => {
+      setOpen(false);
+      setSubmenuOpen(false);
+    }, 120);
   }
 
   // Close dropdown when anywhere on the page is clicked
@@ -111,6 +124,7 @@ function DesktopDropdown({
     if (!open) return;
     const handleGlobalClick = () => {
       setOpen(false);
+      setSubmenuOpen(false);
     };
     window.addEventListener("click", handleGlobalClick);
     return () => {
@@ -131,7 +145,12 @@ function DesktopDropdown({
         type="button"
         onClick={(event) => {
           event.stopPropagation();
-          setOpen((prev) => !prev);
+          if (open) {
+            setOpen(false);
+            setSubmenuOpen(false);
+          } else {
+            setOpen(true);
+          }
         }}
       >
         {link.label}
@@ -140,14 +159,50 @@ function DesktopDropdown({
 
       <div className="nav-dropdown-panel" role="menu" aria-hidden={!open}>
         <ul className="nav-menu">
-          {link.items!.map((item) => (
-            <DropdownItem
-              key={item.href + item.label}
-              item={item}
-              active={pathname === item.href}
-              onClick={() => setOpen(false)}
-            />
-          ))}
+          {link.items!.map((item) =>
+            item.items ? (
+              <li
+                className={`nav-submenu${submenuOpen ? " nav-submenu--open" : ""}`}
+                key={item.href + item.label}
+                onMouseEnter={() => setSubmenuOpen(true)}
+                onMouseLeave={() => setSubmenuOpen(false)}
+              >
+                <button
+                  aria-expanded={submenuOpen}
+                  aria-haspopup="true"
+                  className={`nav-menu-link nav-submenu-trigger${item.items.some((child) =>
+                    pathname === child.href || pathname.startsWith(`${child.href}/`),
+                  ) ? " nav-menu-link--active" : ""}`}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    setSubmenuOpen((previous) => !previous);
+                  }}
+                  onFocus={() => setSubmenuOpen(true)}
+                  type="button"
+                >
+                  {item.label}
+                  <span aria-hidden="true" className="nav-submenu-arrow">›</span>
+                </button>
+                <ul className="nav-submenu-panel">
+                  {item.items.map((child) => (
+                    <DropdownItem
+                      key={child.href + child.label}
+                      item={child}
+                      active={pathname === child.href}
+                      onClick={() => setOpen(false)}
+                    />
+                  ))}
+                </ul>
+              </li>
+            ) : (
+              <DropdownItem
+                key={item.href + item.label}
+                item={item}
+                active={pathname === item.href}
+                onClick={() => setOpen(false)}
+              />
+            ),
+          )}
         </ul>
       </div>
     </div>
@@ -159,6 +214,7 @@ export default function Navbar({ whatsappPhone }: { whatsappPhone: string }) {
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState<string | null>(null);
+  const [mobileSubmenuOpen, setMobileSubmenuOpen] = useState<string | null>(null);
 
   useEffect(() => {
     const desktopViewport = window.matchMedia("(min-width: 961px)");
@@ -166,6 +222,7 @@ export default function Navbar({ whatsappPhone }: { whatsappPhone: string }) {
       if (event.matches) {
         setMenuOpen(false);
         setMobileOpen(null);
+        setMobileSubmenuOpen(null);
       }
     };
 
@@ -176,6 +233,7 @@ export default function Navbar({ whatsappPhone }: { whatsappPhone: string }) {
   function closeMenu() {
     setMenuOpen(false);
     setMobileOpen(null);
+    setMobileSubmenuOpen(null);
   }
 
   function isActive(href: string) {
@@ -270,7 +328,14 @@ export default function Navbar({ whatsappPhone }: { whatsappPhone: string }) {
               <div key={link.href} className={`mob-group${mobOpen ? " mob-group--open" : ""}`}>
                 <button
                   className={`mob-group-toggle${active ? " nav-link--active" : ""}`}
-                  onClick={() => setMobileOpen(mobOpen ? null : link.href)}
+                  onClick={() => {
+                    if (mobOpen) {
+                      setMobileOpen(null);
+                      setMobileSubmenuOpen(null);
+                    } else {
+                      setMobileOpen(link.href);
+                    }
+                  }}
                   type="button"
                   aria-expanded={mobOpen}
                   aria-current={active ? "page" : undefined}
@@ -281,12 +346,43 @@ export default function Navbar({ whatsappPhone }: { whatsappPhone: string }) {
                 <div className="mob-group-body">
                   <ul>
                     {link.items.map((item) => (
-                      <DropdownItem
-                        key={item.href + item.label}
-                        item={item}
-                        active={pathname === item.href}
-                        onClick={closeMenu}
-                      />
+                      item.items ? (
+                        <li
+                          className={`mob-submenu${mobileSubmenuOpen === item.href ? " mob-submenu--open" : ""}`}
+                          key={item.href + item.label}
+                        >
+                          <button
+                            aria-expanded={mobileSubmenuOpen === item.href}
+                            className="nav-menu-link mob-submenu-toggle"
+                            onClick={() =>
+                              setMobileSubmenuOpen((previous) =>
+                                previous === item.href ? null : item.href,
+                              )
+                            }
+                            type="button"
+                          >
+                            {item.label}
+                            <ChevronIcon />
+                          </button>
+                          <ul className="mob-submenu-list">
+                            {item.items.map((child) => (
+                              <DropdownItem
+                                key={child.href + child.label}
+                                item={child}
+                                active={isActive(child.href)}
+                                onClick={closeMenu}
+                              />
+                            ))}
+                          </ul>
+                        </li>
+                      ) : (
+                        <DropdownItem
+                          key={item.href + item.label}
+                          item={item}
+                          active={isActive(item.href)}
+                          onClick={closeMenu}
+                        />
+                      )
                     ))}
                   </ul>
                 </div>

@@ -662,6 +662,25 @@ export async function getProducts(): Promise<{ products: CmsProduct[]; tableRead
   return { products: mapped, tableReady: true };
 }
 
+export async function getProductViewCounts(slugs: string[]): Promise<Record<string, number>> {
+  if (!isSupabaseConfigured() || slugs.length === 0) return {};
+
+  const { data, error } = await createSupabasePublicClient().rpc("get_product_view_counts", {
+    p_slugs: slugs,
+  });
+
+  if (error?.code === "PGRST202") {
+    console.warn(
+      "Product view tracking is unavailable. Apply the latest Supabase migration and refresh the schema cache.",
+      error,
+    );
+    return {};
+  }
+  if (error) throw new Error(`Could not load product view counts: ${error.message}`);
+
+  return Object.fromEntries(data.map(({ slug, view_count }) => [slug, view_count]));
+}
+
 export async function getProductBySlug(slug: string): Promise<CmsProduct | null> {
   const { products } = await getProducts();
   return products.find((p) => p.slug === slug) ?? null;

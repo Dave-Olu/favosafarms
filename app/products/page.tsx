@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import PageBanner from "../../components/PageBanner";
+import ProductHeroSlider from "../../components/ProductHeroSlider";
+import { ProductWhyChoose } from "../../components/ProductWhyChoose";
+import ProductSortGrid from "../../components/ProductSortGrid";
 import {
+  defaultCmsProducts,
+  formatPhoneForLink,
   formatWhatsappNumber,
   getBusinessSettings,
   getProducts,
+  getProductViewCounts,
   getSitePageContent,
   getStaticSeoPage,
 } from "../../lib/cms";
@@ -19,13 +23,67 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 
 const activeProductSlugs = ["broilers", "turkey", "dogs", "catfish"] as const;
-const activeProductNames: Record<(typeof activeProductSlugs)[number], string> = {
-  broilers: "Broilers",
-  turkey: "Turkeys",
-  dogs: "Dogs",
-  catfish: "Catfish",
-};
-
+const productCardOffers = [
+  {
+    id: "live-broiler",
+    productSlug: "broilers",
+    displayName: "Live Broiler",
+    unitPricePerKg: 6000,
+    quantityUnit: "bird",
+    weights: [
+      { label: "2–2.5 kg", minKg: 2, maxKg: 2.5 },
+      { label: "2.5–3 kg", minKg: 2.5, maxKg: 3 },
+      { label: "3–3.5 kg", minKg: 3, maxKg: 3.5 },
+    ],
+  },
+  {
+    id: "processed-chicken",
+    productSlug: "broilers",
+    displayName: "Processed Chicken",
+  },
+  {
+    id: "live-catfish",
+    productSlug: "catfish",
+    displayName: "Live Catfish",
+    weights: [{ label: "500 g" }, { label: "1 kg" }, { label: "1.5–2 kg" }],
+  },
+  {
+    id: "dried-catfish",
+    productSlug: "catfish",
+    displayName: "Dried Catfish",
+    weights: [{ label: "500 g" }, { label: "1 kg" }],
+  },
+  {
+    id: "rottweiler-puppies",
+    productSlug: "dogs",
+    displayName: "Rottweiler Puppies",
+    priceOptions: [
+      { label: "Breed standard", unitPrice: 400000 },
+      { label: "Pedigree", unitPrice: 800000 },
+    ],
+    quantityUnit: "puppy",
+    image: "/Images/dog-rottweiler.png",
+  },
+  {
+    id: "boerboel-puppies",
+    productSlug: "dogs",
+    displayName: "Boerboel Puppies",
+    priceOptions: [
+      { label: "Breed standard", unitPrice: 400000 },
+      { label: "Pedigree", unitPrice: 800000 },
+    ],
+    quantityUnit: "puppy",
+  },
+] as const;
+const showcaseProductSlugs = [
+  "broilers",
+  "layers",
+  "catfish",
+  "quail",
+  "pigs",
+  "turkey",
+  "dogs",
+] as const;
 export default async function ProductsPage() {
   const [{ products }, business, { fields: copy }] = await Promise.all([
     getProducts(),
@@ -34,21 +92,48 @@ export default async function ProductsPage() {
   ]);
 
   const whatsappPhone = formatWhatsappNumber(business.whatsapp_phone);
+  const phoneHref = `tel:${formatPhoneForLink(business.phone_primary)}`;
   const available = activeProductSlugs
     .map((slug) => products.find((product) => product.slug === slug))
     .filter((product): product is (typeof products)[number] => Boolean(product));
   const coming = products.filter(
     (product) => !activeProductSlugs.includes(product.slug as (typeof activeProductSlugs)[number]),
   );
+  const productViewCounts = await getProductViewCounts(available.map((product) => product.slug));
+  const productsBySlug = new Map(products.map((product) => [product.slug, product]));
+  const sortableProducts = productCardOffers.flatMap((offer) => {
+    const product = productsBySlug.get(offer.productSlug);
+    return product
+      ? [{ ...offer, product, viewCount: productViewCounts[product.slug] ?? 0 }]
+      : [];
+  });
+  const showcaseProducts = showcaseProductSlugs
+    .map((slug) => products.find((product) => product.slug === slug))
+    .filter((product): product is (typeof products)[number] => Boolean(product));
+  const broilerProduct = products.find((product) => product.slug === "broilers");
+  const whyChooseItems =
+    broilerProduct?.why_choose.length
+      ? broilerProduct.why_choose
+      : defaultCmsProducts.find((product) => product.slug === "broilers")?.why_choose ?? [];
 
   return (
     <main id="top" className="products-page">
-      <PageBanner
-        breadcrumbs={[{ label: "Home", href: "/" }, { label: "Products" }]}
-        title={copy.hero_title}
-        description={copy.hero_description}
-        image={copy.hero_image}
-      />
+      <section aria-label="Products" className="pd-hero-split products-showcase-hero">
+        <div className="wrap">
+          <h1 className="products-showcase-title">Products</h1>
+          {showcaseProducts.length > 0 && (
+            <ProductHeroSlider
+              phoneHref={phoneHref}
+              products={showcaseProducts}
+              whatsappPhone={whatsappPhone}
+            />
+          )}
+        </div>
+      </section>
+
+      {whyChooseItems.length > 0 && (
+        <ProductWhyChoose items={whyChooseItems} title="Why Choose Us" />
+      )}
 
       {/* Available products */}
       <section className="plist-section">
@@ -58,57 +143,12 @@ export default async function ProductsPage() {
             {copy.products_intro}
           </p>
           <p className="plist-availability-note">{copy.availability_note}</p>
-          <div className="plist-grid">
-            {available.map((product) => (
-              <article className="plist-card" key={product.slug}>
-                <div className="plist-card-image">
-                  {product.image ? (
-                    <Image
-                      src={product.image}
-                      alt={product.name}
-                      fill
-                      sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 33vw"
-                      className="plist-img"
-                      unoptimized={product.image.startsWith("http")}
-                    />
-                  ) : (
-                    <div className="plist-img-placeholder" aria-hidden="true">
-                      {product.name}
-                    </div>
-                  )}
-                </div>
-                <div className="plist-card-body">
-                  <h2>
-                    {activeProductNames[
-                      product.slug as (typeof activeProductSlugs)[number]
-                    ]}
-                  </h2>
-                  <p className="plist-tagline">{product.tagline}</p>
-                  <p className="plist-summary">{product.summary}</p>
-                  <p className="plist-availability">{product.availability}</p>
-                  <div className="plist-card-actions">
-                    <a
-                      href={`https://wa.me/${whatsappPhone}?text=${encodeURIComponent(
-                        `Hello Favosa Farms, I'd like to order ${product.name}.`,
-                      )}`}
-                      className="plist-btn-order"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" style={{ width: 14, height: 14 }}>
-                        <path d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.3-4.9A8.4 8.4 0 1 1 20.5 11.8Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                        <path d="M8.4 7.8c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.7c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4-.1.6.5.9 1.2 1.6 2.1 2.1.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5 0 .4-.2 1-.6 1.3-.4.4-1.1.6-1.8.5-1-.1-2.3-.7-3.7-1.9-1.2-1-2.1-2.4-2.3-3.5-.2-.8 0-1.5.5-2.1Z" fill="currentColor" />
-                      </svg>
-                      {copy.order_button}
-                    </a>
-                    <Link href={`/products/${product.slug}`} className="plist-btn-details">
-                      {copy.details_button}
-                    </Link>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
+          <ProductSortGrid
+            products={sortableProducts}
+            whatsappPhone={whatsappPhone}
+            orderButtonLabel={copy.order_button}
+            detailsButtonLabel={copy.details_button}
+          />
         </div>
       </section>
 

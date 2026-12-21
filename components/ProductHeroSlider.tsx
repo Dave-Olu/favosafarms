@@ -6,8 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import type { CmsProduct } from "../lib/cms";
 import Breadcrumb from "./Breadcrumb";
 
-type PoultryHeroSliderProps = {
-  currentSlug: string;
+type ProductHeroSliderProps = {
   products: CmsProduct[];
   whatsappPhone: string;
   phoneHref: string;
@@ -20,34 +19,14 @@ function isUnavailable(product: CmsProduct) {
   );
 }
 
-export default function PoultryHeroSlider({
-  currentSlug,
+export default function ProductHeroSlider({
   products,
   whatsappPhone,
   phoneHref,
-}: PoultryHeroSliderProps) {
+}: ProductHeroSliderProps) {
   const sliderRef = useRef<HTMLDivElement>(null);
   const [paused, setPaused] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(
-    Math.max(
-      0,
-      products.findIndex((product) => product.slug === currentSlug),
-    ),
-  );
-
-  useEffect(() => {
-    const slider = sliderRef.current;
-    const currentSlide = slider?.querySelector<HTMLElement>(
-      '.pd-poultry-slide[aria-current="page"]',
-    );
-
-    if (slider && currentSlide) {
-      slider.scrollTo({ left: currentSlide.offsetLeft, behavior: "auto" });
-      setActiveIndex(
-        products.findIndex((product) => product.slug === currentSlug),
-      );
-    }
-  }, [currentSlug, products]);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
     if (paused || products.length < 2) return;
@@ -59,7 +38,7 @@ export default function PoultryHeroSlider({
 
     const interval = window.setInterval(() => {
       const slider = sliderRef.current;
-      const slide = slider?.querySelector<HTMLElement>(".pd-poultry-slide");
+      const slide = slider?.querySelector<HTMLElement>(".pd-product-slide");
 
       if (!slider || !slide) return;
 
@@ -89,15 +68,17 @@ export default function PoultryHeroSlider({
 
   return (
     <div
-      className="pd-poultry-slider"
+      aria-label="All business products"
+      aria-roledescription="carousel"
+      className="pd-product-slider"
       onBlur={resume}
       onFocus={pause}
       onMouseEnter={pause}
       onMouseLeave={resume}
+      role="region"
     >
       <div
-        aria-label="Poultry products"
-        className="pd-poultry-track"
+        className="pd-product-track"
         ref={sliderRef}
       >
         {products.map((product, index) => {
@@ -105,13 +86,22 @@ export default function PoultryHeroSlider({
 
           return (
           <article
-            aria-current={product.slug === currentSlug ? "page" : undefined}
-            className={`pd-poultry-slide${index === activeIndex ? " is-active" : ""}`}
+            aria-label={`${product.name}, ${index + 1} of ${products.length}`}
+            className={`pd-product-slide${index === activeIndex ? " is-active" : ""}`}
             key={product.slug}
+            role="group"
+            aria-roledescription="slide"
           >
-            <div className="pd-poultry-copy">
-              <Breadcrumbs product={product} />
-              <h1 className="pd-hero-title">{product.name}</h1>
+            <div className="pd-product-copy">
+              <Breadcrumb
+                items={[
+                  { label: "Home", href: "/" },
+                  { label: "Products", href: "/products" },
+                  { label: product.name },
+                ]}
+                variant="dark"
+              />
+              <h2 className="pd-hero-title">{product.name}</h2>
               <p className="pd-hero-tagline">{product.tagline}</p>
               <p className="pd-hero-desc">{product.description}</p>
               <div className="pd-hero-actions">
@@ -127,29 +117,27 @@ export default function PoultryHeroSlider({
                     Register Interest
                   </a>
                 ) : (
-                  <>
-                    <a
-                      className="pd-btn-wa"
-                      href={`https://wa.me/${whatsappPhone}?text=${encodeURIComponent(
-                        `Hello Favosa Farms, I would like to enquire about ${product.name}.`,
-                      )}`}
-                      rel="noopener noreferrer"
-                      target="_blank"
-                    >
-                      ORDER NOW
-                    </a>
-                    <Link className="pd-btn-outline" href="/products">
-                      MORE PRODUCTS
-                    </Link>
-                  </>
+                  <a
+                    className="pd-btn-wa"
+                    href={`https://wa.me/${whatsappPhone}?text=${encodeURIComponent(
+                      `Hello Favosa Farms, I would like to enquire about ${product.name}.`,
+                    )}`}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    ORDER NOW
+                  </a>
                 )}
+                <Link className="pd-btn-outline" href={`/products/${product.slug}`}>
+                  VIEW DETAILS
+                </Link>
                 <a className="pd-btn-outline" href={phoneHref}>
                   CALL US
                 </a>
               </div>
             </div>
-            <div className="pd-poultry-media">
-              <div className="pd-poultry-image">
+            <div className="pd-product-media">
+              <div className="pd-product-image">
                 {product.image ? (
                   <Image
                     alt={product.name}
@@ -162,11 +150,11 @@ export default function PoultryHeroSlider({
                   <span>{product.name}</span>
                 )}
                 {unavailable && (
-                  <span className="pd-poultry-badge">Coming Soon</span>
+                  <span className="pd-product-badge">Coming Soon</span>
                 )}
               </div>
               {!unavailable && (
-                <div className="pd-poultry-trust">
+                <div className="pd-product-trust">
                   {(product.trust_highlights.length > 0
                     ? product.trust_highlights
                     : ["Healthy Products", "Responsible Care", "Quality Focus"]
@@ -181,18 +169,5 @@ export default function PoultryHeroSlider({
         })}
       </div>
     </div>
-  );
-}
-
-function Breadcrumbs({ product }: { product: CmsProduct }) {
-  return (
-    <Breadcrumb
-      items={[
-        { label: "Home", href: "/" },
-        { label: "Products", href: "/products" },
-        { label: product.name },
-      ]}
-      variant="dark"
-    />
   );
 }
