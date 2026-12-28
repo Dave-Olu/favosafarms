@@ -165,9 +165,9 @@ export type SitePageContent = {
 };
 
 export const defaultSettings: BusinessSettings = {
-  phone_primary: "+234 813 456 7890",
+  phone_primary: "+234 706 816 3888",
   phone_secondary: "+234 813 456 7891",
-  whatsapp_phone: "2348073228022",
+  whatsapp_phone: "2347068163888",
   email: "info@favosafarms.com",
   street_address: farmAddress.streetAddress,
   address_locality: farmAddress.addressLocality,
@@ -676,6 +676,7 @@ export async function getProductViewCounts(slugs: string[]): Promise<Record<stri
     );
     return {};
   }
+  if (error && isSupabaseFetchFailure(error, "product view counts")) return {};
   if (error) throw new Error(`Could not load product view counts: ${error.message}`);
 
   return Object.fromEntries(data.map(({ slug, view_count }) => [slug, view_count]));

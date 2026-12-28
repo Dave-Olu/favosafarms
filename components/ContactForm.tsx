@@ -80,7 +80,7 @@ export default function ContactForm({
             : "Could not send your enquiry. Please try again.",
         );
         setNoticeType("error");
-        setFallbackUrl(`https://wa.me/2348073228022?text=${encodeURIComponent(text)}`);
+        setFallbackUrl(`https://wa.me/2347068163888?text=${encodeURIComponent(text)}`);
         return;
       }
 
@@ -95,7 +95,7 @@ export default function ContactForm({
     } catch {
       setNotice("Could not send your enquiry. Please try again or contact us on WhatsApp.");
       setNoticeType("error");
-      setFallbackUrl(`https://wa.me/2348073228022?text=${encodeURIComponent(text)}`);
+      setFallbackUrl(`https://wa.me/2347068163888?text=${encodeURIComponent(text)}`);
     } finally {
       setIsSubmitting(false);
     }

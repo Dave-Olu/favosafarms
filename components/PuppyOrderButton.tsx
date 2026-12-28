@@ -52,7 +52,7 @@ export default function PuppyOrderButton() {
       .join("\n");
 
     window.open(
-      `https://wa.me/2348073228022?text=${encodeURIComponent(message)}`,
+      `https://wa.me/2347068163888?text=${encodeURIComponent(message)}`,
       "_blank",
       "noopener,noreferrer",
     );

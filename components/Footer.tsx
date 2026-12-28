@@ -4,6 +4,7 @@ import {
   formatBusinessAddress,
   formatPhoneForLink,
   type BusinessSettings,
+  type CmsProduct,
 } from "../lib/cms";
 
 const quickLinks = [
@@ -15,19 +16,11 @@ const quickLinks = [
   { label: "Contact Us", href: "/contact" },
 ];
 
-const productLinks = [
-  { label: "Poultry", href: "/products/broilers" },
-  { label: "Catfish", href: "/products/catfish" },
-  { label: "Dogs", href: "/products/dogs" },
-  { label: "Hatchery", href: "/products", soon: true },
-  { label: "Quail", href: "/products/quail", soon: true },
-];
-
 const serviceLinks = [
-  { label: "Farm Setup", href: "/services" },
-  { label: "Consultancy", href: "/services" },
-  { label: "Training", href: "/services" },
-  { label: "Farm Audit", href: "/services" },
+  { label: "Farm Setup", href: "/services#farm-setup" },
+  { label: "Consultancy", href: "/services#consultancy" },
+  { label: "Training", href: "/services#training" },
+  { label: "Farm Audit", href: "/services#farm-audit" },
 ];
 
 type FooterIconName = "facebook" | "instagram" | "tiktok" | "phone" | "email" | "location";
@@ -80,8 +73,15 @@ function FooterIcon({ name }: { name: FooterIconName }) {
   );
 }
 
-export default function Footer({ business }: { business: BusinessSettings }) {
+export default function Footer({
+  business,
+  products,
+}: {
+  business: BusinessSettings;
+  products: CmsProduct[];
+}) {
   const formattedAddress = formatBusinessAddress(business);
+  const footerPhone = "+234 706 816 3888";
 
   return (
     <footer className="site-footer">
@@ -140,11 +140,21 @@ export default function Footer({ business }: { business: BusinessSettings }) {
 
           <div className="footer-col footer-products">
             <h2>Products</h2>
-            {productLinks.map((link) => (
-              <Link href={link.href} key={link.label} className={link.soon ? "footer-link-soon" : ""}>
-                {link.label}{link.soon && <span className="footer-soon-tag">Coming Soon</span>}
-              </Link>
-            ))}
+            {products
+              .filter(
+                (product) =>
+                  !["quail-eggs", "eggs", "pigs"].includes(product.slug),
+              )
+              .map((product) => (
+                <Link
+                  href={`/products/${product.slug}`}
+                  key={product.slug}
+                  className={product.is_coming_soon ? "footer-link-soon" : ""}
+                >
+                  {product.slug === "turkey" ? "Turkeys" : product.name}
+                  {product.is_coming_soon && <span className="footer-soon-tag">Coming Soon</span>}
+                </Link>
+              ))}
           </div>
 
           <div className="footer-col">
@@ -158,9 +168,9 @@ export default function Footer({ business }: { business: BusinessSettings }) {
 
           <div className="footer-col footer-contact">
             <h2>Contact</h2>
-            <a className="footer-contact-link" href={`tel:${formatPhoneForLink(business.phone_primary)}`}>
+            <a className="footer-contact-link" href={`tel:${formatPhoneForLink(footerPhone)}`}>
               <FooterIcon name="phone" />
-              <span>{business.phone_primary}</span>
+              <span>{footerPhone}</span>
             </a>
             {business.phone_secondary ? (
               <a className="footer-contact-link" href={`tel:${formatPhoneForLink(business.phone_secondary)}`}>

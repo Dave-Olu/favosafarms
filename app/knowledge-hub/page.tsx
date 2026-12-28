@@ -16,7 +16,7 @@ export default async function KnowledgeHubPage() {
   const articles = await getKnowledgeArticles();
 
   return (
-    <main id="top">
+    <main id="top" className="knowledge-hub-page">
       <PageBanner
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Knowledge Hub" }]}
         description="Useful ideas and practical reading for farmers, food businesses and families."

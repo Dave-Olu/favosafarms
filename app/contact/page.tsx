@@ -32,13 +32,13 @@ const contactCards = [
     icon: "whatsapp",
     title: "Chat on WhatsApp",
     lines: ["Quickest way to reach us.", "We respond fast!"],
-    action: { label: "CHAT NOW", href: "https://wa.me/2348073228022", external: true },
+    action: { label: "CHAT NOW", href: "https://wa.me/2347068163888", external: true },
   },
   {
     icon: "phone",
     title: "Call Us",
-    lines: ["+234 813 456 7890", "+234 813 456 7891"],
-    action: { label: "CALL NOW", href: "tel:+2348134567890", external: false },
+    lines: ["+234 706 816 3888", "+234 813 456 7891"],
+    action: { label: "CALL NOW", href: "tel:+2347068163888", external: false },
   },
   {
     icon: "email",

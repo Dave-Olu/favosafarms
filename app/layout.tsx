@@ -7,6 +7,7 @@ import {
   formatPhoneForLink,
   formatWhatsappNumber,
   getBusinessSettings,
+  getProducts,
 } from "../lib/cms";
 import "./globals.css";
 
@@ -35,7 +36,10 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const business = await getBusinessSettings();
+  const [business, { products }] = await Promise.all([
+    getBusinessSettings(),
+    getProducts(),
+  ]);
   const whatsappPhone = formatWhatsappNumber(business.whatsapp_phone);
 
   return (
@@ -71,7 +75,7 @@ export default async function RootLayout({
           }}
         />
         <SiteChrome
-          footer={<Footer business={business} />}
+          footer={<Footer business={business} products={products} />}
           mobileCta={<StickyMobileCTA whatsappPhone={whatsappPhone} />}
           navbar={<Navbar whatsappPhone={whatsappPhone} />}
         >

@@ -23,7 +23,7 @@ export default function ServiceCard({
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <article className="svc-card">
+    <article className="svc-card" id={slug}>
       <div className="svc-icon-circle">{icon}</div>
 
       <h2>{title}</h2>

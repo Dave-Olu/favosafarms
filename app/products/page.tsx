@@ -40,6 +40,13 @@ const productCardOffers = [
     id: "processed-chicken",
     productSlug: "broilers",
     displayName: "Processed Chicken",
+    unitPricePerKg: 7000,
+    quantityUnit: "bird",
+    weights: [
+      { label: "2–2.5 kg", minKg: 2, maxKg: 2.5 },
+      { label: "2.5–3 kg", minKg: 2.5, maxKg: 3 },
+      { label: "3–3.5 kg", minKg: 3, maxKg: 3.5 },
+    ],
   },
   {
     id: "live-catfish",

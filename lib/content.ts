@@ -87,7 +87,7 @@ export const products: Product[] = [
   // ── 2. Layers ─────────────────────────────────────────────────────────────
   {
     slug: "layers",
-    name: "Layer Chickens",
+    name: "Layers",
     tagline: "Healthy, productive birds managed with care.",
     summary: "Our layer production focuses on healthy, productive birds managed under proper feeding, housing, and husbandry systems.",
     description: "Our layer production focuses on healthy, productive birds managed under proper feeding, housing, and husbandry systems. We aim to maintain consistent egg production while prioritising bird welfare and farm efficiency.",
