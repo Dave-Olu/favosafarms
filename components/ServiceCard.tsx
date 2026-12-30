@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type ServiceCardProps = {
   slug: string;
@@ -21,6 +21,17 @@ export default function ServiceCard({
   icon,
 }: ServiceCardProps) {
   const [expanded, setExpanded] = useState(false);
+  
+useEffect(() => {
+  const syncExpandedToHash = () => {
+    setExpanded(window.location.hash === `#${slug}`);
+  };
+
+  syncExpandedToHash();
+  window.addEventListener("hashchange", syncExpandedToHash);
+
+  return () => window.removeEventListener("hashchange", syncExpandedToHash);
+}, [slug]);
 
   return (
     <article className="svc-card" id={slug}>

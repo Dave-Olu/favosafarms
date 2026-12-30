@@ -205,11 +205,11 @@ export default function Footer({
           
           <div className="footer-col">
             <h2>Services</h2>
-            {serviceLinks.map((link) => (
-              <Link href={link.href} key={link.label}>
-                {link.label}
-              </Link>
-            ))}
+           {serviceLinks.map((link) => (
+          <a href={link.href} key={link.label}>
+          {link.label}
+          </a>
+      ))}
           </div>
 
           <div className="footer-col footer-contact">

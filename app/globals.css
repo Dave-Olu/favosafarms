@@ -10304,3 +10304,23 @@ main:not([class*="cms-"]) :is(.page-banner-content, .about-hero-inner) {
     padding-bottom: 24px;
   }
 }
+.products-page .plist-intro,
+.products-page .plist-availability-note,
+.products-page .plist-standard p {
+  text-align: center;
+  max-width: 70%;
+  margin-inline: auto;
+}
+main:not(.cms-root) .svc-card .svc-card-desc {
+  text-align: justify;
+}
+
+main:not(.cms-root) .svc-process-card p {
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  main:not(.cms-root) .svc-card .svc-detail-list li {
+    text-align: left;
+  }
+}
