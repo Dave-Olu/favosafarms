@@ -12,10 +12,8 @@ export default function ContactForm({
   const [submissionType, setSubmissionType] = useState<"inquiry" | "feedback">("inquiry");
   const [notice, setNotice] = useState("");
   const [noticeType, setNoticeType] = useState<"error" | "success" | "">("");
-  const [fallbackUrl, setFallbackUrl] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const formData = new FormData(form);
@@ -24,7 +22,6 @@ export default function ContactForm({
     const email = String(formData.get("email") ?? "").trim();
     const service = String(formData.get("service") ?? "").trim();
     const message = String(formData.get("message") ?? "").trim();
-    const allowPublication = formData.get("allow_publication") === "on";
 
     if (!name || !phone || !message || (consultation && !service)) {
       setNotice(
@@ -36,69 +33,33 @@ export default function ContactForm({
       return;
     }
 
+    const messageType = consultation
+      ? `Consultation: ${service}`
+      : submissionType === "feedback"
+        ? "Feedback"
+        : "Enquiry";
+
     const text = [
       "Hi Favosa Farms,",
       "",
       `Name: ${name}`,
       `Phone: ${phone}`,
       email ? `Email: ${email}` : "",
-      `${consultation ? "Consultation" : submissionType === "feedback" ? "Feedback" : "Enquiry"}: ${consultation ? service : ""}`,
+      messageType,
       "",
       message,
     ]
       .filter(Boolean)
       .join("\n");
 
-    setIsSubmitting(true);
-    setFallbackUrl("");
+    const whatsappUrl =
+      `https://wa.me/2348073228022?text=${encodeURIComponent(text)}`;
 
-    try {
-      const response = await fetch(consultation ? "/api/bookings" : "/api/contact", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          phone,
-          email,
-          subject: consultation ? service : submissionType === "feedback" ? "Customer feedback" : "General inquiry",
-          service: consultation ? service : undefined,
-          message,
-          submissionType: consultation ? "inquiry" : submissionType,
-          allowPublication: !consultation && submissionType === "feedback" && allowPublication,
-        }),
-      });
-      const result: unknown = await response.json();
-      const responseData =
-        typeof result === "object" && result !== null
-          ? (result as Record<string, unknown>)
-          : {};
-
-      if (!response.ok) {
-        setNotice(
-          typeof responseData.error === "string"
-            ? responseData.error
-            : "Could not send your enquiry. Please try again.",
-        );
-        setNoticeType("error");
-        setFallbackUrl(`https://wa.me/2347068163888?text=${encodeURIComponent(text)}`);
-        return;
-      }
-
-      setNotice(
-        typeof responseData.message === "string"
-          ? responseData.message
-          : "Your enquiry has been received.",
-      );
-      setNoticeType("success");
-      form.reset();
-      setSubmissionType("inquiry");
-    } catch {
-      setNotice("Could not send your enquiry. Please try again or contact us on WhatsApp.");
-      setNoticeType("error");
-      setFallbackUrl(`https://wa.me/2347068163888?text=${encodeURIComponent(text)}`);
-    } finally {
-      setIsSubmitting(false);
-    }
+    window.open(whatsappUrl, "_blank", "noopener,noreferrer");
+    form.reset();
+    setSubmissionType("inquiry");
+    setNotice("Opening WhatsApp with your message...");
+    setNoticeType("success");
   }
 
   return (
@@ -189,23 +150,13 @@ export default function ContactForm({
           rows={5}
         />
       </div>
-      <button className="btn-solid form-submit" disabled={isSubmitting} type="submit">
-        {isSubmitting
-          ? "Sending…"
-          : consultation
-            ? "Request a consultation"
-            : "Send message"}
+      <button className="btn-solid form-submit" type="submit">
+        {consultation
+          ? "Request a consultation"
+          : "Send message"}
       </button>
       <p aria-live="polite" className={`form-notice ${noticeType}`}>
         {notice}
-        {fallbackUrl ? (
-          <>
-            {" "}
-            <a href={fallbackUrl} rel="noopener noreferrer" target="_blank">
-              Send via WhatsApp instead.
-            </a>
-          </>
-        ) : null}
       </p>
     </form>
   );

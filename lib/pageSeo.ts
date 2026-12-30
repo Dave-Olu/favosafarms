@@ -58,7 +58,7 @@ export const DEFAULT_STATIC_SEO_PAGES: StaticSeoPage[] = [
     slug: "products",
     seo_title: "Nourishing Lives, Naturally | Favosa Farms",
     meta_description:
-      "Explore Favosa Farms broilers, turkey, catfish, layers, fresh eggs, dogs, pigs and quail. Contact us to confirm availability.",
+      "Explore Favosa Farms broilers, turkey, catfish, layers, fresh eggs, dogs, pigs and quails. Contact us to confirm availability.",
     og_title: "Nourishing Lives, Naturally",
     og_description:
       "Farm products raised with care and a commitment to quality, responsible farming and healthy living.",

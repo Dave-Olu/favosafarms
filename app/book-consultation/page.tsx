@@ -38,8 +38,8 @@ export default function ConsultationPage() {
             </ul>
             <p>
               Have a quick question? Call{" "}
-              <a href="tel:+2347068163888">+234 706 816 3888</a> or{" "}
-              <a href="https://wa.me/2347068163888">message us on WhatsApp</a>.
+              <a href="tel:+2347068163888">07068163888</a> or{" "}
+              <a href="https://wa.me/2348073228022">message us on WhatsApp</a>.
             </p>
           </div>
           <div className="contact-form-panel">

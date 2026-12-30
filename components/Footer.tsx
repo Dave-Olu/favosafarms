@@ -25,6 +25,14 @@ const serviceLinks = [
 
 type FooterIconName = "facebook" | "instagram" | "tiktok" | "phone" | "email" | "location";
 
+function isUnavailable(product: CmsProduct) {
+  return (
+    ["layers", "quail", "pigs"].includes(product.slug) ||
+    product.is_coming_soon ||
+    /coming soon|unavailable|not available/i.test(product.availability)
+  );
+}
+
 function FooterIcon({ name }: { name: FooterIconName }) {
   const icons = {
     facebook: (
@@ -81,7 +89,8 @@ export default function Footer({
   products: CmsProduct[];
 }) {
   const formattedAddress = formatBusinessAddress(business);
-  const footerPhone = "+234 706 816 3888";
+  const footerPrimary = "07068163888";
+  const footerSecondary = "08073228022";
 
   return (
     <footer className="site-footer">
@@ -138,25 +147,62 @@ export default function Footer({
             ))}
           </div>
 
-          <div className="footer-col footer-products">
+                    <div className="footer-col footer-products">
             <h2>Products</h2>
-            {products
-              .filter(
-                (product) =>
-                  !["quail-eggs", "eggs", "pigs"].includes(product.slug),
-              )
-              .map((product) => (
-                <Link
-                  href={`/products/${product.slug}`}
-                  key={product.slug}
-                  className={product.is_coming_soon ? "footer-link-soon" : ""}
-                >
-                  {product.slug === "turkey" ? "Turkeys" : product.name}
-                  {product.is_coming_soon && <span className="footer-soon-tag">Coming Soon</span>}
-                </Link>
-              ))}
-          </div>
 
+            {(() => {
+              const footerProducts = products.filter(
+                (product) =>
+                  !["quail-eggs", "eggs"].includes(product.slug),
+              );
+
+              const leftColumn = footerProducts.slice(0, 4);
+              const rightColumn = footerProducts.slice(4);
+
+              return (
+                <div className="footer-products-columns">
+                  {[leftColumn, rightColumn].map((column, columnIndex) => (
+                    <div
+                      className="footer-products-column"
+                      key={`footer-products-column-${columnIndex}`}
+                    >
+                      {column.map((product) => {
+                        const unavailable = isUnavailable(product);
+                        const label =
+                          product.slug === "turkey"
+                            ? "Turkeys"
+                            : product.name;
+
+                        return unavailable ? (
+                          <span
+                            aria-disabled="true"
+                            className="footer-product-unavailable"
+                            key={product.slug}
+                          >
+                            {label}
+                            {product.is_coming_soon && (
+                              <span className="footer-soon-tag">
+                                Coming Soon
+                              </span>
+                            )}
+                          </span>
+                        ) : (
+                          <Link
+                            className="footer-product-link"
+                            href={`/products/${product.slug}`}
+                            key={product.slug}
+                          >
+                            {label}
+                          </Link>
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
+              );
+            })()}
+          </div>
+          
           <div className="footer-col">
             <h2>Services</h2>
             {serviceLinks.map((link) => (
@@ -168,16 +214,14 @@ export default function Footer({
 
           <div className="footer-col footer-contact">
             <h2>Contact</h2>
-            <a className="footer-contact-link" href={`tel:${formatPhoneForLink(footerPhone)}`}>
+            <a className="footer-contact-link" href="tel:+2347068163888">
               <FooterIcon name="phone" />
-              <span>{footerPhone}</span>
+              <span>{footerPrimary}</span>
             </a>
-            {business.phone_secondary ? (
-              <a className="footer-contact-link" href={`tel:${formatPhoneForLink(business.phone_secondary)}`}>
-                <FooterIcon name="phone" />
-                <span>{business.phone_secondary}</span>
-              </a>
-            ) : null}
+            <a className="footer-contact-link" href="tel:+2348073228022">
+              <FooterIcon name="phone" />
+              <span>{footerSecondary}</span>
+            </a>
             <a className="footer-contact-link" href={`mailto:${business.email}`}>
               <FooterIcon name="email" />
               <span>{business.email}</span>

@@ -165,9 +165,9 @@ export type SitePageContent = {
 };
 
 export const defaultSettings: BusinessSettings = {
-  phone_primary: "+234 706 816 3888",
-  phone_secondary: "+234 813 456 7891",
-  whatsapp_phone: "2347068163888",
+  phone_primary: "07068163888",
+  phone_secondary: "08073228022",
+  whatsapp_phone: "2348073228022",
   email: "info@favosafarms.com",
   street_address: farmAddress.streetAddress,
   address_locality: farmAddress.addressLocality,
@@ -196,10 +196,10 @@ export const defaultAboutContent: AboutContent = {
   hero_cta_label: "Our story",
   intro_paragraphs: [
     "We believe food should be produced with conscience, livestock should be raised with care, and farming should be conducted with integrity. In a world where food production is increasingly driven by speed and volume, we choose to stand for something greater: doing things the right way, even when the right way demands more.",
-    "Favosa Farms is built on the conviction that healthy living begins at the source. Through responsible poultry production, fish farming, animal husbandry, and professional agricultural services, we are committed to delivering value that extends beyond the farm gate.",
-    "Our philosophy is simple but uncompromising: People matter. Food matters. How we produce it matters.",
-    "We are building more than a farm. We are building a trusted agricultural brand, one that consumers can believe in, farmers can learn from, and future generations can be proud of.",
-    "Favosa Farms is our commitment to a better way of farming and a better way of nourishing lives.",
+    "Favosa Farms is built on the conviction that healthy living begins at the source. Through responsible poultry production, fish farming, animal husbandry, and professional agricultural services, we are committed to delivering value that extends beyond the farm gate. Our philosophy is simple but uncompromising: People matter. Food matters. How we produce it matters.",
+    "",
+    "We are building more than a farm. We are building a trusted agricultural brand, one that consumers can believe in, farmers can learn from, and future generations can be proud of. Favosa Farms is our commitment to a better way of farming and a better way of nourishing lives.",
+    "",
   ],
   story_label: "Our story",
   story_title: "A Vision Born from a Different Way of Thinking",

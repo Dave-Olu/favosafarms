@@ -12,7 +12,7 @@ type SortableProduct = {
   viewCount: number;
   unitPrice?: number;
   unitPricePerKg?: number;
-  quantityUnit?: "bird" | "puppy";
+  quantityUnit?: "bird" | "puppy" | "item";
   weights?: readonly { label: string; minKg?: number; maxKg?: number }[];
   priceOptions?: readonly { label: string; unitPrice: number }[];
   image?: string;
@@ -57,7 +57,12 @@ function ProductOfferCard({
   const selectedWeight = weights?.[selectedWeightIndex];
   const selectedPrice = priceOptions?.[selectedPriceIndex];
   const pricePerUnit = selectedPrice?.unitPrice ?? unitPrice;
-  const totalPrice = pricePerUnit === undefined ? undefined : pricePerUnit * quantity;
+  const totalPrice =
+    unitPricePerKg !== undefined && weights === undefined
+      ? unitPricePerKg * quantity
+      : pricePerUnit === undefined
+        ? undefined
+        : pricePerUnit * quantity;
   const perBirdRange =
     unitPricePerKg !== undefined &&
     selectedWeight?.minKg !== undefined &&
@@ -184,15 +189,17 @@ function ProductOfferCard({
           </div>
         </div>
         <p className="plist-offer-total" aria-live="polite">
-          {calculatedTotal === undefined ? (
-            <>
-              Price: <strong>Available on enquiry</strong>
-            </>
-          ) : (
+          {calculatedTotal !== undefined ? (
             <>
               Total price for {quantityLabel}: <strong>{calculatedTotal}</strong>
             </>
-          )}
+          ) : unitPricePerKg === undefined &&
+            unitPrice === undefined &&
+            priceOptions === undefined ? (
+            <>
+              Price: <strong>Available on enquiry</strong>
+            </>
+          ) : null}
         </p>
         <div className="plist-card-actions">
           <a
@@ -223,9 +230,6 @@ function ProductOfferCard({
             </svg>
             {orderButtonLabel}
           </a>
-          <Link href={`/products/${product.slug}`} className="plist-btn-details">
-            {detailsButtonLabel}
-          </Link>
         </div>
       </div>
     </article>

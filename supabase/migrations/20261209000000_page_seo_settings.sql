@@ -98,7 +98,7 @@ set summary = 'We produce fresh, quality catfish through managed aquaculture pra
 where slug = 'catfish';
 
 update public.products
-set name = 'Layer Chickens',
+set name = 'Layers',
     summary = 'Our layer production focuses on healthy, productive birds managed under proper feeding, housing, and husbandry systems. We aim to maintain consistent egg production while prioritising bird welfare and farm efficiency.',
     description = 'Our layer production focuses on healthy, productive birds managed under proper feeding, housing, and husbandry systems. We aim to maintain consistent egg production while prioritising bird welfare and farm efficiency.',
     is_coming_soon = false,
@@ -120,7 +120,7 @@ set summary = 'Favosa Farms offers carefully raised dogs for companionship, secu
 where slug = 'dogs';
 
 update public.products
-set name = 'Quail and Quail Eggs',
+set name = 'Quails',
     summary = 'Our quail production offers an alternative source of nutritious poultry meat and eggs. Quail eggs are small but nutrient-dense, containing protein, vitamins, and minerals that contribute to a balanced diet.',
     description = E'Our quail production offers an alternative source of nutritious poultry meat and eggs. Quail eggs are small but nutrient-dense, containing protein, vitamins, and minerals that contribute to a balanced diet.\n\nNutritional value: Quail eggs contain protein and nutrients such as vitamin B12, iron, and riboflavin. They can support normal nutrition as part of a balanced diet.',
     is_coming_soon = false,

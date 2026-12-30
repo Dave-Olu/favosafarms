@@ -169,7 +169,7 @@ insert into public.business_settings (
   street_address, address_locality, postal_code, address_region,
   address_country, weekday_hours, saturday_hours, sunday_hours
 ) values (
-  true, '+234 813 456 7890', '+234 813 456 7891', '2348073228022',
+  true, '07068163888', '08073228022', '2348073228022',
   'info@favosafarms.com', '15 FINAPS Extension, off Alameiyeseigha Road',
   'Okutuktu', '569101', 'Bayelsa', 'NG', '8:00 am – 6:00 pm',
   '8:00 am – 6:00 pm', 'Closed'

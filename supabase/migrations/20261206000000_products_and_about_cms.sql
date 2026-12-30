@@ -415,7 +415,7 @@ insert into public.products (
 ),
 (
   'quail',
-  'Quail',
+  'Quails',
   'Coming soon — register your interest today.',
   'A future product line currently in development.',
   'Quail products are planned for a future phase. Get in touch to register interest and receive an update when availability is confirmed.',

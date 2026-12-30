@@ -90,10 +90,16 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     getBusinessSettings(),
   ]);
 
-  if (!product) notFound();
-
-  const isSoon =
-    product.is_coming_soon || product.availability.toLowerCase().includes("coming soon");
+    if (
+    !product ||
+    product.is_coming_soon ||
+    /coming soon|unavailable|not available/i.test(product.availability)
+  ) {
+    notFound();
+  }
+    const isSoon =
+    product.is_coming_soon ||
+    /coming soon|unavailable|not available/i.test(product.availability);
   const whatsappPhone = formatWhatsappNumber(business.whatsapp_phone);
   const telHref = `tel:${formatPhoneForLink(business.phone_primary)}`;
   const waText = encodeURIComponent(`Hello Favosa Farms, I would like to enquire about ${product.name}.`);

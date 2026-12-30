@@ -22,11 +22,12 @@ const links: NavLink[] = [
         href: "/products/broilers",
         items: [
           { label: "Broilers", href: "/products/broilers" },
-          { label: "Layers", href: "/products/layers" },
-          { label: "Quails", href: "/products/quail" },
+          { label: "Layers", href: "/products/layers", soon: true },
+          { label: "Quails", href: "/products/quail", soon: true },
           { label: "Turkeys", href: "/products/turkey" },
         ],
       },
+      { label: "Pigs", href: "/products/pigs", soon: true },
       { label: "Catfish", href: "/products/catfish" },
       { label: "Dogs", href: "/products/dogs" },
     ],
@@ -79,6 +80,20 @@ function DropdownItem({
   active?: boolean;
   onClick?: () => void;
 }) {
+  if (item.soon) {
+    return (
+      <li>
+        <span
+          aria-disabled="true"
+          className="nav-menu-link nav-menu-link--soon"
+        >
+          {item.label}
+          <span className="nav-badge">Soon</span>
+        </span>
+      </li>
+    );
+  }
+
   return (
     <li>
       <Link

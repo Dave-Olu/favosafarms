@@ -49,6 +49,30 @@ const productCardOffers = [
     ],
   },
   {
+    id: "chicken-wings",
+    productSlug: "broilers",
+    displayName: "Chicken Wings",
+    unitPricePerKg: 7500,
+    quantityUnit: "item",
+    image: "/Images/chicken-wings.png",
+  },
+  {
+    id: "chicken-breast",
+    productSlug: "broilers",
+    displayName: "Chicken Breast",
+    unitPricePerKg: 8000,
+    quantityUnit: "item",
+    image: "/Images/chicken-breast.png",
+  },
+  {
+    id: "chicken-laps",
+    productSlug: "broilers",
+    displayName: "Chicken Laps",
+    unitPricePerKg: 8000,
+    quantityUnit: "item",
+    image: "/Images/chicken-laps.png",
+  },
+  {
     id: "live-catfish",
     productSlug: "catfish",
     displayName: "Live Catfish",
@@ -99,10 +123,15 @@ export default async function ProductsPage() {
   ]);
 
   const whatsappPhone = formatWhatsappNumber(business.whatsapp_phone);
-  const phoneHref = `tel:${formatPhoneForLink(business.phone_primary)}`;
-  const available = activeProductSlugs
+  const phoneHref = "tel:+2347068163888";
+   const available = activeProductSlugs
     .map((slug) => products.find((product) => product.slug === slug))
-    .filter((product): product is (typeof products)[number] => Boolean(product));
+    .filter(
+       (product): product is (typeof products)[number] =>
+         product !== undefined &&
+        !product.is_coming_soon &&
+        !/coming soon|unavailable|not available/i.test(product.availability),
+    );
   const coming = products.filter(
     (product) => !activeProductSlugs.includes(product.slug as (typeof activeProductSlugs)[number]),
   );
@@ -114,9 +143,12 @@ export default async function ProductsPage() {
       ? [{ ...offer, product, viewCount: productViewCounts[product.slug] ?? 0 }]
       : [];
   });
-  const showcaseProducts = showcaseProductSlugs
+    const showcaseProducts = showcaseProductSlugs
     .map((slug) => products.find((product) => product.slug === slug))
-    .filter((product): product is (typeof products)[number] => Boolean(product));
+    .filter(
+      (product): product is (typeof products)[number] =>
+        product !== undefined,
+    );
   const broilerProduct = products.find((product) => product.slug === "broilers");
   const whyChooseItems =
     broilerProduct?.why_choose.length

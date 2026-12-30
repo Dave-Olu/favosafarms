@@ -186,7 +186,7 @@ export default function OrderNowButton({
                   <option disabled value="">Choose a product or service</option>
                   <optgroup label="Poultry">
                     <option value="Broiler">Broiler</option>
-                    <option value="Layer">Layer</option>
+                    <option value="Layer">Layers</option>
                     <option value="Eggs">Eggs</option>
                     <option value="Turkey">Turkey</option>
                   </optgroup>

@@ -254,7 +254,7 @@ export default function OrderForm({ onSuccess }: { onSuccess?: () => void }) {
     const waText = encodeURIComponent(
       `Hi Favosa Farms,\n\nName: ${name.trim()}\nPhone: ${phone.trim()}${email.trim() ? `\nEmail: ${email.trim()}` : ""}\n\n${fullMessage}`
     );
-    const waFallback = `https://wa.me/2347068163888?text=${waText}`;
+    const waFallback = `https://wa.me/2348073228022?text=${waText}`;
 
     setIsSubmitting(true);
     setFallbackUrl("");

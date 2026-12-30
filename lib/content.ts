@@ -171,7 +171,7 @@ export const products: Product[] = [
   // ── 6. Quail ──────────────────────────────────────────────────────────────
   {
     slug: "quail",
-    name: "Quail",
+    name: "Quails",
     tagline: "Nutritious quail meat, raised with care.",
     summary: "Our quail production offers an alternative source of nutritious poultry meat. Quail are small but efficient birds that provide quality protein as part of a balanced diet.",
     description: "Our quail production offers an alternative source of nutritious poultry meat. Quail are small but efficient birds that provide quality protein as part of a balanced diet.",
