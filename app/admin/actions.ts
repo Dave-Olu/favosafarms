@@ -7,6 +7,7 @@ import { createSupabaseActionClient } from "../../lib/supabase/server";
 import type { Json } from "../../lib/supabase/database.types";
 import { DEFAULT_STATIC_SEO_PAGES } from "../../lib/pageSeo";
 import { defaultSitePageContent, type SitePageSlug } from "../../lib/sitePageContent";
+import { PRODUCT_OFFERS } from "../../lib/productOffers";
 
 export type CmsActionState = {
   message: string;
@@ -403,6 +404,61 @@ export async function updateProduct(
 
   revalidatePublicPages(payload.slug);
   return { message: `Product "${payload.name}" updated.`, success: true };
+}
+
+export async function saveProductOfferInventory(
+  _previousState: CmsActionState,
+  formData: FormData,
+): Promise<CmsActionState> {
+  const offerId = readText(formData, "offer_id", 80);
+  const offer = PRODUCT_OFFERS.find((item) => item.id === offerId);
+  if (!offer) {
+    return { ...initialError, message: "Choose a valid product offer." };
+  }
+
+  const rawQuantity = formData.get("stock_quantity");
+  if (typeof rawQuantity !== "string") {
+    return { ...initialError, message: "Enter a valid stock quantity." };
+  }
+
+  const normalizedQuantity = rawQuantity.trim();
+  const stockQuantity = normalizedQuantity === "" ? null : Number(normalizedQuantity);
+  if (
+    stockQuantity !== null &&
+    (!Number.isFinite(stockQuantity) ||
+      stockQuantity < 0 ||
+      (offer.stockUnit !== "kg" && !Number.isInteger(stockQuantity)) ||
+      (normalizedQuantity.split(".")[1]?.length ?? 0) > 2)
+  ) {
+    return {
+      ...initialError,
+      message: `Enter a non-negative${offer.stockUnit === "kg" ? " quantity with at most 2 decimal places" : " whole number"} for ${offer.displayName}.`,
+    };
+  }
+
+  const supabase = await getAdminClient();
+  const { error } = await supabase.from("product_offer_inventory").upsert(
+    {
+      offer_id: offer.id,
+      product_slug: offer.productSlug,
+      stock_quantity: stockQuantity,
+    },
+    { onConflict: "offer_id" },
+  );
+
+  if (error) {
+    if (error.code === "42P01" || error.code === "PGRST205") {
+      return {
+        ...initialError,
+        message:
+          "Stock tracking is not set up. Run supabase/migrations/20261231000000_product_offer_inventory.sql first.",
+      };
+    }
+    return { ...initialError, message: `Could not save stock quantity: ${error.message}` };
+  }
+
+  revalidatePublicPages();
+  return { message: `Stock for ${offer.displayName} updated.`, success: true };
 }
 
 export async function deleteProduct(

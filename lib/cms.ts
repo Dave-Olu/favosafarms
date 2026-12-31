@@ -87,6 +87,8 @@ export type CmsProduct = {
   display_order: number;
 };
 
+export type ProductOfferInventory = Record<string, number | null>;
+
 export type KnowledgeArticle = Omit<Article, "paragraphs"> & {
   body: string;
   image: string;
@@ -660,6 +662,43 @@ export async function getProducts(): Promise<{ products: CmsProduct[]; tableRead
   }));
 
   return { products: mapped, tableReady: true };
+}
+
+export async function getProductOfferInventory(
+  offerIds: string[],
+): Promise<{ stockByOfferId: ProductOfferInventory; tableReady: boolean }> {
+  if (!isSupabaseConfigured()) {
+    return { stockByOfferId: {}, tableReady: false };
+  }
+  if (offerIds.length === 0) {
+    return { stockByOfferId: {}, tableReady: true };
+  }
+
+  const { data, error } = await createSupabasePublicClient()
+    .from("product_offer_inventory")
+    .select("offer_id, stock_quantity")
+    .in("offer_id", offerIds);
+
+  if (error) {
+    if (isMissingRelationError(error)) {
+      console.warn(
+        "Product offer stock tracking is unavailable. Apply the product offer inventory migration.",
+        error,
+      );
+      return { stockByOfferId: {}, tableReady: false };
+    }
+    if (isSupabaseFetchFailure(error, "product offer inventory")) {
+      return { stockByOfferId: {}, tableReady: false };
+    }
+    throw new Error(`Could not load product offer inventory: ${error.message}`);
+  }
+
+  return {
+    stockByOfferId: Object.fromEntries(
+      (data ?? []).map((row) => [row.offer_id, row.stock_quantity]),
+    ),
+    tableReady: true,
+  };
 }
 
 export async function getProductViewCounts(slugs: string[]): Promise<Record<string, number>> {

@@ -8,6 +8,7 @@ import type {
   BusinessSettings,
   CmsProduct,
   Faq,
+  ProductOfferInventory,
   SitePageContent,
 } from "../../lib/cms";
 import type { KnowledgeArticle } from "../../lib/cms";
@@ -1272,6 +1273,8 @@ export default function CmsDashboard({
   metrics,
   products,
   productsTableReady,
+  productOfferInventory,
+  productOfferInventoryTableReady,
   settings,
 }: {
   aboutContent: AboutContent;
@@ -1289,6 +1292,8 @@ export default function CmsDashboard({
   metrics: AboutMetric[];
   products: CmsProduct[];
   productsTableReady: boolean;
+  productOfferInventory: ProductOfferInventory;
+  productOfferInventoryTableReady: boolean;
   settings: BusinessSettings;
 }) {
   const [activeTab, setActiveTab] = useState<AdminTab>("overview");
@@ -1462,7 +1467,12 @@ export default function CmsDashboard({
         )}
 
         {activeTab === "products" && (
-          <ProductsManager products={products} tableReady={productsTableReady} />
+          <ProductsManager
+            products={products}
+            tableReady={productsTableReady}
+            productOfferInventory={productOfferInventory}
+            productOfferInventoryTableReady={productOfferInventoryTableReady}
+          />
         )}
 
         {activeTab === "about" && (

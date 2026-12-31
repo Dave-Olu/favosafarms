@@ -5,10 +5,12 @@ import {
   getAdminKnowledgeArticles,
   getAllSitePageContent,
   getBusinessSettings,
+  getProductOfferInventory,
   getProducts,
   getPublicFaqs,
   getStaticSeoPages,
 } from "../../lib/cms";
+import { PRODUCT_OFFERS } from "../../lib/productOffers";
 import { isSupabaseConfigured } from "../../lib/supabase/env";
 import { requireCmsAdmin } from "./auth";
 import BackNavButton from "./BackNavButton";
@@ -46,6 +48,7 @@ export default async function AdminPage() {
     faqs,
     metrics,
     productData,
+    productOfferInventoryData,
     aboutData,
     pageContentData,
     staticSeoData,
@@ -57,6 +60,7 @@ export default async function AdminPage() {
     getPublicFaqs(),
     getAboutMetrics(),
     getProducts(),
+    getProductOfferInventory(PRODUCT_OFFERS.map((offer) => offer.id)),
     getAboutContent(),
     getAllSitePageContent(),
     getStaticSeoPages(),
@@ -120,6 +124,8 @@ export default async function AdminPage() {
         metrics={metrics}
         products={productData.products}
         productsTableReady={productData.tableReady}
+        productOfferInventory={productOfferInventoryData.stockByOfferId}
+        productOfferInventoryTableReady={productOfferInventoryData.tableReady}
         settings={settings}
       />
     </main>

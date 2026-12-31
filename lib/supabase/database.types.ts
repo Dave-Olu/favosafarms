@@ -322,6 +322,20 @@ export type Database = {
           updated_at?: string;
         }
       >;
+      product_offer_inventory: Table<
+        {
+          offer_id: string;
+          product_slug: string;
+          stock_quantity: number | null;
+          updated_at: string;
+        },
+        {
+          offer_id: string;
+          product_slug: string;
+          stock_quantity?: number | null;
+          updated_at?: string;
+        }
+      >;
       site_page_content: Table<
         {
           slug: string;

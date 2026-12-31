@@ -2,20 +2,18 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type FormEvent } from "react";
 import type { CmsProduct } from "../lib/cms";
+import {
+  PRODUCT_CATEGORIES,
+  type ProductCategoryId,
+  type ProductOfferDefinition,
+} from "../lib/productOffers";
 
-type SortableProduct = {
-  id: string;
+type SortableProduct = ProductOfferDefinition & {
   product: CmsProduct;
-  displayName: string;
   viewCount: number;
-  unitPrice?: number;
-  unitPricePerKg?: number;
-  quantityUnit?: "bird" | "puppy" | "item";
-  weights?: readonly { label: string; minKg?: number; maxKg?: number }[];
-  priceOptions?: readonly { label: string; unitPrice: number }[];
-  image?: string;
+  stockQuantity: number | null;
 };
 
 type ProductSortGridProps = {
@@ -27,6 +25,10 @@ type ProductSortGridProps = {
 
 function formatNaira(amount: number) {
   return `₦${amount.toLocaleString("en-NG")}`;
+}
+
+function formatStockQuantity(quantity: number) {
+  return new Intl.NumberFormat("en-NG", { maximumFractionDigits: 2 }).format(quantity);
 }
 
 function ProductOfferCard({
@@ -50,6 +52,8 @@ function ProductOfferCard({
     weights,
     priceOptions,
     image,
+    stockQuantity,
+    stockUnit,
   } = item;
   const [quantity, setQuantity] = useState(1);
   const [selectedWeightIndex, setSelectedWeightIndex] = useState(0);
@@ -124,6 +128,11 @@ function ProductOfferCard({
       </div>
       <div className="plist-card-body">
         <h2>{displayName}</h2>
+        <p className="plist-stock-status">
+          {stockQuantity === null
+            ? "Check availability"
+            : `${formatStockQuantity(stockQuantity)} ${stockUnit} in stock`}
+        </p>
         {unitPricePerKg !== undefined && (
           <p className="plist-offer-price">{formatNaira(unitPricePerKg)} per kg</p>
         )}
@@ -243,9 +252,40 @@ export default function ProductSortGrid({
   detailsButtonLabel,
 }: ProductSortGridProps) {
   const [sortMode, setSortMode] = useState<"products" | "popular">("products");
+  const [selectedCategory, setSelectedCategory] = useState<ProductCategoryId | "all">("all");
+  const [searchText, setSearchText] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState("");
+  const matchingProducts = useMemo(() => {
+    const query = appliedSearch.toLocaleLowerCase();
+    if (!query) return products;
+
+    return products.filter((item) => {
+      const categoryLabel =
+        PRODUCT_CATEGORIES.find((category) => category.id === item.category)?.label ?? "";
+      return [item.displayName, item.product.name, item.product.summary, categoryLabel]
+        .join(" ")
+        .toLocaleLowerCase()
+        .includes(query);
+    });
+  }, [appliedSearch, products]);
+  const categoryCounts = useMemo(
+    () =>
+      PRODUCT_CATEGORIES.map((category) => ({
+        ...category,
+        count: matchingProducts.filter((item) => item.category === category.id).length,
+      })),
+    [matchingProducts],
+  );
+  const filteredProducts = useMemo(
+    () =>
+      selectedCategory === "all"
+        ? matchingProducts
+        : matchingProducts.filter((item) => item.category === selectedCategory),
+    [matchingProducts, selectedCategory],
+  );
   const sortedProducts = useMemo(
     () =>
-      [...products].sort((a, b) => {
+      [...filteredProducts].sort((a, b) => {
         if (sortMode === "popular") {
           return (
             b.viewCount - a.viewCount ||
@@ -259,43 +299,127 @@ export default function ProductSortGrid({
           a.product.display_order - b.product.display_order
         );
       }),
-    [products, sortMode],
+    [filteredProducts, sortMode],
   );
 
+  function resetSearch() {
+    setSearchText("");
+    setAppliedSearch("");
+    setSelectedCategory("all");
+    setSortMode("products");
+  }
+
+  function applySearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const query = searchText.trim();
+    if (!query) {
+      resetSearch();
+      return;
+    }
+
+    setAppliedSearch(query);
+    setSelectedCategory("all");
+  }
+
   return (
-    <>
-      <div className="plist-sort-toolbar">
-        <div className="plist-sort-controls" role="group" aria-label="Sort products">
-          <span className="plist-sort-label">Sort by</span>
-          <button
-            type="button"
-            className="plist-sort-button"
-            aria-pressed={sortMode === "products"}
-            onClick={() => setSortMode("products")}
-          >
-            Products A–Z
-          </button>
-          <button
-            type="button"
-            className="plist-sort-button"
-            aria-pressed={sortMode === "popular"}
-            onClick={() => setSortMode("popular")}
-          >
-            Popular
-          </button>
-        </div>
-      </div>
-      <div className="plist-grid">
-        {sortedProducts.map((item) => (
-          <ProductOfferCard
-            key={item.id}
-            item={item}
-            whatsappPhone={whatsappPhone}
-            orderButtonLabel={orderButtonLabel}
-            detailsButtonLabel={detailsButtonLabel}
+    <div className="plist-browser">
+      <aside aria-label="Product search and categories" className="plist-sidebar">
+        <form className="plist-search-form" onSubmit={applySearch} role="search">
+          <input
+            aria-label="Search products"
+            id="plist-search"
+            onChange={(event) => {
+              const value = event.target.value;
+              if (!value.trim()) {
+                resetSearch();
+              } else {
+                setSearchText(value);
+              }
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && searchText) {
+                event.preventDefault();
+                resetSearch();
+              }
+            }}
+            placeholder="Search products..."
+            type="search"
+            value={searchText}
           />
-        ))}
+          <button type="submit">Search</button>
+        </form>
+
+        <nav aria-label="Product categories" className="plist-category-list">
+          <h2>Product Categories</h2>
+          <button
+            aria-pressed={selectedCategory === "all"}
+            className={selectedCategory === "all" ? "is-active" : ""}
+            onClick={() => setSelectedCategory("all")}
+            type="button"
+          >
+            <span>All Products</span>
+            <span className="plist-category-count">{matchingProducts.length}</span>
+          </button>
+          {categoryCounts.map((category) => (
+            <button
+              aria-pressed={selectedCategory === category.id}
+              className={selectedCategory === category.id ? "is-active" : ""}
+              key={category.id}
+              onClick={() => setSelectedCategory(category.id)}
+              type="button"
+            >
+              <span>{category.label}</span>
+              <span className="plist-category-count">{category.count}</span>
+            </button>
+          ))}
+        </nav>
+      </aside>
+
+      <div className="plist-product-results">
+        <div className="plist-results-header">
+          <p aria-live="polite" className="plist-results-count">
+            Showing {sortedProducts.length} of {matchingProducts.length} products
+          </p>
+          <div className="plist-sort-toolbar">
+            <div className="plist-sort-controls" role="group" aria-label="Sort products">
+              <span className="plist-sort-label">Sort by</span>
+              <button
+                type="button"
+                className="plist-sort-button"
+                aria-pressed={sortMode === "products"}
+                onClick={() => setSortMode("products")}
+              >
+                Products A–Z
+              </button>
+              <button
+                type="button"
+                className="plist-sort-button"
+                aria-pressed={sortMode === "popular"}
+                onClick={() => setSortMode("popular")}
+              >
+                Popular
+              </button>
+            </div>
+          </div>
+        </div>
+        {sortedProducts.length > 0 ? (
+          <div className="plist-grid">
+            {sortedProducts.map((item) => (
+              <ProductOfferCard
+                key={item.id}
+                item={item}
+                whatsappPhone={whatsappPhone}
+                orderButtonLabel={orderButtonLabel}
+                detailsButtonLabel={detailsButtonLabel}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="plist-empty-results" role="status">
+            No products match this search and category.
+          </p>
+        )}
       </div>
-    </>
+    </div>
   );
 }

@@ -8,12 +8,14 @@ import {
   formatPhoneForLink,
   formatWhatsappNumber,
   getBusinessSettings,
+  getProductOfferInventory,
   getProducts,
   getProductViewCounts,
   getSitePageContent,
   getStaticSeoPage,
 } from "../../lib/cms";
 import { pageSeoToMetadata, staticPagePath } from "../../lib/pageSeo";
+import { PRODUCT_OFFERS } from "../../lib/productOffers";
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getStaticSeoPage("products");
@@ -23,89 +25,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 
 const activeProductSlugs = ["broilers", "turkey", "dogs", "catfish"] as const;
-const productCardOffers = [
-  {
-    id: "live-broiler",
-    productSlug: "broilers",
-    displayName: "Live Broiler",
-    unitPricePerKg: 6000,
-    quantityUnit: "bird",
-    weights: [
-      { label: "2–2.5 kg", minKg: 2, maxKg: 2.5 },
-      { label: "2.5–3 kg", minKg: 2.5, maxKg: 3 },
-      { label: "3–3.5 kg", minKg: 3, maxKg: 3.5 },
-    ],
-  },
-  {
-    id: "processed-chicken",
-    productSlug: "broilers",
-    displayName: "Processed Chicken",
-    unitPricePerKg: 7000,
-    quantityUnit: "bird",
-    weights: [
-      { label: "2–2.5 kg", minKg: 2, maxKg: 2.5 },
-      { label: "2.5–3 kg", minKg: 2.5, maxKg: 3 },
-      { label: "3–3.5 kg", minKg: 3, maxKg: 3.5 },
-    ],
-  },
-  {
-    id: "chicken-wings",
-    productSlug: "broilers",
-    displayName: "Chicken Wings",
-    unitPricePerKg: 7500,
-    quantityUnit: "item",
-    image: "/Images/chicken-wings.png",
-  },
-  {
-    id: "chicken-breast",
-    productSlug: "broilers",
-    displayName: "Chicken Breast",
-    unitPricePerKg: 8000,
-    quantityUnit: "item",
-    image: "/Images/chicken-breast.png",
-  },
-  {
-    id: "chicken-laps",
-    productSlug: "broilers",
-    displayName: "Chicken Laps",
-    unitPricePerKg: 8000,
-    quantityUnit: "item",
-    image: "/Images/chicken-laps.png",
-  },
-  {
-    id: "live-catfish",
-    productSlug: "catfish",
-    displayName: "Live Catfish",
-    weights: [{ label: "500 g" }, { label: "1 kg" }, { label: "1.5–2 kg" }],
-  },
-  {
-    id: "dried-catfish",
-    productSlug: "catfish",
-    displayName: "Dried Catfish",
-    weights: [{ label: "500 g" }, { label: "1 kg" }],
-  },
-  {
-    id: "rottweiler-puppies",
-    productSlug: "dogs",
-    displayName: "Rottweiler Puppies",
-    priceOptions: [
-      { label: "Breed standard", unitPrice: 400000 },
-      { label: "Pedigree", unitPrice: 800000 },
-    ],
-    quantityUnit: "puppy",
-    image: "/Images/dog-rottweiler.png",
-  },
-  {
-    id: "boerboel-puppies",
-    productSlug: "dogs",
-    displayName: "Boerboel Puppies",
-    priceOptions: [
-      { label: "Breed standard", unitPrice: 400000 },
-      { label: "Pedigree", unitPrice: 800000 },
-    ],
-    quantityUnit: "puppy",
-  },
-] as const;
 const showcaseProductSlugs = [
   "broilers",
   "layers",
@@ -116,10 +35,11 @@ const showcaseProductSlugs = [
   "dogs",
 ] as const;
 export default async function ProductsPage() {
-  const [{ products }, business, { fields: copy }] = await Promise.all([
+  const [{ products }, business, { fields: copy }, inventoryData] = await Promise.all([
     getProducts(),
     getBusinessSettings(),
     getSitePageContent("products"),
+    getProductOfferInventory(PRODUCT_OFFERS.map((offer) => offer.id)),
   ]);
 
   const whatsappPhone = formatWhatsappNumber(business.whatsapp_phone);
@@ -136,11 +56,16 @@ export default async function ProductsPage() {
     (product) => !activeProductSlugs.includes(product.slug as (typeof activeProductSlugs)[number]),
   );
   const productViewCounts = await getProductViewCounts(available.map((product) => product.slug));
-  const productsBySlug = new Map(products.map((product) => [product.slug, product]));
-  const sortableProducts = productCardOffers.flatMap((offer) => {
-    const product = productsBySlug.get(offer.productSlug);
+  const availableProductsBySlug = new Map(available.map((product) => [product.slug, product]));
+  const sortableProducts = PRODUCT_OFFERS.flatMap((offer) => {
+    const product = availableProductsBySlug.get(offer.productSlug);
     return product
-      ? [{ ...offer, product, viewCount: productViewCounts[product.slug] ?? 0 }]
+      ? [{
+          ...offer,
+          product,
+          viewCount: productViewCounts[product.slug] ?? 0,
+          stockQuantity: inventoryData.stockByOfferId[offer.id] ?? null,
+        }]
       : [];
   });
     const showcaseProducts = showcaseProductSlugs

@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import type { CmsProduct, ProductIcon } from "../../lib/cms";
+import type { CmsProduct, ProductIcon, ProductOfferInventory } from "../../lib/cms";
+import { PRODUCT_OFFERS } from "../../lib/productOffers";
 import {
   createProduct,
   deleteProduct,
@@ -10,6 +11,7 @@ import {
 } from "./actions";
 import { ImageListEditor, SingleImageField, type EditableImageItem } from "./ImageField";
 import RichTextEditor from "../../components/RichTextEditor";
+import ProductOfferInventoryManager from "./ProductOfferInventoryManager";
 
 type ViewMode = "split" | "edit" | "preview";
 const initialState: CmsActionState = { message: "", success: true };
@@ -519,9 +521,13 @@ function ProductEditorForm({
 export default function ProductsManager({
   products,
   tableReady,
+  productOfferInventory,
+  productOfferInventoryTableReady,
 }: {
   products: CmsProduct[];
   tableReady: boolean;
+  productOfferInventory: ProductOfferInventory;
+  productOfferInventoryTableReady: boolean;
 }) {
   const [viewMode, setViewMode] = useState<ViewMode>("split");
   const [isCreating, setIsCreating] = useState(false);
@@ -594,6 +600,14 @@ export default function ProductsManager({
           Supabase SQL Editor to save product additions, edits, and deletions.
         </div>
       )}
+
+      <ProductOfferInventoryManager
+        offers={PRODUCT_OFFERS.filter((offer) =>
+          products.some((product) => product.slug === offer.productSlug),
+        )}
+        stockByOfferId={productOfferInventory}
+        tableReady={productOfferInventoryTableReady}
+      />
 
       {/* Existing product selector bar */}
       <div aria-label="Select product to edit" className="cms-product-selector-bar">
