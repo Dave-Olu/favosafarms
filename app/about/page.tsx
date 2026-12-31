@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import SiteImage from "../../components/SiteImage";
 import Link from "next/link";
 import Breadcrumb from "../../components/Breadcrumb";
 import { getAboutContent, getAboutMetrics, getStaticSeoPage } from "../../lib/cms";
@@ -94,7 +94,7 @@ export default async function AboutPage() {
       {/* 1. HERO SECTION */}
       <section aria-labelledby="about-hero-title" className="about-hero">
         {about.hero_image && (
-          <Image
+          <SiteImage
             alt=""
             className="about-hero-image"
             fill
@@ -121,9 +121,9 @@ export default async function AboutPage() {
               ))}
             </h2>
             <p>{about.hero_description}</p>
-            <Link className="about-hero-cta" href="#our-story">
-              {about.hero_cta_label} <span aria-hidden="true">↓</span>
-            </Link>
+            <a className="about-hero-cta" href="#our-story">
+        {about.hero_cta_label} <span aria-hidden="true">↓</span>
+      </a>
           </div>
         </div>
       </section>
@@ -146,18 +146,11 @@ export default async function AboutPage() {
             <h2 id="our-story-title">{about.story_title}</h2>
           </div>
           <div className="about-story">
-            <div className="about-story-copy">
-            <div className="about-story-prose">
-              {about.story_paragraphs.map((paragraph, index) => (
-                <p key={index}>{paragraph}</p>
-              ))}
-            </div>
-            </div>
-            {about.story_images.length > 0 && (
+             {about.story_images.length > 0 && (
               <div aria-label="Life and work at Favosa Farms" className="about-story-gallery">
                 {about.story_images.map((photo, index) => (
                   <figure className="about-story-photo" key={`${photo.src}-${index}`}>
-                    <Image
+                    <SiteImage
                       alt={photo.alt}
                       fill
                       sizes="(max-width: 760px) 100vw, 24vw"
@@ -168,6 +161,13 @@ export default async function AboutPage() {
                 ))}
               </div>
             )}
+            <div className="about-story-copy">
+            <div className="about-story-prose">
+              {about.story_paragraphs.map((paragraph, index) => (
+                <p key={index}>{paragraph}</p>
+              ))}
+            </div>
+            </div>
           </div>
         </div>
       </section>
@@ -281,23 +281,23 @@ export default async function AboutPage() {
             </p>
             <h3 className="about-block-title">{about.founder_name}</h3>
             <div className="about-founder-inner">
-              <div className="about-founder-copy">
-                {about.founder_paragraphs.map((p, index) => (
-                  <p key={index}>{p}</p>
-                ))}
-              </div>
-              {about.founder_image && (
-                <div className="about-founder-photo">
-                  <Image
-                    alt={about.founder_image_alt || about.founder_name}
-                    fill
-                    sizes="(max-width: 760px) 100vw, 320px"
-                    src={about.founder_image}
-                    unoptimized={about.founder_image.startsWith("http")}
-                  />
-                </div>
-              )}
-            </div>
+  <div className="about-founder-copy">
+    {about.founder_image && (
+      <div className="about-founder-photo">
+        <SiteImage
+          alt={about.founder_image_alt || about.founder_name}
+          fill
+          sizes="(max-width: 760px) 100vw, 320px"
+          src={about.founder_image}
+          unoptimized={about.founder_image.startsWith("http")}
+        />
+      </div>
+    )}
+    {about.founder_paragraphs.map((p, index) => (
+      <p key={index}>{p}</p>
+    ))}
+  </div>
+</div>
           </div>
         </div>
       </section>
@@ -336,7 +336,7 @@ export default async function AboutPage() {
             <div aria-label="Farm photo gallery" className="about-farm-grid">
               {about.farm_photos.map((photo, index) => (
                 <figure className="about-farm-tile" key={`${photo.src}-${index}`}>
-                  <Image
+                  <SiteImage
                     alt={photo.alt}
                     fill
                     sizes="(max-width: 760px) 100vw, (max-width: 1080px) 50vw, 20vw"

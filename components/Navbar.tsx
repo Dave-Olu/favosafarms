@@ -270,7 +270,7 @@ export default function Navbar({ whatsappPhone }: { whatsappPhone: string }) {
           />
           <span className="nav-logo-text">
             <span className="nav-logo-title">FAVOSA FARMS</span>
-            <span className="nav-logo-sub">Healthy Products. Ethical Farming.</span>
+            <span className="nav-logo-sub">Home for healthy farm produce</span>
           </span>
         </Link>
 

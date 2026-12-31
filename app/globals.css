@@ -10324,3 +10324,82 @@ main:not(.cms-root) .svc-process-card p {
     text-align: left;
   }
 }
+.footer-products-columns {
+  position: relative;
+}
+
+.footer-products-columns::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 45%;
+  width: 1px;
+  height: 120px;
+  background: rgba(255, 255, 255, 0.35);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+.about-founder-inner {
+  display: block;
+  min-height: 0;
+}
+
+.about-founder-copy {
+  display: flow-root;
+  min-height: 0;
+}
+
+.about-founder-photo {
+  float: right;
+  width: 42%;
+  max-width: 320px;
+  height: 360px;
+  margin: 4px 0 20px 32px;
+}
+
+@media (max-width: 760px) {
+  .about-founder-photo {
+    float: none;
+    width: 100%;
+    height: 240px;
+    margin: 0 auto 20px;
+  }
+}
+.about-page .about-vf-section .about-founder-copy p {
+  text-align: justify;
+}
+.about-page .about-story-prose p {
+  text-align: justify;
+}
+@media (min-width: 761px) {
+  .about-story {
+    display: block;
+  }
+
+  .about-story-gallery {
+    float: right;
+    width: 46%;
+    height: clamp(320px, 36vw, 440px);
+    margin: 0 0 20px 32px;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-story-photo {
+    height: 100%;
+    min-height: 0;
+  }
+
+  .about-story-prose {
+    columns: 1;
+  }
+}
+.gallery-page .page-banner--about {
+  align-items: flex-start;
+  min-height: 300px;
+}
+
+.gallery-page .page-banner--about .page-banner-content {
+  padding-top: 40px;
+  padding-bottom: 24px;
+}

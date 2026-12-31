@@ -107,9 +107,7 @@ export default function Footer({
               />
               Favosa Farms
             </Link>
-            <p>
-              Healthy protein. Ethical farming. A better tomorrow.
-            </p>
+            <p>Home for healthy farm produce.</p>
             <div className="socials" aria-label="Social media">
               <a
                 aria-label="Facebook"

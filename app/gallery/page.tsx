@@ -44,7 +44,7 @@ export default async function GalleryPage() {
   const heroDescription = `${copy.hero_description} Explore our poultry and fish farms, meet the people behind the work, and see the care and responsible practices that guide each day at Favosa Farms.`;
 
   return (
-    <main id="top">
+    <main id="top" className="gallery-page">
       <PageBanner
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Gallery" }]}
         description={heroDescription}

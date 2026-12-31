@@ -14,7 +14,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL("https://favosafarms.com"),
   title: {
-    default: "Favosa Farms | Healthy protein, ethically farmed",
+    default: "Favosa Farms | Home for healthy farm produce",
     template: "%s | Favosa Farms",
   },
   description:

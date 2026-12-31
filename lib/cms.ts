@@ -204,13 +204,13 @@ export const defaultAboutContent: AboutContent = {
   story_label: "Our story",
   story_title: "A Vision Born from a Different Way of Thinking",
   story_paragraphs: [
-    "Favosa Farms began in 2017 with a belief that agriculture could and should be done differently.",
-    "We saw farming not merely as a means of production but as a responsibility to the people who depend on what we produce. Every bird raised, every fish harvested, and every agricultural decision carries a responsibility that reaches far beyond the farm.",
-    "That understanding became the foundation of Favosa Farms.",
-    "Our journey has been shaped by practical experience, continuous learning, and the determination to build an enterprise that stands for quality, transparency, and responsible production.",
+    "Favosa Farms began in 2017 with a belief that agriculture could and should be done differently. ",
+    "We saw farming not merely as a means of production but as a responsibility to the people who depend on what we produce. Every bird raised, every fish harvested, and every agricultural decision carries a responsibility that reaches far beyond the farm. That understanding became the foundation of Favosa Farms.",
+    "",
+    "",
     "Today, our ambition reaches beyond raising livestock and cultivating fish. We are developing a brand that champions drug-free farming practices, promotes agricultural knowledge, and encourages a culture of doing things properly.",
-    "We envision a future where the Favosa name is recognised in homes, markets, and agricultural communities not simply because of what we produce but because of what we stand for.",
-    "Our story is still unfolding. Every step forward is guided by the same principle that inspired our beginning: Do it right. Do it responsibly. Do it for the people.",
+    "We envision a future where the Favosa name is recognised in homes, markets, and agricultural communities not simply because of what we produce but because of what we stand for. Our story is still unfolding. Every step forward is guided by the same principle that inspired our beginning: Do it right. Do it responsibly. Do it for the people.",
+    "",
   ],
   story_images: [
     {
@@ -300,8 +300,8 @@ export const defaultAboutContent: AboutContent = {
     "Favour Osagie is the visionary behind Favosa Farms Limited, an agricultural enterprise founded in 2017 on the belief that farming should be done with integrity, purpose, and a deep sense of responsibility to human life.",
     "With a background in computing, information systems, and project management, he brings a blend of technical knowledge, strategic thinking, and practical experience to the agricultural sector. His approach to farming is driven by a simple conviction: the future of agriculture must be built on quality, responsibility, and trust.",
     "His passion extends beyond producing food to developing farmers, promoting responsible farming practices, and creating agricultural systems that are both sustainable and commercially viable.",
-    "Through Favosa Farms, he is building a brand that champions drug-free farming, healthy living, and the principle of doing things the right way—even when it is not the easiest way.",
-    "His ambition is to see Favosa Farms become a household name and one of Nigeria's most trusted healthy-food brands, recognised not merely for what it produces but for the values it represents.",
+    "Through Favosa Farms, he is building a brand that champions drug-free farming, healthy living, and the principle of doing things the right way—even when it is not the easiest way. His ambition is to see Favosa Farms become a household name and one of Nigeria's most trusted healthy-food brands, recognised not merely for what it produces but for the values it represents.",
+    "",
     "“I believe farming is more than a business. It is a responsibility to the lives we nourish. At Favosa Farms, we are committed to doing things right, producing with purpose and building a legacy of trust.”",
     "— Favour Osagie, Founder, Favosa Farms Limited."
   ],
