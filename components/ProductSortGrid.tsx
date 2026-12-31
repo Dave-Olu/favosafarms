@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState, type FormEvent } from "react";
+import { useMemo, useRef, useState, type FormEvent } from "react";
 import type { CmsProduct } from "../lib/cms";
 import {
   PRODUCT_CATEGORIES,
@@ -252,9 +252,13 @@ export default function ProductSortGrid({
   detailsButtonLabel,
 }: ProductSortGridProps) {
   const [sortMode, setSortMode] = useState<"products" | "popular">("products");
+  const [sortMenuOpen, setSortMenuOpen] = useState(false);
+  const [categoryMenuOpen, setCategoryMenuOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<ProductCategoryId | "all">("all");
   const [searchText, setSearchText] = useState("");
   const [appliedSearch, setAppliedSearch] = useState("");
+  const sortTriggerRef = useRef<HTMLButtonElement>(null);
+  const categoryTriggerRef = useRef<HTMLButtonElement>(null);
   const matchingProducts = useMemo(() => {
     const query = appliedSearch.toLocaleLowerCase();
     if (!query) return products;
@@ -276,6 +280,12 @@ export default function ProductSortGrid({
       })),
     [matchingProducts],
   );
+  const selectedCategoryOption = categoryCounts.find(
+    (category) => category.id === selectedCategory,
+  );
+  const selectedCategoryLabel = selectedCategoryOption?.label ?? "All Products";
+  const selectedCategoryCount =
+    selectedCategory === "all" ? matchingProducts.length : selectedCategoryOption?.count ?? 0;
   const filteredProducts = useMemo(
     () =>
       selectedCategory === "all"
@@ -307,6 +317,8 @@ export default function ProductSortGrid({
     setAppliedSearch("");
     setSelectedCategory("all");
     setSortMode("products");
+    setSortMenuOpen(false);
+    setCategoryMenuOpen(false);
   }
 
   function applySearch(event: FormEvent<HTMLFormElement>) {
@@ -322,104 +334,232 @@ export default function ProductSortGrid({
   }
 
   return (
-    <div className="plist-browser">
-      <aside aria-label="Product search and categories" className="plist-sidebar">
-        <form className="plist-search-form" onSubmit={applySearch} role="search">
-          <input
-            aria-label="Search products"
-            id="plist-search"
-            onChange={(event) => {
-              const value = event.target.value;
-              if (!value.trim()) {
-                resetSearch();
-              } else {
-                setSearchText(value);
-              }
-            }}
-            onKeyDown={(event) => {
-              if (event.key === "Escape" && searchText) {
-                event.preventDefault();
-                resetSearch();
-              }
-            }}
-            placeholder="Search products..."
-            type="search"
-            value={searchText}
-          />
-          <button type="submit">Search</button>
-        </form>
+  <div className="plist-browser">
+    <form className="plist-toolbar" onSubmit={applySearch} role="search">
+      <div className="plist-search-form">
+        <input
+          aria-label="Search products"
+          id="plist-search"
+          onChange={(event) => {
+            const value = event.target.value;
+            if (!value.trim()) {
+              resetSearch();
+            } else {
+              setSearchText(value);
+            }
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape" && searchText) {
+              event.preventDefault();
+              resetSearch();
+            }
+          }}
+          placeholder="Search products..."
+          type="search"
+          value={searchText}
+        />
+        <button type="submit">Search</button>
+      </div>
 
-        <nav aria-label="Product categories" className="plist-category-list">
-          <h2>Product Categories</h2>
-          <button
-            aria-pressed={selectedCategory === "all"}
-            className={selectedCategory === "all" ? "is-active" : ""}
-            onClick={() => setSelectedCategory("all")}
-            type="button"
+      <div
+        className={`nav-item plist-toolbar-dropdown ${
+          categoryMenuOpen ? "nav-item--open" : ""
+        }`}
+        onBlur={(event) => {
+          if (
+            !(event.relatedTarget instanceof Node) ||
+            !event.currentTarget.contains(event.relatedTarget)
+          ) {
+            setCategoryMenuOpen(false);
+          }
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            setCategoryMenuOpen(false);
+            categoryTriggerRef.current?.focus();
+          }
+        }}
+      >
+        <button
+          ref={categoryTriggerRef}
+          type="button"
+          className="nav-link--trigger plist-toolbar-dropdown-trigger"
+          aria-expanded={categoryMenuOpen}
+          aria-controls="plist-category-menu"
+          onClick={() => setCategoryMenuOpen((open) => !open)}
+        >
+          <span className="plist-toolbar-dropdown-label">
+            Category: {selectedCategoryLabel}
+          </span>
+          <span className="plist-category-count">{selectedCategoryCount}</span>
+          <svg
+            className="nav-chevron"
+            viewBox="0 0 12 12"
+            fill="none"
+            aria-hidden="true"
           >
-            <span>All Products</span>
-            <span className="plist-category-count">{matchingProducts.length}</span>
-          </button>
-          {categoryCounts.map((category) => (
-            <button
-              aria-pressed={selectedCategory === category.id}
-              className={selectedCategory === category.id ? "is-active" : ""}
-              key={category.id}
-              onClick={() => setSelectedCategory(category.id)}
-              type="button"
-            >
-              <span>{category.label}</span>
-              <span className="plist-category-count">{category.count}</span>
-            </button>
-          ))}
-        </nav>
-      </aside>
+            <path
+              d="m2 4 4 4 4-4"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
 
-      <div className="plist-product-results">
-        <div className="plist-results-header">
-          <p aria-live="polite" className="plist-results-count">
-            Showing {sortedProducts.length} of {matchingProducts.length} products
-          </p>
-          <div className="plist-sort-toolbar">
-            <div className="plist-sort-controls" role="group" aria-label="Sort products">
-              <span className="plist-sort-label">Sort by</span>
+        <div
+          id="plist-category-menu"
+          className="nav-dropdown-panel plist-toolbar-dropdown-panel"
+          aria-label="Product categories"
+        >
+          <ul className="nav-menu">
+            <li>
               <button
                 type="button"
-                className="plist-sort-button"
+                className={`nav-menu-link ${
+                  selectedCategory === "all" ? "nav-menu-link--active" : ""
+                }`}
+                aria-pressed={selectedCategory === "all"}
+                onClick={() => {
+                  setSelectedCategory("all");
+                  setCategoryMenuOpen(false);
+                  categoryTriggerRef.current?.focus();
+                }}
+              >
+                <span>All Products</span>
+                <span className="plist-category-count">{matchingProducts.length}</span>
+              </button>
+            </li>
+            {categoryCounts.map((category) => (
+              <li key={category.id}>
+                <button
+                  type="button"
+                  className={`nav-menu-link ${
+                    selectedCategory === category.id ? "nav-menu-link--active" : ""
+                  }`}
+                  aria-pressed={selectedCategory === category.id}
+                  onClick={() => {
+                    setSelectedCategory(category.id);
+                    setCategoryMenuOpen(false);
+                    categoryTriggerRef.current?.focus();
+                  }}
+                >
+                  <span>{category.label}</span>
+                  <span className="plist-category-count">{category.count}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div
+        className={`nav-item plist-toolbar-dropdown ${
+          sortMenuOpen ? "nav-item--open" : ""
+        }`}
+        onBlur={(event) => {
+          if (
+            !(event.relatedTarget instanceof Node) ||
+            !event.currentTarget.contains(event.relatedTarget)
+          ) {
+            setSortMenuOpen(false);
+          }
+        }}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") {
+            setSortMenuOpen(false);
+            sortTriggerRef.current?.focus();
+          }
+        }}
+      >
+        <button
+          ref={sortTriggerRef}
+          type="button"
+          className="nav-link--trigger plist-toolbar-dropdown-trigger"
+          aria-expanded={sortMenuOpen}
+          aria-controls="plist-sort-menu"
+          onClick={() => setSortMenuOpen((open) => !open)}
+        >
+          Sort by: {sortMode === "products" ? "Products A–Z" : "Popular"}
+          <svg
+            className="nav-chevron"
+            viewBox="0 0 12 12"
+            fill="none"
+            aria-hidden="true"
+          >
+            <path
+              d="m2 4 4 4 4-4"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+
+        <div
+          id="plist-sort-menu"
+          className="nav-dropdown-panel plist-toolbar-dropdown-panel"
+          aria-label="Sort options"
+        >
+          <ul className="nav-menu">
+            <li>
+              <button
+                type="button"
+                className={`nav-menu-link ${
+                  sortMode === "products" ? "nav-menu-link--active" : ""
+                }`}
                 aria-pressed={sortMode === "products"}
-                onClick={() => setSortMode("products")}
+                onClick={() => {
+                  setSortMode("products");
+                  setSortMenuOpen(false);
+                  sortTriggerRef.current?.focus();
+                }}
               >
                 Products A–Z
               </button>
+            </li>
+            <li>
               <button
                 type="button"
-                className="plist-sort-button"
+                className={`nav-menu-link ${
+                  sortMode === "popular" ? "nav-menu-link--active" : ""
+                }`}
                 aria-pressed={sortMode === "popular"}
-                onClick={() => setSortMode("popular")}
+                onClick={() => {
+                  setSortMode("popular");
+                  setSortMenuOpen(false);
+                  sortTriggerRef.current?.focus();
+                }}
               >
                 Popular
               </button>
-            </div>
-          </div>
+            </li>
+          </ul>
         </div>
-        {sortedProducts.length > 0 ? (
-          <div className="plist-grid">
-            {sortedProducts.map((item) => (
-              <ProductOfferCard
-                key={item.id}
-                item={item}
-                whatsappPhone={whatsappPhone}
-                orderButtonLabel={orderButtonLabel}
-                detailsButtonLabel={detailsButtonLabel}
-              />
-            ))}
-          </div>
-        ) : (
-          <p className="plist-empty-results" role="status">
-            No products match this search and category.
-          </p>
-        )}
       </div>
+    </form>
+
+    <div className="plist-product-results">
+      {sortedProducts.length > 0 ? (
+        <div className="plist-grid">
+          {sortedProducts.map((item) => (
+            <ProductOfferCard
+              key={item.id}
+              item={item}
+              whatsappPhone={whatsappPhone}
+              orderButtonLabel={orderButtonLabel}
+              detailsButtonLabel={detailsButtonLabel}
+            />
+          ))}
+        </div>
+      ) : (
+        <p className="plist-empty-results" role="status">
+          No products match this search and category.
+        </p>
+      )}
     </div>
-  );
+  </div>
+);
 }

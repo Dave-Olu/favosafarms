@@ -10685,3 +10685,165 @@ main:not(.cms-root) .svc-process-card p {
   padding-top: 40px;
   padding-bottom: 24px;
 }
+.plist-toolbar {
+  display: grid;
+  grid-template-columns: minmax(240px, 1.5fr) repeat(2, minmax(170px, 1fr));
+  align-items: end;
+  gap: 14px;
+  margin: 0 0 24px;
+  padding: 18px;
+  border: 1px solid rgba(13, 77, 58, 0.1);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
+}
+
+.plist-toolbar .plist-search-form {
+  width: 100%;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.plist-toolbar .plist-search-form input,
+.plist-toolbar .plist-search-form button {
+  height: 48px;
+  box-sizing: border-box;
+}
+
+.plist-toolbar-field {
+  display: grid;
+  min-width: 0;
+  gap: 6px;
+  color: #343c3e;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.plist-toolbar-field select {
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 40px 10px 14px;
+  border: 1px solid rgba(13, 77, 58, 0.18);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2337704f' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16);
+  border-radius: 10px;
+  background: #fff;
+  color: #1a3d2b;
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.plist-toolbar-field select:focus-visible,
+.plist-search-form input:focus-visible,
+.plist-search-form button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+@media (max-width: 760px) {
+  .plist-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .plist-toolbar .plist-search-form {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 480px) {
+  .plist-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px;
+  }
+
+  .plist-toolbar .plist-search-form {
+    grid-column: auto;
+  }
+}
+
+.plist-toolbar-dropdown {
+  width: 100%;
+}
+
+.plist-toolbar-dropdown .plist-toolbar-dropdown-trigger {
+  display: flex;
+  width: 100%;
+  height: 48px;
+  min-height: 48px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 6px 14px;
+  box-sizing: border-box;
+  border: 1px solid rgba(13, 61, 42, 0.1);
+  border-radius: 10px;
+  background: #fff;
+  color: #1a3d2b;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.plist-toolbar-dropdown-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plist-toolbar-dropdown-trigger .nav-chevron {
+  margin-left: auto;
+}
+
+.plist-toolbar-dropdown-trigger > .plist-category-count {
+  margin-left: 8px;
+}
+
+.plist-search-form input:hover,
+.plist-toolbar-dropdown .plist-toolbar-dropdown-trigger:hover,
+.plist-toolbar-dropdown.nav-item--open .plist-toolbar-dropdown-trigger {
+  background-color: #edf7ee;
+}
+
+.plist-toolbar-dropdown .plist-toolbar-dropdown-trigger:hover,
+.plist-toolbar-dropdown.nav-item--open .plist-toolbar-dropdown-trigger {
+  color: #0b3d24;
+}
+
+.plist-toolbar-dropdown .nav-chevron,
+.plist-toolbar-dropdown.nav-item--open .nav-chevron {
+  color: #37704f;
+}
+
+.plist-toolbar-dropdown .plist-toolbar-dropdown-panel {
+  top: calc(100% + 8px);
+  left: 0;
+  width: 100%;
+  min-width: 220px;
+  transform: translateY(-6px);
+}
+
+.plist-toolbar-dropdown.nav-item--open .plist-toolbar-dropdown-panel {
+  transform: translateY(0);
+}
+
+.plist-toolbar-dropdown-panel .nav-menu-link {
+  width: 100%;
+  justify-content: space-between;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.plist-toolbar-dropdown .plist-toolbar-dropdown-trigger:focus-visible,
+.plist-toolbar-dropdown-panel .nav-menu-link:focus-visible {
+  outline: 3px solid rgba(123, 205, 108, 0.65);
+  outline-offset: 2px;
+}
