@@ -201,7 +201,7 @@ export default function ContactPage() {
                 <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M18 8a3 3 0 0 0-3-3H3l3 3-3 3h12a3 3 0 0 0 3-3Zm-4 8a3 3 0 0 1-3 3H4l3-3-3-3h11a3 3 0 0 1 3 3Z" />
                 </svg>
-                <span>Accessible by road and waterways</span>
+                <span>Accessible by road</span>
               </div>
             </div>
           </div>
@@ -260,20 +260,21 @@ export default function ContactPage() {
                 <div className="contact-founder-avatar-wrap">
                   <Image
                     src="/Images/founder-portrait.png"
-                    alt="King Enienimfon Etuk - Founder Favosa Farms"
+                    alt="Favour Osagie - Founder Favosa Farms"
                     fill
                     sizes="90px"
                     className="contact-founder-avatar"
                   />
                 </div>
                 <div className="contact-founder-content">
-                  <h3>Let&apos;s Work Together</h3>
-                  <p>Whether you&apos;re a home buyer, aspiring farmer, or business partner, we are ready to partner with you for a better tomorrow.</p>
-                  <a href="#contact-form" className="contact-founder-btn">
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{ width: 16, height: 16 }}>
-                      <rect x="3.5" y="5" width="17" height="16" rx="2" /><path d="M7.5 3v4M16.5 3v4M3.5 10h17M8 14h3v3H8z" />
-                    </svg>
-                    BOOK A CONSULTATION
+                  <p className="contact-section-label">CAREERS</p>
+                  <h2 id="contact-careers-title">Join the Favosa Farms team</h2>
+                  <p>
+                    Interested in working with us? Tell us about your experience and the
+                    opportunity you are looking for.
+                  </p>
+                  <a className="contact-founder-btn" href="#contact-form">
+                    Ask about career opportunities
                   </a>
                 </div>
               </div>
