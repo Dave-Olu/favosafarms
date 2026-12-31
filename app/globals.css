@@ -10804,10 +10804,12 @@ main:not(.cms-root) .svc-process-card p {
   margin-left: 8px;
 }
 
-.plist-search-form input:hover,
+.plist-toolbar .plist-search-form input:hover,
 .plist-toolbar-dropdown .plist-toolbar-dropdown-trigger:hover,
-.plist-toolbar-dropdown.nav-item--open .plist-toolbar-dropdown-trigger {
-  background-color: #edf7ee;
+.plist-toolbar-dropdown.nav-item--open .plist-toolbar-dropdown-trigger,
+.plist-toolbar-dropdown-panel .nav-menu-link:hover,
+.plist-toolbar-dropdown-panel .nav-menu-link:focus-visible {
+  background: #e3ebd9;
 }
 
 .plist-toolbar-dropdown .plist-toolbar-dropdown-trigger:hover,
