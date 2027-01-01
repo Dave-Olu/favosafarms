@@ -359,6 +359,15 @@ export const defaultGalleryImages: Omit<GalleryDisplayItem, "url">[] = [
   { id: "dogs-1", section: "dogs", storage_path: "/Images/dog-rottweiler.png", media_type: "image", alt_text: "Rottweiler dog", caption: "Dog breeding", display_order: 18 },
   { id: "dogs-2", section: "dogs", storage_path: "/Images/09-gallery-dogs-kennel.png", media_type: "image", alt_text: "Dogs and kennel at the farm", caption: "Kennel", display_order: 19 },
   { id: "dogs-3", section: "dogs", storage_path: "/Images/story-man-with-dog.png", media_type: "image", alt_text: "Farmer with a dog", caption: "Farm companions", display_order: 20 },
+  { id: "farm-5", section: "farm", storage_path: "/Images/farm-worker-fish-pond.png", media_type: "image", alt_text: "Farm worker standing beside a fish pond", caption: "Our farm team", display_order: 21 },
+  { id: "poultry-6", section: "poultry", storage_path: "/Images/chicken-on-scale.png", media_type: "image", alt_text: "Dressed chicken being weighed on a digital scale", caption: "Weighing dressed poultry", display_order: 22 },
+  { id: "poultry-7", section: "poultry", storage_path: "/Images/fresh-dressed-chickens.png", media_type: "image", alt_text: "Freshly dressed chickens prepared at the farm", caption: "Fresh dressed poultry", display_order: 23 },
+  { id: "products-2", section: "products", storage_path: "/Images/chicken-portions.png", media_type: "image", alt_text: "Fresh chicken portions arranged in a bowl", caption: "Prepared chicken portions", display_order: 24 },
+  { id: "products-3", section: "products", storage_path: "/Images/dressed-chicken-basin.png", media_type: "image", alt_text: "Dressed chickens prepared for customers", caption: "Farm-fresh chicken", display_order: 25 },
+  { id: "poultry-8", section: "poultry", storage_path: "/Images/broilers-in-poultry-house.png", media_type: "image", alt_text: "Broiler chickens inside a poultry house", caption: "Our broiler flock", display_order: 26 },
+  { id: "poultry-9", section: "poultry", storage_path: "/Images/chicken-on-scale-closeup.png", media_type: "image", alt_text: "Chicken on a weighing scale", caption: "Poultry weighing", display_order: 27 },
+  { id: "products-4", section: "products", storage_path: "/Images/quail-eggs-top-view.png", media_type: "image", alt_text: "A bowl filled with quail eggs viewed from above", caption: "Quail eggs", display_order: 28 },
+  { id: "products-5", section: "products", storage_path: "/Images/quail-eggs-bowl.png", media_type: "image", alt_text: "Quail eggs presented in a glass bowl", caption: "Fresh quail eggs", display_order: 29 },
 ];
 
 function inferProductIcon(slug: string): ProductIcon {

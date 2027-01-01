@@ -204,12 +204,37 @@ export default function ContactPage() {
                 <span>Accessible by road</span>
               </div>
             </div>
+
+            <div className="contact-map-social">
+              <h2 className="contact-section-label">CONNECT WITH US</h2>
+              <LeafAccent />
+              <p className="contact-social-intro">
+                Follow us on social media for farm updates, educational content and more!
+              </p>
+              <div className="contact-social-grid">
+                {socialLinks.map((s) => (
+                  <a
+                    key={s.name}
+                    href={s.href}
+                    className="contact-social-item"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={s.name}
+                  >
+                    <div className="contact-social-icon">
+                      <ContactIcon name={s.icon} />
+                    </div>
+                    <span>{s.handle}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
           </div>
 
         </div>
       </section>
 
-      {/* ── FAQ & CONNECT WITH US ── */}
+      {/* ── FAQ & CAREER OPPORTUNITIES ── */}
       <section className="contact-faq-section" id="faq">
         <div className="wrap contact-faq-grid">
 
@@ -231,55 +256,32 @@ export default function ContactPage() {
             <Link href="/faq" className="contact-faq-all">VIEW ALL FAQs</Link>
           </div>
 
-          {/* Right: Connect With Us & Let's Work Together */}
-          <div className="contact-social-block">
-            <h2 className="contact-section-label">CONNECT WITH US</h2>
-            <LeafAccent />
-            <p className="contact-social-intro">Follow us on social media for farm updates, educational content and more!</p>
-            <div className="contact-social-grid">
-              {socialLinks.map((s) => (
-                <a
-                  key={s.name}
-                  href={s.href}
-                  className="contact-social-item"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={s.name}
-                >
-                  <div className="contact-social-icon">
-                    <ContactIcon name={s.icon} />
-                  </div>
-                  <span>{s.handle}</span>
-                </a>
-              ))}
+          {/* Right: Career Opportunities */}
+          <div className="contact-career-card">
+            <div className="contact-career-image">
+              <Image
+                src="/Images/farm-worker-vacancy.png"
+                alt="Favosa Farms founder"
+                fill
+                sizes="(max-width: 760px) 100vw, 420px"
+                className="contact-founder-avatar"
+              />
+              <span className="contact-career-vacancy">Urgent hiring</span>
             </div>
-
-            {/* Founder Let's Work Together Card matching UI04 */}
-            <div className="contact-founder-card">
-              <div className="contact-founder-inner">
-                <div className="contact-founder-avatar-wrap">
-                  <Image
-                    src="/Images/founder-portrait.png"
-                    alt="Favour Osagie - Founder Favosa Farms"
-                    fill
-                    sizes="90px"
-                    className="contact-founder-avatar"
-                  />
-                </div>
-                <div className="contact-founder-content">
-                  <p className="contact-section-label">CAREERS</p>
-                  <h2 id="contact-careers-title">Join the Favosa Farms team</h2>
-                  <p>
-                    Interested in working with us? Tell us about your experience and the
-                    opportunity you are looking for.
-                  </p>
-                  <a className="contact-founder-btn" href="#contact-form">
-                    Ask about career opportunities
-                  </a>
-                </div>
-              </div>
+            <div className="contact-career-content">
+              <p className="contact-career-eyebrow">VACANCY</p>
+              <h2>Farm workers needed</h2>
+              <p>
+                Farm workers are urgently needed to join our team. If you are
+                hardworking and interested, email us to apply.
+              </p>
+              <a
+                className="contact-founder-btn"
+                href="mailto:info@favosafarms.com?subject=Farm%20Worker%20Application"
+              >
+                Apply for this role
+              </a>
             </div>
-
           </div>
 
         </div>

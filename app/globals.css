@@ -4480,7 +4480,7 @@ main:not(.cms-root) .pd-why-card :is(p, li) {
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
   gap: 48px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .contact-faq-list {
@@ -4692,6 +4692,12 @@ main:not(.cms-root) .pd-why-card :is(p, li) {
 }
 
 /* Connect With Us */
+.contact-map-social {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid rgba(11, 61, 40, 0.12);
+}
+
 .contact-social-intro {
   font-size: 0.88rem;
   color: #4a5a4d;
@@ -4737,6 +4743,78 @@ main:not(.cms-root) .pd-why-card :is(p, li) {
   font-size: 0.72rem;
   color: #4a5a4d;
   font-weight: 600;
+}
+
+.contact-career-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-self: stretch;
+  overflow: hidden;
+  border: 1.5px solid rgba(11, 61, 40, 0.1);
+  border-radius: 14px;
+  background: #f4f8f1;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
+}
+
+.contact-career-image {
+  position: relative;
+  min-height: 220px;
+  flex: 1 1 220px;
+  overflow: hidden;
+  background: #e3ebd9;
+}
+
+.contact-career-image .contact-founder-avatar {
+  object-fit: cover;
+  object-position: center 32%;
+}
+
+.contact-career-vacancy {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: var(--green-deep);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.contact-career-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 26px 28px 30px;
+}
+
+.contact-career-eyebrow {
+  margin: 0 0 8px;
+  color: var(--green-deep);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.contact-career-card h2 {
+  margin: 0 0 10px;
+  color: var(--green-deep);
+  font-size: 1.2rem;
+  line-height: 1.35;
+}
+
+.contact-career-content > p:not(.contact-career-eyebrow) {
+  margin: 0 0 20px;
+  color: #4a5a4d;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.contact-career-content .contact-founder-btn {
+  margin-top: auto;
 }
 
 /* Founder Let's Work Together Card */
