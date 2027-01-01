@@ -260,7 +260,7 @@ export default function ContactPage() {
           <div className="contact-career-card">
             <div className="contact-career-image">
               <Image
-                src="/Images/farm-worker-vacancy.png"
+                src="/Images/favosa-placeholder.png"
                 alt="Favosa Farms founder"
                 fill
                 sizes="(max-width: 760px) 100vw, 420px"
