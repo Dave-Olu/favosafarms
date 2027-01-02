@@ -154,9 +154,9 @@ insert into public.about_content (
     "Today, Favosa Farms is more than a farm. It is a movement for healthier food, empowered farmers and a stronger future."
   ]'::jsonb,
   '[
-    {"src": "/Images/story-broiler-man.png", "alt": "Favosa Farms team member holding a healthy broiler in the poultry house"},
-    {"src": "/Images/story-fish-ponds.png", "alt": "Catfish production ponds at the farm"},
-    {"src": "/Images/story-man-with-dog.png", "alt": "Favosa Farms team member caring for a trained dog"}
+    {"src": "/Images/story-team.png", "alt": "Three Favosa Farms team members in branded uniforms"},
+    {"src": "/Images/story-farmer-chicken.png", "alt": "Favosa Farms team member with a broiler chicken"},
+    {"src": "/Images/story-chicken-processing.png", "alt": "Farm worker preparing a dressed chicken at the farm"}
   ]'::jsonb,
   'Our mission',
   'To produce healthy protein and empower people through agriculture.',
@@ -184,7 +184,7 @@ insert into public.about_content (
     "He believes that the transformation of our food system begins with healthy practices, continuous learning and a heart for impact.",
     "Through Favosa Farms, he is committed to raising healthy animals, empowering farmers and building a legacy of excellence."
   ]'::jsonb,
-  '/Images/founder-portrait.png',
+  '/Images/founder-portrait-current.png',
   'King Enienimfon Etuk, Founder of Favosa Farms',
   'Our impact so far',
   'Our Farm',
@@ -192,8 +192,8 @@ insert into public.about_content (
   '/gallery',
   '[
     {"src": "/Images/gallery-broiler-house.png", "alt": "Modern ventilated broiler poultry house with clean automated feeding line"},
-    {"src": "/Images/gallery-ponds-aerial.png", "alt": "Aerial layout of freshwater catfish production ponds"},
-    {"src": "/Images/09-gallery-dogs-kennel.png", "alt": "Healthy Rottweilers in well-ventilated farm kennel section"},
+    {"src": "/Images/catfish-pond-current.png", "alt": "Catfish swimming in a farm pond"},
+    {"src": "/Images/dogs-family-portrait.png", "alt": "Two adult dogs with three puppies at Favosa Farms"},
     {"src": "/Images/chicks.png", "alt": "Vibrant day-old broiler chicks under brooding warmth"},
     {"src": "/Images/hero-farm-aerial-no-text.png", "alt": "Panoramic aerial perspective of Favosa Farms facilities and vegetation"}
   ]'::jsonb
@@ -258,7 +258,7 @@ insert into public.products (
   'Fresh farmed catfish. Harvested to order.',
   'Fresh farmed fish for households, restaurants and food businesses.',
   'We raise catfish and can discuss harvest timing, quantity and preparation preferences with you. Contact us to check the current harvest schedule and delivery options.',
-  '/Images/catfish.png',
+  '/Images/catfish-pond-current.png',
   'Harvest and quantities vary; please enquire before ordering.',
   false,
   true,
@@ -275,12 +275,7 @@ insert into public.products (
   ]'::jsonb,
   '[]'::jsonb,
   '[
-    {"src": "/Images/catfish-farm-pond.png", "alt": "Catfish farm ponds"},
-    {"src": "/Images/story-fish-ponds.png", "alt": "Aerial view of fish ponds"},
-    {"src": "/Images/catfish.png", "alt": "Fresh catfish"},
-    {"src": "/Images/hero-farm-aerial.png", "alt": "Aerial farm view with fish ponds"},
-    {"src": "/Images/gallery-ponds-aerial.png", "alt": "Pond area from above"},
-    {"src": "/Images/hero-farm-aerial-no-text.png", "alt": "Farm landscape with cultivation and ponds"}
+    {"src": "/Images/catfish-pond-current.png", "alt": "Catfish swimming in a farm pond"}
   ]'::jsonb,
   '["Live Fish (Wholesale & Retail)", "Dressed/Processed (On Request)", "Bulk Orders Available"]'::jsonb,
   '[
@@ -296,7 +291,7 @@ insert into public.products (
   'Thoughtfully raised dogs with expert care guidance.',
   'Thoughtfully raised dogs and practical pet-care guidance.',
   'Contact the farm to discuss availability and responsible care requirements. We can help you learn more about a dog''s needs before making a commitment.',
-  '/Images/dog-sit-optimized.jpg',
+  '/Images/dogs-family-portrait.png',
   'Availability varies; enquire for current information.',
   false,
   true,
@@ -313,12 +308,7 @@ insert into public.products (
   ]'::jsonb,
   '[]'::jsonb,
   '[
-    {"src": "/Images/dog-sit-optimized.jpg", "alt": "Dog sitting"},
-    {"src": "/Images/dog-rottweiler.png", "alt": "Rottweiler dog"},
-    {"src": "/Images/09-gallery-dogs-kennel.png", "alt": "Dogs in kennel"},
-    {"src": "/Images/story-man-with-dog.png", "alt": "Farmer with dog"},
-    {"src": "/Images/dog-sit-optimized.jpg", "alt": "Close-up crop of the dogs sitting together", "crop": "left"},
-    {"src": "/Images/dog-rottweiler.png", "alt": "Close-up crop of the Rottweiler puppy", "crop": "right"}
+    {"src": "/Images/dogs-family-portrait.png", "alt": "Two adult dogs with three puppies at Favosa Farms"}
   ]'::jsonb,
   '[]'::jsonb,
   '[
@@ -449,14 +439,8 @@ insert into public.gallery_items (storage_path, media_type, alt_text, caption, s
   ('/Images/chicks.png', 'image', 'Farm chicks', 'Day-old chicks', 'poultry', 8),
   ('/Images/feed-grain.png', 'image', 'Quality poultry feed grain', 'Quality feed', 'poultry', 9),
   ('/Images/White-birds-optimized.jpg', 'image', 'Healthy farm birds', 'Healthy birds', 'poultry', 10),
-  ('/Images/catfish-farm-pond.png', 'image', 'Catfish production pond', 'Catfish ponds', 'catfish', 11),
-  ('/Images/gallery-ponds-aerial.png', 'image', 'Aerial view of farm ponds', 'Pond overview', 'catfish', 12),
-  ('/Images/story-fish-ponds.png', 'image', 'Fish ponds at Favosa Farms', 'Fish farming', 'catfish', 13),
-  ('/Images/catfish.png', 'image', 'Fresh catfish', 'Fresh catfish', 'catfish', 14),
+  ('/Images/catfish-pond-current.png', 'image', 'Catfish swimming in a farm pond', 'Catfish pond', 'catfish', 11),
   ('/Images/eggs-optimized.jpg', 'image', 'Fresh Favosa Farms eggs', 'Fresh eggs', 'products', 15),
   ('/Images/turkey.png', 'image', 'Farm turkey', 'Turkey', 'products', 16),
-  ('/Images/dog-sit-optimized.jpg', 'image', 'Favosa Farms dog', 'Dogs', 'dogs', 17),
-  ('/Images/dog-rottweiler.png', 'image', 'Rottweiler dog', 'Dog breeding', 'dogs', 18),
-  ('/Images/09-gallery-dogs-kennel.png', 'image', 'Dogs and kennel at the farm', 'Kennel', 'dogs', 19),
-  ('/Images/story-man-with-dog.png', 'image', 'Farmer with a dog', 'Farm companions', 'dogs', 20)
+  ('/Images/dogs-family-portrait.png', 'image', 'Two adult dogs with three puppies at Favosa Farms', 'Dogs and puppies', 'dogs', 17)
 on conflict (storage_path) do nothing;

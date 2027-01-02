@@ -72,7 +72,7 @@ export const PRODUCT_OFFERS = [
     stockUnit: "pieces",
     unitPricePerKg: 8000,
     quantityUnit: "item",
-    image: "/Images/chicken-breast.png",
+    image: "/Images/chicken-breast-current.png",
   },
   {
     id: "chicken-laps",
@@ -111,7 +111,7 @@ export const PRODUCT_OFFERS = [
       { label: "Pedigree", unitPrice: 800000 },
     ],
     quantityUnit: "puppy",
-    image: "/Images/dog-rottweiler.png",
+    image: "/Images/rottweiler-puppies.png",
   },
   {
     id: "boerboel-puppies",
@@ -124,5 +124,6 @@ export const PRODUCT_OFFERS = [
       { label: "Pedigree", unitPrice: 800000 },
     ],
     quantityUnit: "puppy",
+    image: "/Images/boerboel-puppies.png",
   },
 ] as const satisfies readonly ProductOfferDefinition[];

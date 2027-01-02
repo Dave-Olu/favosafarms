@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import PageBanner from "../../components/PageBanner";
 import ProductHeroSlider from "../../components/ProductHeroSlider";
 import { ProductWhyChoose } from "../../components/ProductWhyChoose";
 import ProductSortGrid from "../../components/ProductSortGrid";
@@ -83,7 +84,16 @@ export default async function ProductsPage() {
   return (
     <main id="top" className="products-page">
       <section aria-label="Products" className="pd-hero-split products-showcase-hero">
-        <div className="wrap">
+        <div className="products-mobile-hero">
+          <PageBanner
+            breadcrumbs={[{ label: "Home", href: "/" }, { label: "Products" }]}
+            description={copy.hero_description}
+            image={copy.hero_image}
+            title={copy.hero_title}
+            variant="about"
+          />
+        </div>
+        <div className="wrap products-showcase-slider">
           <h1 className="products-showcase-title">Products</h1>
           {showcaseProducts.length > 0 && (
             <ProductHeroSlider

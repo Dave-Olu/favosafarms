@@ -82,7 +82,7 @@ insert into public.knowledge_articles (
     '5 Steps to a Successful Catfish Farm',
     'A clear plan can help new fish farmers think through water, site, stocking, feed and the market before investing.',
     E'Start with the purpose and scale of the farm. Consider your site, reliable water access, pond design, operating costs and how you intend to sell the fish before buying stock.\n\nLearn about appropriate stocking and feeding practices from a qualified local adviser. Keep records of inputs, water conditions, fish health and growth so you can make decisions based on what is happening on your farm.\n\nA practical plan should include a route to market and a contingency for delays or unexpected costs. Our consultation service can help you review a proposed setup.',
-    '/Images/catfish.png',
+    '/Images/catfish-pond-current.png',
     true,
     1
   ),

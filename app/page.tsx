@@ -136,9 +136,9 @@ function ServiceIcon({ name }: { name: ServiceIconName }) {
 }
 
 const articleImages: Record<string, string> = {
-  "poultry-feed-and-growth": "/Images/feed-grain.png",
-  "planning-a-catfish-farm": "/Images/catfish-farm-pond.png",
-  "safe-food-handling": "/Images/chicks.png",
+  "poultry-feed-and-growth": "/Images/feed-homepage.png",
+  "planning-a-catfish-farm": "/Images/catfish-pond-current.png",
+  "safe-food-handling": "/Images/antibiotics-withdrawal.png",
 };
 
 const articleTeasers: Record<string, string> = {
@@ -247,7 +247,6 @@ export default async function HomePage() {
           <div className="section-heading centered">
             <p>{copy.services_eyebrow}</p>
             <h2>{copy.services_title}</h2>
-            <span className="section-leaf" aria-hidden="true">🌿</span>
           </div>
 
           <div className="service-grid">
@@ -277,7 +276,10 @@ export default async function HomePage() {
 
         <div className="knowledge-grid">
           {homeArticles.map((article, index) => (
-            <article className="knowledge-card" key={article.slug}>
+            <article
+              className={`knowledge-card${article.slug === "safe-food-handling" ? " knowledge-card--antibiotics" : ""}`}
+              key={article.slug}
+            >
               <div className="knowledge-image-wrap">
                 <img
                   alt=""

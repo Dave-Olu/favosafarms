@@ -24,14 +24,14 @@ const defaultCarouselCards: CarouselProductItem[] = [
     slug: "catfish",
     name: "Catfish",
     description: "Fresh, clean and farmed with the right nutrition and water quality.",
-    image: "/Images/catfish.png",
+    image: "/Images/catfish-pond-current.png",
     icon: "fish",
   },
   {
     slug: "dogs",
     name: "Dogs",
     description: "Healthy, well-bred and socialized dogs from trusted bloodlines.",
-    image: "/Images/dog-rottweiler.png",
+    image: "/Images/dogs-family-portrait.png",
     icon: "dog",
   },
 ];

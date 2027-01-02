@@ -92,17 +92,6 @@ export function getWhyIcon(title: string) {
   return <IconShieldCheck />;
 }
 
-export function ProductLeafAccent() {
-  return (
-    <div className="section-leaf-accent" aria-hidden="true">
-      <svg width="24" height="14" viewBox="0 0 24 14" fill="none">
-        <path d="M12 2C6.5 2 2 6.5 2 12c3.5 0 7-1.5 9-4.5 2 3 5.5 4.5 9 4.5 0-5.5-4.5-10-10-10Z" fill="#16964F" />
-        <path d="M12 2v10" stroke="#0B3D28" strokeWidth="1.2" strokeLinecap="round" />
-      </svg>
-    </div>
-  );
-}
-
 export function ProductWhyChoose({
   items,
   title,
@@ -114,7 +103,6 @@ export function ProductWhyChoose({
     <section className="pd-why-section">
       <div className="wrap">
         <h2 className="pd-section-label">{title}</h2>
-        <ProductLeafAccent />
         <div className="pd-why-grid">
           {items.map((item) => (
             <div className="pd-why-card" key={item.title}>

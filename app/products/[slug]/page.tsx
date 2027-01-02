@@ -8,7 +8,6 @@ import ProductViewTracker from "../../../components/ProductViewTracker";
 import {
   getWhyIcon,
   IconHeart,
-  ProductLeafAccent as LeafAccent,
   ProductWhyChoose,
 } from "../../../components/ProductWhyChoose";
 import {
@@ -196,7 +195,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         <section className="pd-process-section">
           <div className="wrap">
             <h2 className="pd-section-label">Our Raising Process</h2>
-            <LeafAccent />
             <div className="pd-process-track">
               {product.raising_process.map((step, i) => (
                 <div className="pd-process-step" key={`${step.step}-${step.title}`}>
@@ -240,7 +238,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             {product.gallery_images.length > 0 && (
               <div className="pd-gallery-block">
                 <h2 className="pd-section-label">Gallery</h2>
-                <LeafAccent />
                 <div
                   className={`pd-gallery-grid${product.gallery_images.length === 1 ? " pd-gallery-grid--single" : ""}`}
                 >
@@ -273,7 +270,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 <h2 className="pd-section-label">
                   {product.slug === "dogs" ? "Enquire About Our Dogs" : `Order Our ${product.name}`}
                 </h2>
-                <LeafAccent />
                 <p className="pd-order-desc">
                   {product.slug === "dogs"
                     ? "Talk with our team about current availability, care requirements and whether a dog is the right fit for your home."
@@ -323,7 +319,6 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             {product.faqs.length > 0 && (
               <div className="pd-faq-block">
                 <h2 className="pd-section-label">Frequently Asked Questions</h2>
-                <LeafAccent />
                 <div className="pd-faq-list">
                   {product.faqs.map((faq) => (
                     <details className="pd-faq-item" key={faq.question}>

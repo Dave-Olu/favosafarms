@@ -503,6 +503,10 @@ h4 {
   transition: transform 0.5s ease;
 }
 
+.about-story-photo:first-child img {
+  object-position: center 20%;
+}
+
 .about-story-photo:hover img {
   transform: scale(1.045);
 }
@@ -915,12 +919,6 @@ h4 {
   font-weight: 800;
 }
 
-.about-farm-leaf {
-  display: inline-block;
-  font-size: 1.15rem;
-  margin-bottom: 28px;
-}
-
 .about-farm-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
@@ -1161,6 +1159,10 @@ h4 {
 
 .form-group textarea {
   resize: vertical;
+}
+
+.contact-form:not(.consultation-form) .form-group textarea {
+  min-height: 200px;
 }
 
 .form-submit {
@@ -2627,6 +2629,10 @@ h4 {
   object-fit: cover;
 }
 
+.knowledge-card--antibiotics .knowledge-image {
+  object-position: center 20%;
+}
+
 .knowledge-body {
   display: flex;
   flex: 1;
@@ -3315,6 +3321,14 @@ h4 {
   padding-top: 20px;
 }
 
+.products-mobile-hero {
+  display: none;
+}
+
+.products-showcase-slider {
+  min-width: 0;
+}
+
 .products-showcase-title {
   position: absolute;
   width: 1px;
@@ -3763,14 +3777,6 @@ h4 {
   height: 18px;
   color: #7bcd6c;
   flex-shrink: 0;
-}
-
-/* Section Header Leaf Accent Motif */
-.section-leaf-accent {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  margin: -18px auto 32px;
 }
 
 .pd-section-label {
@@ -4316,7 +4322,7 @@ main:not(.cms-root) .pd-why-card :is(p, li) {
 .contact-hero-img-box {
   position: relative;
   width: 100%;
-  height: 250px;
+  height: min(340px, 100vw);
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
@@ -4325,6 +4331,7 @@ main:not(.cms-root) .pd-why-card :is(p, li) {
 
 .contact-hero-img {
   object-fit: cover;
+  object-position: center 42%;
 }
 
 /* 5 Touch cards */
@@ -4419,7 +4426,7 @@ main:not(.cms-root) .pd-why-card :is(p, li) {
   display: grid;
   grid-template-columns: 1.1fr 0.9fr;
   gap: 40px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .contact-form-intro {
@@ -4749,7 +4756,7 @@ main:not(.cms-root) .pd-why-card :is(p, li) {
   display: flex;
   min-width: 0;
   flex-direction: column;
-  align-self: stretch;
+  align-self: start;
   overflow: hidden;
   border: 1.5px solid rgba(11, 61, 40, 0.1);
   border-radius: 14px;
@@ -4757,64 +4764,60 @@ main:not(.cms-root) .pd-why-card :is(p, li) {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.03);
 }
 
-.contact-career-image {
-  position: relative;
-  min-height: 220px;
-  flex: 1 1 220px;
-  overflow: hidden;
-  background: #e3ebd9;
-}
-
-.contact-career-image .contact-founder-avatar {
-  object-fit: cover;
-  object-position: center 32%;
-}
-
 .contact-career-vacancy {
-  position: absolute;
-  top: 18px;
-  left: 18px;
-  padding: 8px 12px;
-  border-radius: 999px;
-  background: var(--green-deep);
-  color: #fff;
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  padding: 18px 22px 16px;
+  background: #fff;
+  border-bottom: 1px solid rgba(11, 61, 40, 0.1);
 }
 
 .contact-career-content {
   display: flex;
+  flex: 1;
   flex-direction: column;
   align-items: flex-start;
-  padding: 26px 28px 30px;
+  padding: 18px 22px 20px;
+  background: var(--green-deep);
+  color: #fff;
 }
 
 .contact-career-eyebrow {
-  margin: 0 0 8px;
+  margin: 0 0 7px;
   color: var(--green-deep);
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
-.contact-career-card h2 {
-  margin: 0 0 10px;
+.contact-career-vacancy h2 {
+  margin: 0;
   color: var(--green-deep);
-  font-size: 1.2rem;
-  line-height: 1.35;
+  font-size: clamp(1.35rem, 2vw, 1.65rem);
+  line-height: 1.25;
+}
+
+.contact-career-content .contact-career-eyebrow {
+  color: #bfe4af;
+}
+
+.contact-career-content h2 {
+  margin: 0 0 10px;
+  color: #fff;
+  font-size: clamp(1.35rem, 2vw, 1.65rem);
+  line-height: 1.25;
 }
 
 .contact-career-content > p:not(.contact-career-eyebrow) {
-  margin: 0 0 20px;
-  color: #4a5a4d;
+  margin: 0 0 16px;
+  color: rgba(255, 255, 255, 0.88);
   font-size: 0.9rem;
   line-height: 1.6;
 }
 
 .contact-career-content .contact-founder-btn {
   margin-top: auto;
+  width: 100%;
+  justify-content: center;
 }
 
 /* Founder Let's Work Together Card */
@@ -4899,6 +4902,7 @@ main:not(.cms-root) .pd-why-card :is(p, li) {
   .contact-touch-grid { grid-template-columns: repeat(2, 1fr); }
   .contact-main-grid,
   .contact-faq-grid { grid-template-columns: 1fr; }
+  .contact-main-grid { grid-template-columns: minmax(0, 1fr); }
   .contact-social-grid { grid-template-columns: repeat(4, 1fr); }
   .contact-founder-inner { flex-direction: column; text-align: center; }
 }
@@ -5882,13 +5886,6 @@ main:not(.cms-root) .pd-why-card :is(p, li) {
   color: inherit;
 }
 
-/* Section leaf decoration */
-.section-leaf {
-  display: block;
-  font-size: 1.1rem;
-  margin-top: 4px;
-}
-
 /* "Explore all services" button — solid green pill */
 .home-explore-btn {
   display: inline-flex;
@@ -6369,9 +6366,41 @@ main:not(.cms-root) .pd-why-card :is(p, li) {
 
 @media (max-width: 760px) {
   .home-hero-shell {
-    min-height: 420px;
-    height: calc(100vh - 72px);
+    min-height: clamp(350px, 55svh, 420px);
+    height: auto;
     background-position: 58% center;
+  }
+
+  .hero-content {
+    padding-top: 32px;
+    padding-bottom: 32px;
+  }
+
+  .products-showcase-hero {
+    min-height: 0;
+    padding: 0;
+  }
+
+  .page-banner--about {
+    align-items: flex-start;
+  }
+
+  .products-mobile-hero {
+    display: block;
+  }
+
+  .products-showcase-slider {
+    display: none;
+  }
+
+  .about-hero-inner .breadcrumb {
+    margin-bottom: 12px;
+  }
+
+  .contact-form-block {
+    width: calc(100% - 12px);
+    min-width: 0;
+    margin-right: 12px;
   }
 
   .order-dialog-header {
@@ -6988,23 +7017,6 @@ body:has(.cms-root) {
   align-items: center;
   gap: 10px;
   margin-bottom: 18px;
-}
-
-.cms-login-logo {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 54px;
-  height: 54px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #e8f5ec, #d1ebd8);
-  border: 1px solid #b7dfc3;
-  box-shadow: 0 4px 12px rgba(22, 131, 75, 0.14);
-}
-
-.cms-brand-leaf {
-  font-size: 1.6rem;
-  line-height: 1;
 }
 
 .cms-login-badge {
@@ -8367,7 +8379,7 @@ body:has(.cms-root) {
 }
 
 .farm-gallery-group + .farm-gallery-group {
-  margin-top: 48px;
+  margin-top: 12px;
 }
 
 .farm-gallery-heading {
@@ -9871,12 +9883,24 @@ body:has(.cms-root) {
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.94);
   box-shadow: 0 12px 34px rgba(13, 55, 36, 0.055);
+  text-align: center;
+}
+
+.about-mission-card .about-section-label,
+.about-values-card .about-section-label,
+.about-vision-card .about-section-label {
+  text-align: center;
 }
 
 .about-mission-card,
 .about-vision-card {
   display: flex;
   flex-direction: column;
+}
+
+.about-mission-list li {
+  justify-content: center;
+  text-align: center;
 }
 
 .about-mission-card .about-block-title,
@@ -10212,8 +10236,7 @@ main:not(.cms-root) .about-promise-section li {
 .plist-label,
 .plist-intro,
 .plist-availability-note,
-.contact-section-label,
-.section-leaf-accent {
+.contact-section-label {
   animation: page-content-arrive 650ms ease-out both;
 }
 
@@ -10340,7 +10363,6 @@ main:not(.cms-root) .about-promise-section li {
   .plist-intro,
   .plist-availability-note,
   .contact-section-label,
-  .section-leaf-accent,
   .svc-card,
   .plist-card,
   .plist-coming-card,
@@ -10741,13 +10763,26 @@ main:not(.cms-root) .svc-process-card p {
     width: 46%;
     height: clamp(320px, 36vw, 440px);
     margin: 0 0 20px 32px;
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-    grid-template-rows: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(170px, 1.3fr) minmax(120px, 1fr);
   }
 
   .about-story-photo {
     height: 100%;
     min-height: 0;
+  }
+
+  .about-story-photo:first-child {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .about-story-photo:nth-child(2) {
+    grid-column: 1;
+  }
+
+  .about-story-photo:nth-child(3) {
+    grid-column: 2;
   }
 
   .about-story-prose {

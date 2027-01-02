@@ -19,3 +19,21 @@ The admin CMS uses Supabase Auth and PostgreSQL. Do not expose a Supabase servic
 The database migrations seed the FAQs, business profile, About metrics, About page content, products, and farm gallery photos from the current site. The product offer inventory migration adds admin-managed stock quantities for the All Products overview; stock stays unset until an administrator enters it. Product detail visits are counted in aggregate, at most once per product per browser-tab session, to rank the Products page; no visitor identity is stored. Confirm the contact details and business claims in the admin before publishing them. Enquiry submissions are stored in Supabase and are visible only to an authenticated CMS administrator.
 
 The `20270101010000_add_submitted_farm_gallery_photos.sql` migration adds the nine newly submitted farm photos to the public gallery. Copying the matching image files into `public/Images` makes them available to the site; run the migration to register them in Supabase and manage them in **Admin → Gallery**.
+
+The `20270101111500_update_farmers_trained_metric.sql` migration updates the About page's **Farmers Trained** metric to `50+`.
+
+The `20270101114000_refresh_founder_portrait_asset.sql` migration updates the About page to use the refreshed founder portrait asset.
+
+The `20270101121600_replace_dog_images.sql` migration replaces the dog images in the product, About content, and public gallery with the submitted dogs-and-puppies photo.
+
+The `20270101170000_replace_dog_product_hero_image.sql` migration updates the Dogs product image used on the homepage and Dogs hero section.
+
+The `20270101180000_update_pigs_and_antibiotics_images.sql` migration updates the Pigs product image and the Knowledge Hub article image for antibiotic withdrawal.
+
+The `20270101190000_refresh_story_and_layers_images.sql` migration switches the Our Story first image and Layers photo to fresh asset paths to avoid stale optimized-image caches.
+
+The `20270101125300_replace_catfish_images.sql` migration replaces the catfish product, About content, Knowledge Hub article, and gallery images with the submitted catfish pond photo.
+
+The `20270101135300_refresh_about_story_images.sql` migration updates the About page story gallery with the three latest submitted farm photos.
+
+The `20270101150000_refresh_product_and_gallery_images.sql` migration updates the Layers and Quails product images and adds the submitted chicken photos to the public gallery.

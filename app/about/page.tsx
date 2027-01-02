@@ -330,7 +330,6 @@ export default async function AboutPage() {
           <div className="wrap">
             <div className="about-farm-header">
               <h2 id="our-farm-title">{about.farm_title}</h2>
-              <span aria-hidden="true" className="about-farm-leaf">🍃</span>
             </div>
 
             <div aria-label="Farm photo gallery" className="about-farm-grid">

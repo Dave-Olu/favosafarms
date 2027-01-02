@@ -23,7 +23,14 @@ const serviceLinks = [
   { label: "Farm Audit", href: "/services#farm-audit" },
 ];
 
-type FooterIconName = "facebook" | "instagram" | "tiktok" | "phone" | "email" | "location";
+type FooterIconName =
+  | "facebook"
+  | "instagram"
+  | "tiktok"
+  | "phone"
+  | "whatsapp"
+  | "email"
+  | "location";
 
 function isUnavailable(product: CmsProduct) {
   return (
@@ -50,6 +57,12 @@ function FooterIcon({ name }: { name: FooterIconName }) {
     ),
     phone: (
       <path d="M7.2 3.5h2.5l1.2 4-1.8 1.8a15 15 0 0 0 5.6 5.6l1.8-1.8 4 1.2v2.5c0 1.2-1 2.2-2.2 2.2A16.3 16.3 0 0 1 5 5.7c0-1.2 1-2.2 2.2-2.2Z" />
+    ),
+    whatsapp: (
+      <>
+        <path d="M20.2 11.7a8.2 8.2 0 0 1-12.1 7.2L3.5 20l1.2-4.5a8.2 8.2 0 1 1 15.5-3.8Z" />
+        <path d="M9 8.2c.3-.6.6-.6 1-.6h.5c.2 0 .4.1.5.5l.8 1.8c.1.3.1.5-.1.7l-.6.7c-.2.2-.2.4 0 .6.4.7 1.2 1.5 2 1.9.3.2.5.2.7-.1l.7-.8c.2-.2.4-.3.7-.2l1.7.8c.3.2.4.3.4.5 0 .4-.2 1-.6 1.3-.4.4-1 .6-1.6.5-1-.2-2.4-.8-3.8-2.1-1.2-1.1-2-2.5-2.2-3.4-.2-.8 0-1.6.3-2.1Z" fill="currentColor" stroke="none" />
+      </>
     ),
     email: (
       <>
@@ -217,7 +230,7 @@ export default function Footer({
               <span>{footerPrimary}</span>
             </a>
             <a className="footer-contact-link" href="tel:+2348073228022">
-              <FooterIcon name="phone" />
+              <FooterIcon name="whatsapp" />
               <span>{footerSecondary}</span>
             </a>
             <a className="footer-contact-link" href={`mailto:${business.email}`}>

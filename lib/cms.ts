@@ -162,6 +162,116 @@ export type GalleryDisplayItem = {
   url: string;
 };
 
+const dogFamilyPortraitPath = "/Images/dogs-family-portrait.png";
+const dogFamilyPortraitAlt = "Two adult dogs with three puppies at Favosa Farms";
+const dogProductImagePath = "/Images/dogs-family-portrait.jpeg";
+const storyTeamLegacyPath = "/Images/story-team.png";
+const storyTeamImagePath = "/Images/story-team-current.png";
+const catfishPondPath = "/Images/catfish-pond-current.png";
+const catfishPondAlt = "Catfish swimming in a farm pond";
+const layersEggsPath = "/Images/layers-hens-eggs-20270101.png";
+const layersEggsAlt = "Layer hens in a poultry house with eggs in trays";
+const quailImagePath = "/Images/quails-with-eggs.png";
+const quailImageAlt = "Quails beside a bowl of quail eggs";
+const pigImagePath = "/Images/pigs-current.png";
+const pigImageAlt = "Pigs raised at Favosa Farms";
+const legacyDogImagePaths = new Set([
+  "/Images/dog-sit-optimized.jpg",
+  "/Images/dog-rottweiler.png",
+  "/Images/09-gallery-dogs-kennel.png",
+  "/Images/story-man-with-dog.png",
+]);
+const legacyCatfishImagePaths = new Set([
+  "/Images/catfish.png",
+  "/Images/catfish-farm-pond.png",
+  "/Images/story-fish-ponds.png",
+  "/Images/gallery-ponds-aerial.png",
+]);
+const legacyStoryImagePaths = new Set([
+  ...legacyDogImagePaths,
+  ...legacyCatfishImagePaths,
+  "/Images/story-broiler-man.png",
+]);
+
+function normalizeDogPhotos(images: AboutImageItem[]): AboutImageItem[] {
+  return images.map((image) =>
+    legacyDogImagePaths.has(image.src)
+      ? { ...image, src: dogFamilyPortraitPath, alt: dogFamilyPortraitAlt }
+      : image,
+  );
+}
+
+function normalizeCatfishPhotos(images: AboutImageItem[]): AboutImageItem[] {
+  return images.map((image) =>
+    legacyCatfishImagePaths.has(image.src)
+      ? { ...image, src: catfishPondPath, alt: catfishPondAlt }
+      : image,
+  );
+}
+
+function normalizeStoryImages(images: AboutImageItem[]): AboutImageItem[] {
+  if (images.some((image) => legacyStoryImagePaths.has(image.src))) {
+    return defaultAboutContent.story_images;
+  }
+  return images.map((image) =>
+    image.src === storyTeamLegacyPath
+      ? { ...image, src: storyTeamImagePath }
+      : image,
+  );
+}
+
+function normalizeDogGalleryItems(items: GalleryDisplayItem[]): GalleryDisplayItem[] {
+  const dogImages = items.filter(
+    (item) =>
+      item.media_type === "image" &&
+      (item.section === "dogs" ||
+        item.storage_path === dogFamilyPortraitPath ||
+        legacyDogImagePaths.has(item.storage_path)),
+  );
+  if (dogImages.length === 0) return items;
+
+  const [firstDogImage] = dogImages.sort((a, b) => a.display_order - b.display_order);
+  const replacement: GalleryDisplayItem = {
+    ...firstDogImage,
+    storage_path: dogFamilyPortraitPath,
+    media_type: "image",
+    alt_text: dogFamilyPortraitAlt,
+    caption: "Dogs and puppies",
+    section: "dogs",
+    url: dogFamilyPortraitPath,
+  };
+  return [
+    ...items.filter((item) => !dogImages.includes(item)),
+    replacement,
+  ].sort((a, b) => a.display_order - b.display_order);
+}
+
+function normalizeCatfishGalleryItems(items: GalleryDisplayItem[]): GalleryDisplayItem[] {
+  const catfishImages = items.filter(
+    (item) =>
+      item.media_type === "image" &&
+      (item.section === "catfish" ||
+        item.storage_path === catfishPondPath ||
+        legacyCatfishImagePaths.has(item.storage_path)),
+  );
+  if (catfishImages.length === 0) return items;
+
+  const [firstCatfishImage] = catfishImages.sort((a, b) => a.display_order - b.display_order);
+  const replacement: GalleryDisplayItem = {
+    ...firstCatfishImage,
+    storage_path: catfishPondPath,
+    media_type: "image",
+    alt_text: catfishPondAlt,
+    caption: "Catfish pond",
+    section: "catfish",
+    url: catfishPondPath,
+  };
+  return [
+    ...items.filter((item) => !catfishImages.includes(item)),
+    replacement,
+  ].sort((a, b) => a.display_order - b.display_order);
+}
+
 export type SitePageContent = {
   fields: SitePageFields;
 };
@@ -184,7 +294,7 @@ export const defaultSettings: BusinessSettings = {
 const defaultMetrics: AboutMetric[] = [
   { id: "broilers", icon: "chicken", value: "50,000+", label: "Broilers Raised", display_order: 0 },
   { id: "catfish", icon: "fish", value: "20,000+", label: "Catfish Produced", display_order: 1 },
-  { id: "farmers", icon: "graduation", value: "300+", label: "Farmers Trained", display_order: 2 },
+  { id: "farmers", icon: "graduation", value: "50+", label: "Farmers Trained", display_order: 2 },
   { id: "farms", icon: "farm", value: "150+", label: "Farms Supported", display_order: 3 },
   { id: "families", icon: "heart", value: "Thousands", label: "Families Served", display_order: 4 },
 ];
@@ -216,16 +326,16 @@ export const defaultAboutContent: AboutContent = {
   ],
   story_images: [
     {
-      src: "/Images/story-broiler-man.png",
-      alt: "Favosa Farms team member holding a healthy broiler in the poultry house",
+      src: storyTeamImagePath,
+      alt: "Three Favosa Farms team members in branded uniforms",
     },
     {
-      src: "/Images/story-fish-ponds.png",
-      alt: "Catfish production ponds at the farm",
+      src: "/Images/story-farmer-chicken.png",
+      alt: "Favosa Farms team member with a broiler chicken",
     },
     {
-      src: "/Images/story-man-with-dog.png",
-      alt: "Favosa Farms team member caring for a trained dog",
+      src: "/Images/story-chicken-processing.png",
+      alt: "Farm worker preparing a dressed chicken at the farm",
     },
   ],
   mission_label: "Our mission",
@@ -307,7 +417,7 @@ export const defaultAboutContent: AboutContent = {
     "“I believe farming is more than a business. It is a responsibility to the lives we nourish. At Favosa Farms, we are committed to doing things right, producing with purpose and building a legacy of trust.”",
     "— Favour Osagie, Founder, Favosa Farms Limited."
   ],
-  founder_image: "/Images/founder-portrait.png",
+  founder_image: "/Images/founder-portrait-current.png",
   founder_image_alt: "Favour Osagie, Founder of Favosa Farms",
   impact_label: "Our impact so far",
   farm_title: "Our Farm",
@@ -319,12 +429,12 @@ export const defaultAboutContent: AboutContent = {
       alt: "Modern ventilated broiler poultry house with clean automated feeding line",
     },
     {
-      src: "/Images/gallery-ponds-aerial.png",
-      alt: "Aerial layout of freshwater catfish production ponds",
+      src: catfishPondPath,
+      alt: catfishPondAlt,
     },
     {
-      src: "/Images/09-gallery-dogs-kennel.png",
-      alt: "Healthy Rottweilers in well-ventilated farm kennel section",
+      src: dogFamilyPortraitPath,
+      alt: dogFamilyPortraitAlt,
     },
     {
       src: "/Images/chicks.png",
@@ -349,16 +459,10 @@ export const defaultGalleryImages: Omit<GalleryDisplayItem, "url">[] = [
   { id: "poultry-3", section: "poultry", storage_path: "/Images/chicks.png", media_type: "image", alt_text: "Farm chicks", caption: "Day-old chicks", display_order: 8 },
   { id: "poultry-4", section: "poultry", storage_path: "/Images/feed-grain.png", media_type: "image", alt_text: "Quality poultry feed grain", caption: "Quality feed", display_order: 9 },
   { id: "poultry-5", section: "poultry", storage_path: "/Images/White-birds-optimized.jpg", media_type: "image", alt_text: "Healthy farm birds", caption: "Healthy birds", display_order: 10 },
-  { id: "catfish-0", section: "catfish", storage_path: "/Images/catfish-farm-pond.png", media_type: "image", alt_text: "Catfish production pond", caption: "Catfish ponds", display_order: 11 },
-  { id: "catfish-1", section: "catfish", storage_path: "/Images/gallery-ponds-aerial.png", media_type: "image", alt_text: "Aerial view of farm ponds", caption: "Pond overview", display_order: 12 },
-  { id: "catfish-2", section: "catfish", storage_path: "/Images/story-fish-ponds.png", media_type: "image", alt_text: "Fish ponds at Favosa Farms", caption: "Fish farming", display_order: 13 },
-  { id: "catfish-3", section: "catfish", storage_path: "/Images/catfish.png", media_type: "image", alt_text: "Fresh catfish", caption: "Fresh catfish", display_order: 14 },
+  { id: "catfish-0", section: "catfish", storage_path: catfishPondPath, media_type: "image", alt_text: catfishPondAlt, caption: "Catfish pond", display_order: 11 },
   { id: "products-0", section: "products", storage_path: "/Images/eggs-optimized.jpg", media_type: "image", alt_text: "Fresh Favosa Farms eggs", caption: "Fresh eggs", display_order: 15 },
   { id: "products-1", section: "products", storage_path: "/Images/turkey.png", media_type: "image", alt_text: "Farm turkey", caption: "Turkey", display_order: 16 },
-  { id: "dogs-0", section: "dogs", storage_path: "/Images/dog-sit-optimized.jpg", media_type: "image", alt_text: "Favosa Farms dog", caption: "Dogs", display_order: 17 },
-  { id: "dogs-1", section: "dogs", storage_path: "/Images/dog-rottweiler.png", media_type: "image", alt_text: "Rottweiler dog", caption: "Dog breeding", display_order: 18 },
-  { id: "dogs-2", section: "dogs", storage_path: "/Images/09-gallery-dogs-kennel.png", media_type: "image", alt_text: "Dogs and kennel at the farm", caption: "Kennel", display_order: 19 },
-  { id: "dogs-3", section: "dogs", storage_path: "/Images/story-man-with-dog.png", media_type: "image", alt_text: "Farmer with a dog", caption: "Farm companions", display_order: 20 },
+  { id: "dogs-0", section: "dogs", storage_path: dogFamilyPortraitPath, media_type: "image", alt_text: dogFamilyPortraitAlt, caption: "Dogs and puppies", display_order: 17 },
   { id: "farm-5", section: "farm", storage_path: "/Images/farm-worker-fish-pond.png", media_type: "image", alt_text: "Farm worker standing beside a fish pond", caption: "Our farm team", display_order: 21 },
   { id: "poultry-6", section: "poultry", storage_path: "/Images/chicken-on-scale.png", media_type: "image", alt_text: "Dressed chicken being weighed on a digital scale", caption: "Weighing dressed poultry", display_order: 22 },
   { id: "poultry-7", section: "poultry", storage_path: "/Images/fresh-dressed-chickens.png", media_type: "image", alt_text: "Freshly dressed chickens prepared at the farm", caption: "Fresh dressed poultry", display_order: 23 },
@@ -368,6 +472,9 @@ export const defaultGalleryImages: Omit<GalleryDisplayItem, "url">[] = [
   { id: "poultry-9", section: "poultry", storage_path: "/Images/chicken-on-scale-closeup.png", media_type: "image", alt_text: "Chicken on a weighing scale", caption: "Poultry weighing", display_order: 27 },
   { id: "products-4", section: "products", storage_path: "/Images/quail-eggs-top-view.png", media_type: "image", alt_text: "A bowl filled with quail eggs viewed from above", caption: "Quail eggs", display_order: 28 },
   { id: "products-5", section: "products", storage_path: "/Images/quail-eggs-bowl.png", media_type: "image", alt_text: "Quail eggs presented in a glass bowl", caption: "Fresh quail eggs", display_order: 29 },
+  { id: "poultry-10", section: "poultry", storage_path: "/Images/gallery-chicken-with-peppers.png", media_type: "image", alt_text: "Fresh whole chickens garnished with red peppers", caption: "Fresh whole chicken", display_order: 30 },
+  { id: "poultry-11", section: "poultry", storage_path: "/Images/gallery-chicken-portions-peppers.png", media_type: "image", alt_text: "Fresh chicken portions with red peppers", caption: "Fresh chicken portions", display_order: 31 },
+  { id: "poultry-12", section: "poultry", storage_path: "/Images/gallery-whole-chickens.png", media_type: "image", alt_text: "Whole fresh chickens arranged for preparation", caption: "Farm-fresh poultry", display_order: 32 },
 ];
 
 function inferProductIcon(slug: string): ProductIcon {
@@ -615,7 +722,13 @@ export async function getAboutMetrics(): Promise<AboutMetric[]> {
     return defaultMetrics;
   }
   if (error) throw new Error(`Could not load About metrics: ${error.message}`);
-  return data;
+  return data.map((metric) =>
+    metric.icon === "graduation" &&
+    metric.label === "Farmers Trained" &&
+    metric.value === "300+"
+      ? { ...metric, value: "50+" }
+      : metric,
+  );
 }
 
 export async function getProducts(): Promise<{ products: CmsProduct[]; tableReady: boolean }> {
@@ -647,7 +760,18 @@ export async function getProducts(): Promise<{ products: CmsProduct[]; tableRead
     tagline: row.tagline,
     summary: row.summary,
     description: row.description,
-    image: row.image,
+    image:
+      row.slug === "dogs"
+        ? dogProductImagePath
+        : row.slug === "catfish"
+          ? catfishPondPath
+          : row.slug === "layers"
+            ? layersEggsPath
+            : row.slug === "quail"
+              ? quailImagePath
+              : row.slug === "pigs"
+                ? pigImagePath
+                : row.image,
     availability: row.availability,
     is_coming_soon: row.is_coming_soon,
     show_on_home: row.show_on_home,
@@ -658,7 +782,18 @@ export async function getProducts(): Promise<{ products: CmsProduct[]; tableRead
     trust_highlights: asStringArray(row.trust_highlights),
     why_choose: asObjectArray(row.why_choose),
     raising_process: asObjectArray(row.raising_process),
-    gallery_images: asObjectArray(row.gallery_images),
+    gallery_images:
+      row.slug === "dogs"
+        ? [{ src: dogFamilyPortraitPath, alt: dogFamilyPortraitAlt }]
+        : row.slug === "catfish"
+          ? [{ src: catfishPondPath, alt: catfishPondAlt }]
+          : row.slug === "layers"
+            ? [{ src: layersEggsPath, alt: layersEggsAlt }]
+            : row.slug === "quail"
+              ? [{ src: quailImagePath, alt: quailImageAlt }]
+              : row.slug === "pigs"
+                ? [{ src: pigImagePath, alt: pigImageAlt }]
+                : asObjectArray(row.gallery_images),
     order_options: asStringArray(row.order_options),
     faqs: asObjectArray(row.faqs),
     customer_review:
@@ -775,7 +910,13 @@ export async function getAboutContent(): Promise<{ content: AboutContent; tableR
       story_label: data.story_label || defaultAboutContent.story_label,
       story_title: data.story_title || defaultAboutContent.story_title,
       story_paragraphs: asStringArray(data.story_paragraphs, defaultAboutContent.story_paragraphs),
-      story_images: asObjectArray<AboutImageItem>(data.story_images, defaultAboutContent.story_images),
+      story_images: normalizeStoryImages(
+        normalizeDogPhotos(
+          normalizeCatfishPhotos(
+            asObjectArray<AboutImageItem>(data.story_images, defaultAboutContent.story_images),
+          ),
+        ),
+      ),
       mission_label: data.mission_label || defaultAboutContent.mission_label,
       mission_title: data.mission_title || defaultAboutContent.mission_title,
       mission_points: asStringArray(data.mission_points, defaultAboutContent.mission_points),
@@ -805,13 +946,18 @@ export async function getAboutContent(): Promise<{ content: AboutContent; tableR
       founder_label: data.founder_label || defaultAboutContent.founder_label,
       founder_name: data.founder_name || defaultAboutContent.founder_name,
       founder_paragraphs: asStringArray(data.founder_paragraphs, defaultAboutContent.founder_paragraphs),
-      founder_image: data.founder_image,
+      founder_image:
+        data.founder_image === "/Images/founder-portrait.png"
+          ? "/Images/founder-portrait-current.png"
+          : data.founder_image,
       founder_image_alt: data.founder_image_alt,
       impact_label: data.impact_label || defaultAboutContent.impact_label,
       farm_title: data.farm_title || defaultAboutContent.farm_title,
       farm_cta_label: data.farm_cta_label || defaultAboutContent.farm_cta_label,
       farm_cta_href: data.farm_cta_href || defaultAboutContent.farm_cta_href,
-      farm_photos: asObjectArray<AboutImageItem>(data.farm_photos),
+      farm_photos: normalizeDogPhotos(
+        normalizeCatfishPhotos(asObjectArray<AboutImageItem>(data.farm_photos)),
+      ),
     },
   };
 }
@@ -914,12 +1060,12 @@ export async function getGalleryItems(): Promise<{ items: GalleryDisplayItem[]; 
       const uploadedPaths = new Set(uploaded.map((item) => item.storage_path));
       return {
         hasSectionColumn: false,
-        items: [
+        items: normalizeCatfishGalleryItems(normalizeDogGalleryItems([
           ...uploaded,
           ...defaultGalleryImages
             .filter((item) => !uploadedPaths.has(item.storage_path))
             .map((item) => ({ ...item, url: item.storage_path })),
-        ],
+        ])),
       };
     }
 
@@ -946,7 +1092,10 @@ export async function getGalleryItems(): Promise<{ items: GalleryDisplayItem[]; 
         : supabase.storage.from("gallery").getPublicUrl(item.storage_path).data.publicUrl,
   }));
 
-  return { hasSectionColumn: true, items: mapped };
+  return {
+    hasSectionColumn: true,
+    items: normalizeCatfishGalleryItems(normalizeDogGalleryItems(mapped)),
+  };
 }
 
 function getFallbackKnowledgeArticles(): KnowledgeArticle[] {
@@ -975,7 +1124,7 @@ function mapKnowledgeArticle(
     title: row.title,
     excerpt: row.excerpt,
     body: row.body,
-    image: row.image,
+    image: row.slug === "planning-a-catfish-farm" ? catfishPondPath : row.image,
     seo_title: row.seo_title || `${row.title} | Favosa Farms`,
     meta_description: row.meta_description || row.excerpt,
     og_title: row.og_title || row.title,

@@ -224,14 +224,14 @@ export const defaultSitePageContent: Record<SitePageSlug, SitePageFields> = {
     article_2_paragraph_1: "Start with the purpose and scale of the farm. Consider your site, reliable water access, pond design, operating costs and how you intend to sell the fish before buying stock.",
     article_2_paragraph_2: "Learn about appropriate stocking and feeding practices from a qualified local adviser. Keep records of inputs, water conditions, fish health and growth so you can make decisions based on what is happening on your farm.",
     article_2_paragraph_3: "A practical plan should include a route to market and a contingency for delays or unexpected costs. Our consultation service can help you review a proposed setup.",
-    article_2_image: "/Images/catfish-farm-pond.png",
+    article_2_image: "/Images/catfish-pond-current.png",
     article_3_category: "Food safety",
     article_3_title: "Antibiotics Withdrawal: Why It Matters",
     article_3_excerpt: "Thoughtful handling, clean equipment and prompt storage all contribute to safer food at home and in food businesses.",
     article_3_paragraph_1: "Keep raw poultry, fish and eggs separate from ready-to-eat foods. Wash hands, utensils and work surfaces after handling raw ingredients to reduce the chance of cross-contamination.",
     article_3_paragraph_2: "Store perishable products promptly and follow recognised local food-safety guidance for safe temperatures, preparation and cooking. When buying, ask how products have been handled and transported.",
     article_3_paragraph_3: "Restaurants and caterers should use documented hygiene procedures and train staff on safe storage and preparation. If you are unsure about a specific food-safety practice, consult your local food-safety authority.",
-    article_3_image: "/Images/chicks.png",
+    article_3_image: "/Images/antibiotics-withdrawal.png",
     read_article_button: "Read article",
     back_to_hub_button: "Back to the knowledge hub",
   },
@@ -262,6 +262,13 @@ export const defaultSitePageContent: Record<SitePageSlug, SitePageFields> = {
   },
 };
 
+const legacyCatfishPageImagePaths = new Set([
+  "/Images/catfish.png",
+  "/Images/catfish-farm-pond.png",
+  "/Images/story-fish-ponds.png",
+  "/Images/gallery-ponds-aerial.png",
+]);
+
 export function getSitePageFields(
   slug: SitePageSlug,
   storedFields?: unknown,
@@ -272,10 +279,17 @@ export function getSitePageFields(
   }
 
   const saved = storedFields as Record<string, unknown>;
-  return Object.fromEntries(
+  const fields = Object.fromEntries(
     Object.entries(defaults).map(([key, fallback]) => [
       key,
       typeof saved[key] === "string" ? saved[key] : fallback,
     ]),
   );
+  if (
+    slug === "knowledge-hub" &&
+    legacyCatfishPageImagePaths.has(fields.article_2_image)
+  ) {
+    fields.article_2_image = "/Images/catfish-pond-current.png";
+  }
+  return fields;
 }

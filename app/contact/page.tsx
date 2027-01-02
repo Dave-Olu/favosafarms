@@ -15,18 +15,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const dynamic = "force-dynamic";
 
-/* ── Leaf Accent Motif ── */
-function LeafAccent() {
-  return (
-    <div className="section-leaf-accent" aria-hidden="true">
-      <svg width="24" height="14" viewBox="0 0 24 14" fill="none">
-        <path d="M12 2C6.5 2 2 6.5 2 12c3.5 0 7-1.5 9-4.5 2 3 5.5 4.5 9 4.5 0-5.5-4.5-10-10-10Z" fill="#16964F" />
-        <path d="M12 2v10" stroke="#0B3D28" strokeWidth="1.2" strokeLinecap="round" />
-      </svg>
-    </div>
-  );
-}
-
 const contactCards = [
   {
     icon: "whatsapp",
@@ -120,8 +108,8 @@ export default function ContactPage() {
           <div className="contact-hero-media">
             <div className="contact-hero-img-box">
               <Image
-                src="/Images/vision-farm-sign.png"
-                alt="Favosa Farms signpost and entrance"
+                src="/Images/contact-hero-entrance.png"
+                alt="Welcome sign and entrance gate at Favosa Farms"
                 fill
                 priority
                 sizes="(max-width: 900px) 100vw, 560px"
@@ -136,7 +124,6 @@ export default function ContactPage() {
       <section className="contact-touch-section">
         <div className="wrap">
           <h2 className="contact-section-label">GET IN TOUCH</h2>
-          <LeafAccent />
           <div className="contact-touch-grid">
             {contactCards.map((card) => (
               <div className="contact-touch-card" key={card.title}>
@@ -167,7 +154,6 @@ export default function ContactPage() {
           {/* Left: Message Form */}
           <div className="contact-form-block" id="contact-form">
             <h2 className="contact-section-label">SEND US A MESSAGE</h2>
-            <LeafAccent />
             <p className="contact-form-intro">Fill out the form and we&apos;ll get back to you as soon as possible.</p>
             <ContactForm />
           </div>
@@ -175,7 +161,6 @@ export default function ContactPage() {
           {/* Right: Map & Directions */}
           <div className="contact-map-block">
             <h2 className="contact-section-label">FIND US</h2>
-            <LeafAccent />
             <div className="contact-map-frame">
               <iframe
                 title="Favosa Farms location map"
@@ -207,7 +192,6 @@ export default function ContactPage() {
 
             <div className="contact-map-social">
               <h2 className="contact-section-label">CONNECT WITH US</h2>
-              <LeafAccent />
               <p className="contact-social-intro">
                 Follow us on social media for farm updates, educational content and more!
               </p>
@@ -241,7 +225,6 @@ export default function ContactPage() {
           {/* Left: FAQ Accordion */}
           <div className="contact-faq-block">
             <h2 className="contact-section-label">FREQUENTLY ASKED QUESTIONS</h2>
-            <LeafAccent />
             <div className="contact-faq-list">
               {faqs.slice(0, 5).map((faq) => (
                 <details className="contact-faq-item" key={faq.question}>
@@ -258,28 +241,22 @@ export default function ContactPage() {
 
           {/* Right: Career Opportunities */}
           <div className="contact-career-card">
-            <div className="contact-career-image">
-              <Image
-                src="/Images/favosa-placeholder.png"
-                alt="Favosa Farms founder"
-                fill
-                sizes="(max-width: 760px) 100vw, 420px"
-                className="contact-founder-avatar"
-              />
-              <span className="contact-career-vacancy">Urgent hiring</span>
+            <div className="contact-career-vacancy">
+              <p className="contact-career-eyebrow">Urgent hiring</p>
+              <h2>Farm workers needed</h2>
             </div>
             <div className="contact-career-content">
-              <p className="contact-career-eyebrow">VACANCY</p>
-              <h2>Farm workers needed</h2>
+              <p className="contact-career-eyebrow">Careers</p>
+              <h2>Join the Favosa Farms team</h2>
               <p>
-                Farm workers are urgently needed to join our team. If you are
-                hardworking and interested, email us to apply.
+                Interested in working with us? Tell us about your experience
+                and the opportunity you are looking for.
               </p>
               <a
                 className="contact-founder-btn"
-                href="mailto:info@favosafarms.com?subject=Farm%20Worker%20Application"
+                href="mailto:info@favosafarms.com?subject=Career%20Opportunity%20Enquiry"
               >
-                Apply for this role
+                Ask about career opportunities
               </a>
             </div>
           </div>

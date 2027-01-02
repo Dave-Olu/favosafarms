@@ -46,7 +46,7 @@ const PRODUCTS: ProductOption[] = [
     label: "Catfish",
     unit: "kg",
     minQty: 5,
-    image: "/Images/catfish.png",
+    image: "/Images/catfish-pond-current.png",
     types: [
       { value: "live", label: "Live fish", emoji: "🐟" },
       { value: "processed", label: "Cleaned & dressed", emoji: "🍽️" },
@@ -64,7 +64,7 @@ const PRODUCTS: ProductOption[] = [
     label: "Dogs",
     unit: "dogs",
     minQty: 1,
-    image: "/Images/dog-rottweiler.png",
+    image: "/Images/dogs-family-portrait.png",
   },
 ];
 

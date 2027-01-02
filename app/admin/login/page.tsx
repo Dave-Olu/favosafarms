@@ -23,9 +23,6 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
     <main className="cms-login-page">
       <div className="cms-login-card">
         <div className="cms-login-brand">
-          <div className="cms-login-logo">
-            <span className="cms-brand-leaf" aria-hidden="true">🌱</span>
-          </div>
           <span className="cms-login-badge">Favosa Farms CMS</span>
         </div>
 
