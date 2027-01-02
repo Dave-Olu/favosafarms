@@ -68,7 +68,7 @@ export default async function GalleryPage() {
                       ) : (
                         <div
                           aria-label={item.alt_text}
-                          className="farm-gallery-image"
+                          className={`farm-gallery-image${item.storage_path.toLowerCase().endsWith("turkey.png") ? " turkey-image-crop" : ""}`}
                           role="img"
                           style={{ backgroundImage: `url("${item.url}")` }}
                         />

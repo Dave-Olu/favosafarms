@@ -161,12 +161,6 @@ function ProductEditorForm({
           type="hidden"
           value={draft.is_coming_soon ? "true" : "false"}
         />
-        <input
-          name="show_on_home"
-          type="hidden"
-          value="true"
-        />
-
         <div className="cms-form-grid">
           <label>
             Product Name
@@ -224,16 +218,46 @@ function ProductEditorForm({
 
           <div className="cms-toggle-row cms-field-wide">
             <p className="cms-section-desc">
-              Available products are automatically included in the homepage products carousel.
+              Broilers, Dogs, Catfish and Turkey are currently featured. To publish another product,
+              update its availability and select both options below.
             </p>
 
             <label className="cms-checkbox-pill">
               <input
                 checked={draft.is_coming_soon}
-                onChange={(e) => updateField("is_coming_soon", e.target.checked)}
+                onChange={(e) => {
+                  const isComingSoon = e.target.checked;
+                  const currentAvailability = draft.availability.trim().toLowerCase();
+                  const standardAvailability = [
+                    "available to order; confirm current size and quantities with us.",
+                    "coming soon; not currently available to order.",
+                  ].includes(currentAvailability);
+                  onDraftChange({
+                    ...draft,
+                    is_coming_soon: isComingSoon,
+                    ...(standardAvailability
+                      ? {
+                          availability: isComingSoon
+                            ? "Coming soon; not currently available to order."
+                            : "Available to order; confirm current size and quantities with us.",
+                        }
+                      : {}),
+                  });
+                }}
                 type="checkbox"
               />
               <span>Mark as &ldquo;Coming Soon&rdquo;</span>
+            </label>
+
+            <label className="cms-checkbox-pill">
+              <input
+                checked={draft.show_on_home}
+                name="show_on_home"
+                onChange={(e) => updateField("show_on_home", e.target.checked)}
+                type="checkbox"
+                value="true"
+              />
+              <span>Show on homepage when available</span>
             </label>
           </div>
 
@@ -614,7 +638,11 @@ export default function ProductsManager({
             onClick={() => selectProduct(p)}
           >
             {p.image ? (
-              <img alt="" className="cms-product-chip-thumb" src={p.image} />
+              <img
+                alt=""
+                className={`cms-product-chip-thumb${p.slug === "turkey" ? " turkey-image-crop" : ""}`}
+                src={p.image}
+              />
             ) : (
               <span className="cms-product-chip-dot" />
             )}
@@ -657,7 +685,11 @@ export default function ProductsManager({
               <div className="cms-preview-product-card">
                 <div className="cms-preview-product-img">
                   {draft.image ? (
-                    <img alt={draft.name} src={draft.image} />
+                    <img
+                      alt={draft.name}
+                      className={draft.slug === "turkey" ? "turkey-image-crop" : undefined}
+                      src={draft.image}
+                    />
                   ) : (
                     <div className="cms-preview-img-placeholder">
                       {draft.name || "Product Image"}

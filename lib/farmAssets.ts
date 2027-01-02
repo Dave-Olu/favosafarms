@@ -1,6 +1,7 @@
 export const BUILT_IN_IMAGES: { src: string; label: string }[] = [
   { src: "/Images/broilers.png", label: "Broilers" },
   { src: "/Images/catfish-pond-current.png", label: "Catfish" },
+  { src: "/Images/dried-fish-20270102.png", label: "Dried Catfish" },
   { src: "/Images/layers-hens-eggs-20270101.png", label: "Layers and Eggs" },
   { src: "/Images/quails-with-eggs.png", label: "Quails and Eggs" },
   { src: "/Images/pigs-current.png", label: "Pigs" },

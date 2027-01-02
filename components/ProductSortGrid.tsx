@@ -117,7 +117,7 @@ function ProductOfferCard({
             alt={displayName}
             fill
             sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 33vw"
-            className="plist-img"
+            className={`plist-img${product.slug === "turkey" ? " turkey-image-crop" : ""}`}
             unoptimized={(image || product.image).startsWith("http")}
           />
         ) : (

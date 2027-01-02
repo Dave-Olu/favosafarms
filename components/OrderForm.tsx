@@ -145,7 +145,7 @@ function ProductBadge({ product }: { product: ProductOption }) {
           alt={product.label}
           fill
           sizes="64px"
-          className="order-product-badge-photo"
+          className={product.id === "turkey" ? "order-product-badge-photo turkey-image-crop" : "order-product-badge-photo"}
         />
       </div>
       <span className="order-product-badge-name">{product.label}</span>

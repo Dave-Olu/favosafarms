@@ -155,7 +155,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                     fill
                     priority
                     sizes="(max-width: 900px) 100vw, 540px"
-                    className="pd-hero-main-img"
+                    className={`pd-hero-main-img${product.slug === "turkey" ? " turkey-image-crop" : ""}`}
                     unoptimized={product.image.startsWith("http")}
                   />
                 </div>
@@ -248,7 +248,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                         alt={img.alt}
                         fill
                         sizes="(max-width: 760px) 45vw, 220px"
-                        className={`pd-gallery-img${img.crop ? ` pd-gallery-img--${img.crop}` : ""}`}
+                        className={`pd-gallery-img${img.crop ? ` pd-gallery-img--${img.crop}` : ""}${product.slug === "turkey" ? " turkey-image-crop" : ""}`}
                         unoptimized={img.src.startsWith("http")}
                       />
                     </div>

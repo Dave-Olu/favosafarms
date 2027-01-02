@@ -157,15 +157,16 @@ export default async function HomePage() {
   const carouselItems = products
     .filter(
       (product) =>
+        product.show_on_home &&
         !product.is_coming_soon &&
-        !/coming soon|unavailable|not available/i.test(product.availability),
+        !/coming\s*soon|unavailable|not\s+(?:currently\s+)?available/i.test(product.availability),
     )
     .sort((a, b) => a.display_order - b.display_order)
     .map((p) => ({
       slug: p.slug,
       name: p.name,
       description: p.summary || p.description,
-      image: p.image,
+      image: p.slug === "dogs" ? (p.gallery_images[0]?.src ?? p.image) : p.image,
       icon: p.icon,
     }));
   const homeArticles = defaultArticles.map((article, index) => {

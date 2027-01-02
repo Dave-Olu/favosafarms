@@ -162,17 +162,26 @@ export type GalleryDisplayItem = {
   url: string;
 };
 
-const dogFamilyPortraitPath = "/Images/dogs-family-portrait.png";
+const dogFamilyPortraitPath = "/Images/dogs-family-portrait.jpeg";
 const dogFamilyPortraitAlt = "Two adult dogs with three puppies at Favosa Farms";
-const dogProductImagePath = "/Images/dogs-family-portrait.jpeg";
+const dogProductImagePath = "/Images/dogs-hero-20270102.png";
+const dogProductGalleryImages = [
+  { src: dogFamilyPortraitPath, alt: dogFamilyPortraitAlt },
+  { src: "/Images/rottweiler-puppies.png", alt: "Rottweiler puppies at Favosa Farms" },
+  { src: "/Images/boerboel-puppies.png", alt: "Boerboel puppies at Favosa Farms" },
+];
 const storyTeamLegacyPath = "/Images/story-team.png";
 const storyTeamImagePath = "/Images/story-team-current.png";
 const catfishPondPath = "/Images/catfish-pond-current.png";
 const catfishPondAlt = "Catfish swimming in a farm pond";
+const driedFishPath = "/Images/dried-fish-20270102.png";
+const driedFishAlt = "Dried catfish prepared at Favosa Farms";
 const layersEggsPath = "/Images/layers-hens-eggs-20270101.png";
 const layersEggsAlt = "Layer hens in a poultry house with eggs in trays";
 const quailImagePath = "/Images/quails-with-eggs.png";
 const quailImageAlt = "Quails beside a bowl of quail eggs";
+const quailEggsImagePath = "/Images/quail-eggs-20270102.png";
+const quailEggsImageAlt = "Fresh quail eggs in a bowl at Favosa Farms";
 const pigImagePath = "/Images/pigs-current.png";
 const pigImageAlt = "Pigs raised at Favosa Farms";
 const legacyDogImagePaths = new Set([
@@ -180,6 +189,9 @@ const legacyDogImagePaths = new Set([
   "/Images/dog-rottweiler.png",
   "/Images/09-gallery-dogs-kennel.png",
   "/Images/story-man-with-dog.png",
+  "/Images/dogs-family-portrait.png",
+  "/Images/dogs-family-portrait.jpeg",
+  dogProductImagePath,
 ]);
 const legacyCatfishImagePaths = new Set([
   "/Images/catfish.png",
@@ -198,6 +210,33 @@ function normalizeDogPhotos(images: AboutImageItem[]): AboutImageItem[] {
     legacyDogImagePaths.has(image.src)
       ? { ...image, src: dogFamilyPortraitPath, alt: dogFamilyPortraitAlt }
       : image,
+  );
+}
+
+function removeFounderGalleryItems(items: GalleryDisplayItem[]): GalleryDisplayItem[] {
+  return items.filter(
+    (item) =>
+      item.media_type !== "image" ||
+      !/founder/i.test(`${item.storage_path} ${item.alt_text} ${item.caption}`),
+  );
+}
+
+function normalizeDogProductImage(image: string): string {
+  if (image === dogProductImagePath) return image;
+  return legacyDogImagePaths.has(image) ? dogProductImagePath : image;
+}
+
+function normalizeDogProductGallery(
+  images: CmsProduct["gallery_images"],
+): CmsProduct["gallery_images"] {
+  if (
+    images.length === 0 ||
+    images.every((image) => legacyDogImagePaths.has(image.src))
+  ) {
+    return dogProductGalleryImages;
+  }
+  return images.map((image) =>
+    legacyDogImagePaths.has(image.src) ? dogProductGalleryImages[0] : image,
   );
 }
 
@@ -231,18 +270,21 @@ function normalizeDogGalleryItems(items: GalleryDisplayItem[]): GalleryDisplayIt
   if (dogImages.length === 0) return items;
 
   const [firstDogImage] = dogImages.sort((a, b) => a.display_order - b.display_order);
-  const replacement: GalleryDisplayItem = {
+  const captions = ["Dogs and puppies", "Rottweiler puppies", "Boerboel puppies"];
+  const replacements = dogProductGalleryImages.map((image, index): GalleryDisplayItem => ({
     ...firstDogImage,
-    storage_path: dogFamilyPortraitPath,
+    id: `dogs-${index}`,
+    storage_path: image.src,
     media_type: "image",
-    alt_text: dogFamilyPortraitAlt,
-    caption: "Dogs and puppies",
+    alt_text: image.alt,
+    caption: captions[index],
     section: "dogs",
-    url: dogFamilyPortraitPath,
-  };
+    display_order: firstDogImage.display_order + index,
+    url: image.src,
+  }));
   return [
     ...items.filter((item) => !dogImages.includes(item)),
-    replacement,
+    ...replacements,
   ].sort((a, b) => a.display_order - b.display_order);
 }
 
@@ -425,24 +467,24 @@ export const defaultAboutContent: AboutContent = {
   farm_cta_href: "/gallery",
   farm_photos: [
     {
-      src: "/Images/gallery-broiler-house.png",
-      alt: "Modern ventilated broiler poultry house with clean automated feeding line",
+      src: "/Images/farm-dogs-20270102.jpg",
+      alt: "Two adult dogs with their puppies at Favosa Farms",
     },
     {
-      src: catfishPondPath,
-      alt: catfishPondAlt,
+      src: "/Images/farm-broilers-20270102.png",
+      alt: "Healthy broiler flock at Favosa Farms",
     },
     {
-      src: dogFamilyPortraitPath,
-      alt: dogFamilyPortraitAlt,
+      src: "/Images/farm-dressed-chicken-20270102.png",
+      alt: "Freshly dressed chickens prepared at the farm",
     },
     {
-      src: "/Images/chicks.png",
-      alt: "Vibrant day-old broiler chicks under brooding warmth",
+      src: "/Images/farm-quail-eggs-20270102.png",
+      alt: "Quails and quail eggs at Favosa Farms",
     },
     {
-      src: "/Images/hero-farm-aerial-no-text.png",
-      alt: "Panoramic aerial perspective of Favosa Farms facilities and vegetation",
+      src: "/Images/farm-layers-eggs-20270102.png",
+      alt: "Layer hens and eggs at Favosa Farms",
     },
   ],
 };
@@ -451,30 +493,29 @@ export const defaultGalleryImages: Omit<GalleryDisplayItem, "url">[] = [
   { id: "farm-0", section: "farm", storage_path: "/Images/hero-farm-aerial.png", media_type: "image", alt_text: "Aerial view of Favosa Farms", caption: "The Favosa Farms landscape", display_order: 0 },
   { id: "farm-1", section: "farm", storage_path: "/Images/hero-farm-aerial-no-text.png", media_type: "image", alt_text: "Aerial view of the farm", caption: "", display_order: 1 },
   { id: "farm-2", section: "farm", storage_path: "/Images/vision-farm-sign.png", media_type: "image", alt_text: "Favosa Farms vision sign", caption: "Our vision", display_order: 2 },
-  { id: "farm-3", section: "farm", storage_path: "/Images/founder-portrait.png", media_type: "image", alt_text: "Favosa Farms founder", caption: "Meet the founder", display_order: 3 },
   { id: "farm-4", section: "farm", storage_path: "/Images/man-doing-household-tasks-optimized.jpg", media_type: "image", alt_text: "Life at Favosa Farms", caption: "", display_order: 4 },
-  { id: "poultry-0", section: "poultry", storage_path: "/Images/gallery-broiler-house.png", media_type: "image", alt_text: "Broiler house at the farm", caption: "Broiler production", display_order: 5 },
-  { id: "poultry-1", section: "poultry", storage_path: "/Images/story-broiler-man.png", media_type: "image", alt_text: "Farmer caring for broilers", caption: "Daily poultry care", display_order: 6 },
+  { id: "poultry-0", section: "poultry", storage_path: "/Images/broilers-in-poultry-house.png", media_type: "image", alt_text: "Broiler chickens inside a poultry house", caption: "Our broiler flock", display_order: 5 },
+  { id: "poultry-1", section: "poultry", storage_path: "/Images/story-farmer-chicken.png", media_type: "image", alt_text: "Farm worker caring for a broiler chicken", caption: "Daily poultry care", display_order: 6 },
   { id: "poultry-2", section: "poultry", storage_path: "/Images/broilers.png", media_type: "image", alt_text: "Healthy broiler birds", caption: "Broilers", display_order: 7 },
-  { id: "poultry-3", section: "poultry", storage_path: "/Images/chicks.png", media_type: "image", alt_text: "Farm chicks", caption: "Day-old chicks", display_order: 8 },
-  { id: "poultry-4", section: "poultry", storage_path: "/Images/feed-grain.png", media_type: "image", alt_text: "Quality poultry feed grain", caption: "Quality feed", display_order: 9 },
-  { id: "poultry-5", section: "poultry", storage_path: "/Images/White-birds-optimized.jpg", media_type: "image", alt_text: "Healthy farm birds", caption: "Healthy birds", display_order: 10 },
+  { id: "poultry-3", section: "poultry", storage_path: "/Images/feed-homepage.png", media_type: "image", alt_text: "Poultry feed stored at the farm", caption: "Quality poultry feed", display_order: 8 },
+  { id: "poultry-4", section: "poultry", storage_path: "/Images/fresh-dressed-chickens.png", media_type: "image", alt_text: "Freshly dressed chickens prepared at the farm", caption: "Fresh dressed poultry", display_order: 9 },
+  { id: "poultry-5", section: "poultry", storage_path: "/Images/chicken-on-scale.png", media_type: "image", alt_text: "Dressed chicken being weighed on a digital scale", caption: "Weighing dressed poultry", display_order: 10 },
   { id: "catfish-0", section: "catfish", storage_path: catfishPondPath, media_type: "image", alt_text: catfishPondAlt, caption: "Catfish pond", display_order: 11 },
   { id: "products-0", section: "products", storage_path: "/Images/eggs-optimized.jpg", media_type: "image", alt_text: "Fresh Favosa Farms eggs", caption: "Fresh eggs", display_order: 15 },
   { id: "products-1", section: "products", storage_path: "/Images/turkey.png", media_type: "image", alt_text: "Farm turkey", caption: "Turkey", display_order: 16 },
   { id: "dogs-0", section: "dogs", storage_path: dogFamilyPortraitPath, media_type: "image", alt_text: dogFamilyPortraitAlt, caption: "Dogs and puppies", display_order: 17 },
   { id: "farm-5", section: "farm", storage_path: "/Images/farm-worker-fish-pond.png", media_type: "image", alt_text: "Farm worker standing beside a fish pond", caption: "Our farm team", display_order: 21 },
-  { id: "poultry-6", section: "poultry", storage_path: "/Images/chicken-on-scale.png", media_type: "image", alt_text: "Dressed chicken being weighed on a digital scale", caption: "Weighing dressed poultry", display_order: 22 },
-  { id: "poultry-7", section: "poultry", storage_path: "/Images/fresh-dressed-chickens.png", media_type: "image", alt_text: "Freshly dressed chickens prepared at the farm", caption: "Fresh dressed poultry", display_order: 23 },
+  { id: "poultry-6", section: "poultry", storage_path: "/Images/chicken-on-scale-closeup.png", media_type: "image", alt_text: "Chicken on a weighing scale", caption: "Poultry weighing", display_order: 22 },
+  { id: "poultry-7", section: "poultry", storage_path: "/Images/chicken-breast-current.png", media_type: "image", alt_text: "Fresh chicken breast prepared for customers", caption: "Chicken portions", display_order: 23 },
   { id: "products-2", section: "products", storage_path: "/Images/chicken-portions.png", media_type: "image", alt_text: "Fresh chicken portions arranged in a bowl", caption: "Prepared chicken portions", display_order: 24 },
   { id: "products-3", section: "products", storage_path: "/Images/dressed-chicken-basin.png", media_type: "image", alt_text: "Dressed chickens prepared for customers", caption: "Farm-fresh chicken", display_order: 25 },
-  { id: "poultry-8", section: "poultry", storage_path: "/Images/broilers-in-poultry-house.png", media_type: "image", alt_text: "Broiler chickens inside a poultry house", caption: "Our broiler flock", display_order: 26 },
-  { id: "poultry-9", section: "poultry", storage_path: "/Images/chicken-on-scale-closeup.png", media_type: "image", alt_text: "Chicken on a weighing scale", caption: "Poultry weighing", display_order: 27 },
-  { id: "products-4", section: "products", storage_path: "/Images/quail-eggs-top-view.png", media_type: "image", alt_text: "A bowl filled with quail eggs viewed from above", caption: "Quail eggs", display_order: 28 },
+  { id: "poultry-8", section: "poultry", storage_path: "/Images/chicken-laps.png", media_type: "image", alt_text: "Fresh chicken leg portions", caption: "Chicken portions", display_order: 26 },
+  { id: "poultry-9", section: "poultry", storage_path: "/Images/gallery-chicken-with-peppers.png", media_type: "image", alt_text: "Fresh whole chickens garnished with red peppers", caption: "Fresh whole chicken", display_order: 27 },
+  { id: "products-4", section: "products", storage_path: quailEggsImagePath, media_type: "image", alt_text: quailEggsImageAlt, caption: "Quail eggs", display_order: 28 },
   { id: "products-5", section: "products", storage_path: "/Images/quail-eggs-bowl.png", media_type: "image", alt_text: "Quail eggs presented in a glass bowl", caption: "Fresh quail eggs", display_order: 29 },
-  { id: "poultry-10", section: "poultry", storage_path: "/Images/gallery-chicken-with-peppers.png", media_type: "image", alt_text: "Fresh whole chickens garnished with red peppers", caption: "Fresh whole chicken", display_order: 30 },
-  { id: "poultry-11", section: "poultry", storage_path: "/Images/gallery-chicken-portions-peppers.png", media_type: "image", alt_text: "Fresh chicken portions with red peppers", caption: "Fresh chicken portions", display_order: 31 },
-  { id: "poultry-12", section: "poultry", storage_path: "/Images/gallery-whole-chickens.png", media_type: "image", alt_text: "Whole fresh chickens arranged for preparation", caption: "Farm-fresh poultry", display_order: 32 },
+  { id: "poultry-10", section: "poultry", storage_path: "/Images/gallery-chicken-portions-peppers.png", media_type: "image", alt_text: "Fresh chicken portions with red peppers", caption: "Fresh chicken portions", display_order: 30 },
+  { id: "poultry-11", section: "poultry", storage_path: "/Images/gallery-whole-chickens.png", media_type: "image", alt_text: "Whole fresh chickens arranged for preparation", caption: "Farm-fresh poultry", display_order: 31 },
+  { id: "products-6", section: "products", storage_path: driedFishPath, media_type: "image", alt_text: driedFishAlt, caption: "Dried Catfish", display_order: 32 },
 ];
 
 function inferProductIcon(slug: string): ProductIcon {
@@ -488,7 +529,7 @@ function inferProductIcon(slug: string): ProductIcon {
 
 function mapFallbackProduct(p: Product, index: number): CmsProduct {
   const isSoon = p.availability.toLowerCase().includes("coming soon");
-  const featuredOnHome = ["broilers", "catfish", "dogs"].includes(p.slug);
+  const featuredOnHome = ["broilers", "catfish", "dogs", "turkey"].includes(p.slug);
   return {
     id: `fallback-${p.slug}`,
     slug: p.slug,
@@ -762,13 +803,15 @@ export async function getProducts(): Promise<{ products: CmsProduct[]; tableRead
     description: row.description,
     image:
       row.slug === "dogs"
-        ? dogProductImagePath
+        ? normalizeDogProductImage(row.image)
         : row.slug === "catfish"
           ? catfishPondPath
           : row.slug === "layers"
             ? layersEggsPath
             : row.slug === "quail"
               ? quailImagePath
+              : row.slug === "quail-eggs"
+                ? quailEggsImagePath
               : row.slug === "pigs"
                 ? pigImagePath
                 : row.image,
@@ -784,13 +827,22 @@ export async function getProducts(): Promise<{ products: CmsProduct[]; tableRead
     raising_process: asObjectArray(row.raising_process),
     gallery_images:
       row.slug === "dogs"
-        ? [{ src: dogFamilyPortraitPath, alt: dogFamilyPortraitAlt }]
+        ? normalizeDogProductGallery(
+            asObjectArray<{ src: string; alt: string; crop?: "left" | "right" }>(
+              row.gallery_images,
+            ),
+          )
         : row.slug === "catfish"
-          ? [{ src: catfishPondPath, alt: catfishPondAlt }]
+          ? [
+              { src: catfishPondPath, alt: catfishPondAlt },
+              { src: driedFishPath, alt: driedFishAlt },
+            ]
           : row.slug === "layers"
             ? [{ src: layersEggsPath, alt: layersEggsAlt }]
             : row.slug === "quail"
               ? [{ src: quailImagePath, alt: quailImageAlt }]
+                : row.slug === "quail-eggs"
+                  ? [{ src: quailEggsImagePath, alt: quailEggsImageAlt }]
               : row.slug === "pigs"
                 ? [{ src: pigImagePath, alt: pigImageAlt }]
                 : asObjectArray(row.gallery_images),
@@ -1060,12 +1112,16 @@ export async function getGalleryItems(): Promise<{ items: GalleryDisplayItem[]; 
       const uploadedPaths = new Set(uploaded.map((item) => item.storage_path));
       return {
         hasSectionColumn: false,
-        items: normalizeCatfishGalleryItems(normalizeDogGalleryItems([
-          ...uploaded,
-          ...defaultGalleryImages
-            .filter((item) => !uploadedPaths.has(item.storage_path))
-            .map((item) => ({ ...item, url: item.storage_path })),
-        ])),
+        items: removeFounderGalleryItems(
+          normalizeCatfishGalleryItems(
+            normalizeDogGalleryItems([
+              ...uploaded,
+              ...defaultGalleryImages
+                .filter((item) => !uploadedPaths.has(item.storage_path))
+                .map((item) => ({ ...item, url: item.storage_path })),
+            ]),
+          ),
+        ),
       };
     }
 
@@ -1094,7 +1150,9 @@ export async function getGalleryItems(): Promise<{ items: GalleryDisplayItem[]; 
 
   return {
     hasSectionColumn: true,
-    items: normalizeCatfishGalleryItems(normalizeDogGalleryItems(mapped)),
+    items: removeFounderGalleryItems(
+      normalizeCatfishGalleryItems(normalizeDogGalleryItems(mapped)),
+    ),
   };
 }
 

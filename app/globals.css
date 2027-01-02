@@ -3504,6 +3504,15 @@ h4 {
   object-position: center;
 }
 
+img.turkey-image-crop {
+  object-position: center top;
+  transform-origin: center top;
+}
+
+.farm-gallery-image.turkey-image-crop {
+  background-position: center top;
+}
+
 .pd-product-slider {
   width: 100%;
   min-width: 0;

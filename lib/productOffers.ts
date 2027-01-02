@@ -99,6 +99,7 @@ export const PRODUCT_OFFERS = [
     category: "fish",
     stockUnit: "kg",
     weights: [{ label: "500 g" }, { label: "1 kg" }],
+    image: "/Images/dried-fish-20270102.png",
   },
   {
     id: "rottweiler-puppies",

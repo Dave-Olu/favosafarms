@@ -197,6 +197,7 @@ export default function ProductHeroSlider({
                       fill
                       sizes="(max-width: 980px) 85vw, 520px"
                       src={product.image}
+                      className={product.slug === "turkey" ? "turkey-image-crop" : undefined}
                       unoptimized={product.image.startsWith("http")}
                     />
                   ) : (

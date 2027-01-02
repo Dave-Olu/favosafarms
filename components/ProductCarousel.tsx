@@ -31,7 +31,7 @@ const defaultCarouselCards: CarouselProductItem[] = [
     slug: "dogs",
     name: "Dogs",
     description: "Healthy, well-bred and socialized dogs from trusted bloodlines.",
-    image: "/Images/dogs-family-portrait.png",
+    image: "/Images/dogs-family-portrait.jpeg",
     icon: "dog",
   },
 ];
@@ -131,7 +131,11 @@ export default function ProductCarousel({
             <div className={`product-image${product.image ? "" : " product-image-placeholder"}`}>
               {product.image ? (
                 <span className="product-image-frame">
-                  <img alt={product.name} src={product.image} />
+                  <img
+                    alt={product.name}
+                    className={product.slug === "turkey" ? "turkey-image-crop" : undefined}
+                    src={product.image}
+                  />
                 </span>
               ) : (
                 <span className="product-placeholder-label">{product.name}</span>

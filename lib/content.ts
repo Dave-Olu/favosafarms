@@ -61,19 +61,19 @@ export const products: Product[] = [
       { title: "Family Focused", description: "We raise the kind of chicken we proudly feed our family." },
     ],
     raisingProcess: [
-      { step: 1, title: "Day Old Chicks", description: "We start with healthy, high-quality day old chicks from trusted hatcheries.", image: "/Images/chicks.png" },
-      { step: 2, title: "Quality Feeding", description: "Balanced feed and clean water to support strong growth and immunity.", image: "/Images/feed-grain.png" },
-      { step: 3, title: "Proper Management", description: "Good housing, ventilation, temperature control and daily monitoring.", image: "/Images/gallery-broiler-house.png" },
+      { step: 1, title: "Day Old Chicks", description: "We start with healthy, high-quality day old chicks from trusted hatcheries.", image: "/Images/broilers-in-poultry-house.png" },
+      { step: 2, title: "Quality Feeding", description: "Balanced feed and clean water to support strong growth and immunity.", image: "/Images/feed-homepage.png" },
+      { step: 3, title: "Proper Management", description: "Good housing, ventilation, temperature control and daily monitoring.", image: "/Images/story-farmer-chicken.png" },
       { step: 4, title: "Healthy Growth", description: "Birds grow naturally with no shortcuts or harmful substances.", image: "/Images/broilers.png" },
-      { step: 5, title: "Ready for You", description: "Delivered fresh and clean, ready to provide the best protein for your family.", image: "/Images/White-birds-optimized.jpg" },
+      { step: 5, title: "Ready for You", description: "Delivered fresh and clean, ready to provide the best protein for your family.", image: "/Images/fresh-dressed-chickens.png" },
     ],
     galleryImages: [
-      { src: "/Images/gallery-broiler-house.png", alt: "Broiler house interior" },
-      { src: "/Images/White-birds-optimized.jpg", alt: "Healthy white broilers" },
-      { src: "/Images/chicks.png", alt: "Day old chicks" },
-      { src: "/Images/story-broiler-man.png", alt: "Farmer with broilers" },
-      { src: "/Images/feed-grain.png", alt: "Quality feed grain" },
-      { src: "/Images/broilers.png", alt: "Healthy broilers ready for delivery" },
+      { src: "/Images/broilers-in-poultry-house.png", alt: "Broiler flock inside a poultry house" },
+      { src: "/Images/broilers.png", alt: "Healthy broilers at Favosa Farms" },
+      { src: "/Images/feed-homepage.png", alt: "Poultry feed stored at the farm" },
+      { src: "/Images/story-farmer-chicken.png", alt: "Farm worker caring for a broiler chicken" },
+      { src: "/Images/fresh-dressed-chickens.png", alt: "Freshly dressed chickens prepared at the farm" },
+      { src: "/Images/chicken-on-scale.png", alt: "Dressed chicken weighed for an order" },
     ],
     orderOptions: ["Live Birds (Wholesale & Retail)", "Processed Chicken (On Request)", "Bulk Orders & Deliveries Available"],
     faqs: [
@@ -135,7 +135,7 @@ export const products: Product[] = [
     tagline: "Thoughtfully raised dogs with expert care guidance.",
     summary: "Favosa Farms offers carefully raised dogs for companionship, security, and responsible breeding, with emphasis on proper care, nutrition and health management.",
     description: "Favosa Farms offers carefully raised dogs for companionship, security, and responsible breeding. Our kennel programme places emphasis on proper care, nutrition, health management, and the development of well-socialised dogs.",
-    image: "/Images/dogs-family-portrait.jpeg",
+    image: "/Images/dogs-hero-20270102.png",
     availability: "Availability varies; enquire for current information.",
     benefits: ["Responsible placement enquiries", "Care guidance", "Talk through suitability"],
     trustHighlights: ["Thoughtful care", "Health-first approach", "Responsible placement"],
@@ -148,7 +148,9 @@ export const products: Product[] = [
       { title: "Support Getting Started", description: "Get practical guidance on preparing for your puppy and its care needs." },
     ],
     galleryImages: [
-      { src: "/Images/dogs-family-portrait.png", alt: "Two adult dogs with three puppies at Favosa Farms" },
+      { src: "/Images/dogs-family-portrait.jpeg", alt: "Two adult dogs with three puppies at Favosa Farms" },
+      { src: "/Images/rottweiler-puppies.png", alt: "Rottweiler puppies at Favosa Farms" },
+      { src: "/Images/boerboel-puppies.png", alt: "Boerboel puppies at Favosa Farms" },
     ],
     faqs: [
       { question: "What breeds do you have?", answer: "Contact us to check current availability of breeds and age groups." },
@@ -211,6 +213,7 @@ export const products: Product[] = [
     ],
     galleryImages: [
       { src: "/Images/catfish-pond-current.png", alt: "Catfish swimming in a farm pond" },
+      { src: "/Images/dried-fish-20270102.png", alt: "Dried catfish prepared at Favosa Farms" },
     ],
     orderOptions: ["Live Fish (Wholesale & Retail)", "Dressed/Processed (On Request)", "Bulk Orders Available"],
     faqs: [
@@ -255,7 +258,11 @@ export const products: Product[] = [
     tagline: "Nutrient-dense quail eggs, raised with care.",
     summary: "Quail eggs are small but nutrient-dense, containing protein, vitamins, and minerals that contribute to a balanced diet.",
     description: "Quail eggs are small but nutrient-dense, containing protein, vitamins, and minerals that contribute to a balanced diet. Available from our quail production, they are suitable for household use and specialty food businesses.\n\nNutritional value: Quail eggs contain protein and nutrients such as vitamin B12, iron, and riboflavin. They can support normal nutrition as part of a balanced diet.",
+    image: "/Images/quail-eggs-20270102.png",
     availability: "Availability varies. Kindly contact us to confirm availability and place your order.",
+    galleryImages: [
+      { src: "/Images/quail-eggs-20270102.png", alt: "Fresh quail eggs in a bowl at Favosa Farms" },
+    ],
     benefits: ["Quail eggs", "Alternative protein option", "Availability confirmed on enquiry"],
     whyChoose: [],
     faqs: [],
@@ -277,7 +284,7 @@ export const articles: Article[] = [
     category: "Poultry",
     title: "Why Feed Quality Determines Your Profit",
     excerpt: "Good feed = healthy birds + better returns",
-    image: "/Images/White-birds-optimized.jpg",
+    image: "/Images/farm-broilers-20270102.png",
     paragraphs: [
       "Feed is a central part of poultry management, but it works alongside housing, clean water, hygiene and careful observation. A consistent routine helps farmers notice changes early and make informed decisions.",
       "Choose feed appropriate for the birds' stage of growth, store it in a cool, dry place and protect it from pests and moisture. Changes in feed should be managed thoughtfully rather than made abruptly.",
