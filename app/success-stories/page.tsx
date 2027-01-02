@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PageBanner from "../../components/PageBanner";
 import { customerReviews } from "../../lib/content";
-import { getPublishedCustomerFeedback, getStaticSeoPage } from "../../lib/cms";
+import {
+  getPublishedCustomerFeedback,
+  getSitePageContent,
+  getStaticSeoPage,
+} from "../../lib/cms";
 import { pageSeoToMetadata, staticPagePath } from "../../lib/pageSeo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,7 +17,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 
 export default async function SuccessStoriesPage() {
-  const publishedFeedback = await getPublishedCustomerFeedback();
+  const [publishedFeedback, { fields: copy }] = await Promise.all([
+    getPublishedCustomerFeedback(),
+    getSitePageContent("success-stories"),
+  ]);
   const reviews = [...customerReviews, ...publishedFeedback];
 
   return (
@@ -21,7 +28,7 @@ export default async function SuccessStoriesPage() {
       <PageBanner
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Success Stories" }]}
         description="We value the relationships we build with households, restaurants and farmers in our community."
-        image="/Images/man-doing-household-tasks-optimized.jpg"
+        image={copy.hero_image}
         title="Trusted by our community"
         variant="about"
       />

@@ -164,7 +164,7 @@ function ProductEditorForm({
         <input
           name="show_on_home"
           type="hidden"
-          value={draft.show_on_home ? "true" : "false"}
+          value="true"
         />
 
         <div className="cms-form-grid">
@@ -223,14 +223,9 @@ function ProductEditorForm({
           </label>
 
           <div className="cms-toggle-row cms-field-wide">
-            <label className="cms-checkbox-pill">
-              <input
-                checked={draft.show_on_home}
-                onChange={(e) => updateField("show_on_home", e.target.checked)}
-                type="checkbox"
-              />
-              <span>Show in Homepage Products Carousel</span>
-            </label>
+            <p className="cms-section-desc">
+              Available products are automatically included in the homepage products carousel.
+            </p>
 
             <label className="cms-checkbox-pill">
               <input

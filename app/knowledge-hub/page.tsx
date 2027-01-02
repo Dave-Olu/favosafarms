@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import PageBanner from "../../components/PageBanner";
-import { getKnowledgeArticles, getStaticSeoPage } from "../../lib/cms";
+import {
+  getKnowledgeArticles,
+  getSitePageContent,
+  getStaticSeoPage,
+} from "../../lib/cms";
 import { pageSeoToMetadata, staticPagePath } from "../../lib/pageSeo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,14 +17,17 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 
 export default async function KnowledgeHubPage() {
-  const articles = await getKnowledgeArticles();
+  const [articles, { fields: copy }] = await Promise.all([
+    getKnowledgeArticles(),
+    getSitePageContent("knowledge-hub"),
+  ]);
 
   return (
     <main id="top" className="knowledge-hub-page">
       <PageBanner
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Knowledge Hub" }]}
         description="Useful ideas and practical reading for farmers, food businesses and families."
-        image="/Images/eggs-optimized.jpg"
+        image={copy.hero_image}
         title="Learn, apply and grow"
         variant="about"
       />

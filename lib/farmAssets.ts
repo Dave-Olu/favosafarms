@@ -19,6 +19,7 @@ export const BUILT_IN_IMAGES: { src: string; label: string }[] = [
   { src: "/Images/story-broiler-man.png", label: "Farmer with Broiler" },
   { src: "/Images/hero-farm-aerial.png", label: "Hero Aerial (With Text)" },
   { src: "/Images/hero-farm-aerial-no-text.png", label: "Hero Aerial (Clean)" },
+  { src: "/Images/contact-hero-entrance.png", label: "Contact Hero Entrance" },
   { src: "/Images/vision-farm-sign.png", label: "Favosa Vision Sign" },
   { src: "/Images/founder-portrait.png", label: "Founder Portrait" },
   { src: "/Images/man-doing-household-tasks-optimized.jpg", label: "Life at Farm" },

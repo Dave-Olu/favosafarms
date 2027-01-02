@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import PageBanner from "../../components/PageBanner";
 import ServiceCard from "../../components/ServiceCard";
-import { getStaticSeoPage } from "../../lib/cms";
+import { getSitePageContent, getStaticSeoPage } from "../../lib/cms";
 import { pageSeoToMetadata, staticPagePath } from "../../lib/pageSeo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -118,14 +118,16 @@ function ServiceIcon({ name }: { name: string }) {
   );
 }
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const { fields: copy } = await getSitePageContent("services");
+
   return (
-    <main id="top">
+    <main id="top" className="services-page">
       <PageBanner
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Services" }]}
         title="We Help You and Your Farm Succeed"
         description="Practical farm guidance to help you plan, improve your operations and make informed decisions at every stage."
-        image="/Images/hero-farm-aerial-no-text.png"
+        image={copy.hero_image}
         variant="about"
       />
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import PageBanner from "../../components/PageBanner";
 import ContactForm from "../../components/ContactForm";
-import { getStaticSeoPage } from "../../lib/cms";
+import { getSitePageContent, getStaticSeoPage } from "../../lib/cms";
 import { pageSeoToMetadata, staticPagePath } from "../../lib/pageSeo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -11,13 +11,15 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export const dynamic = "force-dynamic";
 
-export default function ConsultationPage() {
+export default async function ConsultationPage() {
+  const { fields: copy } = await getSitePageContent("consultation");
+
   return (
     <main id="top">
       <PageBanner
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "Book a Consultation" }]}
         description="Get practical guidance for setting up a farm, improving operations or planning your next production cycle."
-        image="/Images/White-birds-optimized.jpg"
+        image={copy.hero_image}
         title="Start your farm journey with a plan"
       />
       <section className="page-content">

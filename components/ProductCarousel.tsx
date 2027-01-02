@@ -91,7 +91,11 @@ export default function ProductCarousel({
   items?: CarouselProductItem[];
 }) {
   const productGridRef = useRef<HTMLDivElement>(null);
-  const cards = items && items.length > 0 ? items : defaultCarouselCards;
+  const cards = items ?? defaultCarouselCards;
+
+  if (cards.length === 0) {
+    return <p className="product-carousel-empty">Products will appear here when available.</p>;
+  }
 
   function scrollProducts(direction: -1 | 1) {
     const grid = productGridRef.current;
@@ -110,14 +114,16 @@ export default function ProductCarousel({
 
   return (
     <div className="product-showcase">
-      <button
-        aria-label="Previous products"
-        className="gallery-arrow"
-        onClick={() => scrollProducts(-1)}
-        type="button"
-      >
-        ‹
-      </button>
+      {cards.length > 3 && (
+        <button
+          aria-label="Previous products"
+          className="gallery-arrow"
+          onClick={() => scrollProducts(-1)}
+          type="button"
+        >
+          ‹
+        </button>
+      )}
 
       <div aria-label="Featured products" className="product-grid" ref={productGridRef}>
         {cards.map((product) => (
@@ -143,14 +149,16 @@ export default function ProductCarousel({
         ))}
       </div>
 
-      <button
-        aria-label="Next products"
-        className="gallery-arrow"
-        onClick={() => scrollProducts(1)}
-        type="button"
-      >
-        ›
-      </button>
+      {cards.length > 3 && (
+        <button
+          aria-label="Next products"
+          className="gallery-arrow"
+          onClick={() => scrollProducts(1)}
+          type="button"
+        >
+          ›
+        </button>
+      )}
     </div>
   );
 }

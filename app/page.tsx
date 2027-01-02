@@ -154,16 +154,20 @@ export default async function HomePage() {
     getSitePageContent("home"),
   ]);
   const whatsappPhone = formatWhatsappNumber(business.whatsapp_phone);
-  const featured = products.filter((p) => p.show_on_home && !p.is_coming_soon);
-  const carouselItems = (featured.length > 0 ? featured : products.filter((p) => !p.is_coming_soon)).map(
-    (p) => ({
+  const carouselItems = products
+    .filter(
+      (product) =>
+        !product.is_coming_soon &&
+        !/coming soon|unavailable|not available/i.test(product.availability),
+    )
+    .sort((a, b) => a.display_order - b.display_order)
+    .map((p) => ({
       slug: p.slug,
       name: p.name,
       description: p.summary || p.description,
       image: p.image,
       icon: p.icon,
-    }),
-  );
+    }));
   const homeArticles = defaultArticles.map((article, index) => {
     const number = index + 1;
     return {
@@ -199,18 +203,40 @@ export default async function HomePage() {
                 className="hero-btn-primary"
                 whatsappPhone={whatsappPhone}
               >
-                <svg aria-hidden="true" className="hero-button-icon" viewBox="0 0 24 24" fill="none">
-                  <path d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.3-4.9A8.4 8.4 0 1 1 20.5 11.8Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                  <path d="M8.4 7.8c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.7c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4-.1.6.5.9 1.2 1.6 2.1 2.1.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5 0 .4-.2 1-.6 1.3-.4.4-1.1.6-1.8.5-1-.1-2.3-.7-3.7-1.9-1.2-1-2.1-2.4-2.3-3.5-.2-.8 0-1.5.5-2.1Z" fill="currentColor" />
-                </svg>
-                ORDER NOW
+                {copy.hero_order_icon_image ? (
+                  <Image
+                    alt=""
+                    className="home-cms-icon"
+                    height={20}
+                    src={copy.hero_order_icon_image}
+                    unoptimized={copy.hero_order_icon_image.startsWith("http")}
+                    width={20}
+                  />
+                ) : (
+                  <svg aria-hidden="true" className="hero-button-icon" viewBox="0 0 24 24" fill="none">
+                    <path d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.3-4.9A8.4 8.4 0 1 1 20.5 11.8Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M8.4 7.8c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.7c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4-.1.6.5.9 1.2 1.6 2.1 2.1.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5 0 .4-.2 1-.6 1.3-.4.4-1.1.6-1.8.5-1-.1-2.3-.7-3.7-1.9-1.2-1-2.1-2.4-2.3-3.5-.2-.8 0-1.5.5-2.1Z" fill="currentColor" />
+                  </svg>
+                )}
+                {copy.hero_order_button}
               </OrderNowButton>
               <a className="hero-btn-outline" href="/book-consultation">
-                <svg aria-hidden="true" className="hero-button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                  <rect x="3.5" y="5" width="17" height="16" rx="2" />
-                  <path d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17M8 13h2m4 0h2m-8 4h2m4 0h2" />
-                </svg>
-                BOOK CONSULTATION
+                {copy.hero_consultation_icon_image ? (
+                  <Image
+                    alt=""
+                    className="home-cms-icon"
+                    height={20}
+                    src={copy.hero_consultation_icon_image}
+                    unoptimized={copy.hero_consultation_icon_image.startsWith("http")}
+                    width={20}
+                  />
+                ) : (
+                  <svg aria-hidden="true" className="hero-button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <rect x="3.5" y="5" width="17" height="16" rx="2" />
+                    <path d="M7.5 3.5v3M16.5 3.5v3M3.5 9.5h17M8 13h2m4 0h2m-8 4h2m4 0h2" />
+                  </svg>
+                )}
+                {copy.hero_consultation_button}
               </a>
             </div>
           </div>
@@ -222,7 +248,18 @@ export default async function HomePage() {
           {perks.map((perk, index) => (
             <div className="promo-item" key={perk.title}>
               <div className="promo-icon-circle">
-                <PromoIcon name={perk.icon} />
+                {copy[`perk_${index + 1}_image`] ? (
+                  <Image
+                    alt=""
+                    className="home-cms-icon"
+                    height={24}
+                    src={copy[`perk_${index + 1}_image`]}
+                    unoptimized={copy[`perk_${index + 1}_image`].startsWith("http")}
+                    width={24}
+                  />
+                ) : (
+                  <PromoIcon name={perk.icon} />
+                )}
               </div>
               <div className="promo-copy">
                 <h3>{copy[`perk_${index + 1}_title`]}</h3>
@@ -253,7 +290,18 @@ export default async function HomePage() {
             {services.map((service, index) => (
               <article className="service-card" key={service.name}>
                 <div className="service-icon-circle">
-                  <ServiceIcon name={service.icon} />
+                  {copy[`service_${index + 1}_image`] ? (
+                    <Image
+                      alt=""
+                      className="home-cms-icon"
+                      height={28}
+                      src={copy[`service_${index + 1}_image`]}
+                      unoptimized={copy[`service_${index + 1}_image`].startsWith("http")}
+                      width={28}
+                    />
+                  ) : (
+                    <ServiceIcon name={service.icon} />
+                  )}
                 </div>
                 <h3>{copy[`service_${index + 1}_title`]}</h3>
                 <p>{copy[`service_${index + 1}_description`]}</p>
@@ -292,25 +340,36 @@ export default async function HomePage() {
                 <h3>{article.title}</h3>
                 <p>{copy[`article_${index + 1}_teaser`] || article.teaser}</p>
                 <Link className="read-more" href={`/knowledge-hub/${article.slug}`}>
-                  Read More →
+                  {copy.article_read_more_button} →
                 </Link>
               </div>
             </article>
           ))}
           <article className="knowledge-card hub-card">
             <div className="hub-content">
-              <svg
-                aria-hidden="true"
-                className="hub-icon"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth="1.6"
-              >
-                <path d="M12 7v14m0-14C9.8 5.1 6.6 4.4 3 5v14c3.6-.6 6.8.1 9 2m0-14c2.2-1.9 5.4-2.6 9-2v14c-3.6-.6-6.8.1-9 2" />
-              </svg>
+              {copy.knowledge_hub_image ? (
+                <Image
+                  alt=""
+                  className="home-cms-icon"
+                  height={40}
+                  src={copy.knowledge_hub_image}
+                  unoptimized={copy.knowledge_hub_image.startsWith("http")}
+                  width={40}
+                />
+              ) : (
+                <svg
+                  aria-hidden="true"
+                  className="hub-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth="1.6"
+                >
+                  <path d="M12 7v14m0-14C9.8 5.1 6.6 4.4 3 5v14c3.6-.6 6.8.1 9 2m0-14c2.2-1.9 5.4-2.6 9-2v14c-3.6-.6-6.8.1-9 2" />
+                </svg>
+              )}
               <p>{copy.hub_description}</p>
               <Link className="hub-link" href="/knowledge-hub">
                 {copy.hub_link}
@@ -324,11 +383,22 @@ export default async function HomePage() {
         <div className="work-together wrap">
           <div className="work-copy">
             <div className="work-icon" aria-hidden="true">
-              <svg viewBox="0 0 48 48" fill="none">
-                <circle cx="24" cy="15" r="7" />
-                <path d="M10 40v-4a14 14 0 0 1 28 0v4H10Z" />
-                <path d="M9 16a6 6 0 0 0 0 12m30-12a6 6 0 0 1 0 12M4 39v-3a9 9 0 0 1 4-7m36 10v-3a9 9 0 0 0-4-7" />
-              </svg>
+              {copy.work_together_image ? (
+                <Image
+                  alt=""
+                  className="home-cms-icon"
+                  height={48}
+                  src={copy.work_together_image}
+                  unoptimized={copy.work_together_image.startsWith("http")}
+                  width={48}
+                />
+              ) : (
+                <svg viewBox="0 0 48 48" fill="none">
+                  <circle cx="24" cy="15" r="7" />
+                  <path d="M10 40v-4a14 14 0 0 1 28 0v4H10Z" />
+                  <path d="M9 16a6 6 0 0 0 0 12m30-12a6 6 0 0 1 0 12M4 39v-3a9 9 0 0 1 4-7m36 10v-3a9 9 0 0 0-4-7" />
+                </svg>
+              )}
             </div>
             <div>
               <h2>{copy.work_title}</h2>
@@ -338,17 +408,39 @@ export default async function HomePage() {
 
           <div className="work-actions">
             <a className="work-btn-outline" href="/book-consultation">
-              <svg aria-hidden="true" className="hero-button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <rect x="3.5" y="5" width="17" height="16" rx="2" />
-                <path d="M7.5 3v4M16.5 3v4M3.5 10h17M8 14h3v3H8z" />
-              </svg>
+              {copy.work_consultation_icon_image ? (
+                <Image
+                  alt=""
+                  className="home-cms-icon"
+                  height={20}
+                  src={copy.work_consultation_icon_image}
+                  unoptimized={copy.work_consultation_icon_image.startsWith("http")}
+                  width={20}
+                />
+              ) : (
+                <svg aria-hidden="true" className="hero-button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                  <rect x="3.5" y="5" width="17" height="16" rx="2" />
+                  <path d="M7.5 3v4M16.5 3v4M3.5 10h17M8 14h3v3H8z" />
+                </svg>
+              )}
               {copy.work_consultation_label}
             </a>
             <a className="work-btn-wa" href={`https://wa.me/${whatsappPhone}`} rel="noopener noreferrer" target="_blank">
-              <svg aria-hidden="true" className="hero-button-icon" viewBox="0 0 24 24" fill="none">
-                <path d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.3-4.9A8.4 8.4 0 1 1 20.5 11.8Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-                <path d="M8.4 7.8c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.7c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4-.1.6.5.9 1.2 1.6 2.1 2.1.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5 0 .4-.2 1-.6 1.3-.4.4-1.1.6-1.8.5-1-.1-2.3-.7-3.7-1.9-1.2-1-2.1-2.4-2.3-3.5-.2-.8 0-1.5.5-2.1Z" fill="currentColor" />
-              </svg>
+              {copy.work_whatsapp_icon_image ? (
+                <Image
+                  alt=""
+                  className="home-cms-icon"
+                  height={20}
+                  src={copy.work_whatsapp_icon_image}
+                  unoptimized={copy.work_whatsapp_icon_image.startsWith("http")}
+                  width={20}
+                />
+              ) : (
+                <svg aria-hidden="true" className="hero-button-icon" viewBox="0 0 24 24" fill="none">
+                  <path d="M20.5 11.8a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.3-4.9A8.4 8.4 0 1 1 20.5 11.8Z" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M8.4 7.8c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.7 1.7c.1.2.1.4-.1.6l-.5.6c-.2.2-.2.4-.1.6.5.9 1.2 1.6 2.1 2.1.2.1.4.1.6-.1l.7-.8c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5 0 .4-.2 1-.6 1.3-.4.4-1.1.6-1.8.5-1-.1-2.3-.7-3.7-1.9-1.2-1-2.1-2.4-2.3-3.5-.2-.8 0-1.5.5-2.1Z" fill="currentColor" />
+                </svg>
+              )}
               {copy.work_whatsapp_label}
             </a>
           </div>

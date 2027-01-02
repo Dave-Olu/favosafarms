@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import PageBanner from "../../components/PageBanner";
-import { getPublicFaqs, getStaticSeoPage } from "../../lib/cms";
+import { getPublicFaqs, getSitePageContent, getStaticSeoPage } from "../../lib/cms";
 import { pageSeoToMetadata, staticPagePath } from "../../lib/pageSeo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -12,7 +12,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export const dynamic = "force-dynamic";
 
 export default async function FaqPage() {
-  const faqs = await getPublicFaqs();
+  const [faqs, { fields: copy }] = await Promise.all([
+    getPublicFaqs(),
+    getSitePageContent("faq"),
+  ]);
 
   return (
     <main id="top">
@@ -20,7 +23,7 @@ export default async function FaqPage() {
         breadcrumbs={[{ label: "Home", href: "/" }, { label: "FAQs" }]}
         title="Answers to Your Questions"
         description="Find helpful information about our products, orders, farm visits and services. If you need more help, our team is happy to talk."
-        image="/Images/hero-farm-aerial-no-text.png"
+        image={copy.hero_image}
         variant="about"
       />
 

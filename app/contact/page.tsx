@@ -5,7 +5,7 @@ import ContactForm from "../../components/ContactForm";
 import Breadcrumb from "../../components/Breadcrumb";
 import { farmAddress } from "../../lib/farmAddress";
 import { faqs } from "../../lib/faqs";
-import { getStaticSeoPage } from "../../lib/cms";
+import { getSitePageContent, getStaticSeoPage } from "../../lib/cms";
 import { pageSeoToMetadata, staticPagePath } from "../../lib/pageSeo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -82,7 +82,13 @@ function ContactIcon({ name }: { name: string }) {
   );
 }
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const { fields: copy } = await getSitePageContent("contact");
+  const vacancies = copy.career_vacancies
+    .split(/\r?\n/)
+    .map((vacancy) => vacancy.trim())
+    .filter(Boolean);
+
   return (
     <main id="top" className="contact-page">
 
@@ -108,12 +114,14 @@ export default function ContactPage() {
           <div className="contact-hero-media">
             <div className="contact-hero-img-box">
               <Image
-                src="/Images/contact-hero-entrance.png"
+                key={copy.hero_image}
+                src={copy.hero_image}
                 alt="Welcome sign and entrance gate at Favosa Farms"
                 fill
                 priority
                 sizes="(max-width: 900px) 100vw, 560px"
                 className="contact-hero-img"
+                unoptimized
               />
             </div>
           </div>
@@ -242,21 +250,27 @@ export default function ContactPage() {
           {/* Right: Career Opportunities */}
           <div className="contact-career-card">
             <div className="contact-career-vacancy">
-              <p className="contact-career-eyebrow">Urgent hiring</p>
-              <h2>Farm workers needed</h2>
+              <p className="contact-career-eyebrow">Careers</p>
+              <h2>{copy.career_vacancy_heading}</h2>
+              {vacancies.length > 0 ? (
+                <ul className="contact-career-vacancies">
+                  {vacancies.map((vacancy, index) => (
+                    <li key={`${vacancy}-${index}`}>{vacancy}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="contact-career-no-vacancies">No current vacancies.</p>
+              )}
             </div>
             <div className="contact-career-content">
               <p className="contact-career-eyebrow">Careers</p>
-              <h2>Join the Favosa Farms team</h2>
-              <p>
-                Interested in working with us? Tell us about your experience
-                and the opportunity you are looking for.
-              </p>
+              <h2>{copy.career_title}</h2>
+              <p>{copy.career_description}</p>
               <a
                 className="contact-founder-btn"
                 href="mailto:info@favosafarms.com?subject=Career%20Opportunity%20Enquiry"
               >
-                Ask about career opportunities
+                {copy.career_button}
               </a>
             </div>
           </div>
